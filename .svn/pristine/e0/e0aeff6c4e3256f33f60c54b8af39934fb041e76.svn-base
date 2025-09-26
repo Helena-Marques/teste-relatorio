@@ -1,0 +1,418 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Relatorios.Conveniada.ExtratoVendaConveniada;
+
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DataGridEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+
+[Bindable]
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputClienteInicial.setFocus();
+}
+
+protected function FechaTela(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataCliente():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+	
+	if (inputClienteInicial.text.length > 0)
+	{
+		inputClienteInicial.text = lPad(inputClienteInicial.text,"0",6);
+	}
+	
+	if (inputClienteFinal.text.length > 0)
+	{
+		inputClienteFinal.text = lPad(inputClienteFinal.text,"0",6);
+	}
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaGruposClientes():void
+{	
+	var grupo:Cliente 	= new Cliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","buscarGrupoClientes",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoCliente.dataProvider = arrayGrupo;
+		}
+	},grupo);
+}
+
+private function validaEnterCartao(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		validaConsulta();
+	}
+}
+
+private function validaConsulta():void
+{
+	if (dropGrupoCliente.selectedIndex > -1)
+	{
+		inputClienteInicial.text = "";
+		inputClienteFinal.text = "";
+		
+		if (inputFilial.text.length > 0 && dateFieldDataInicial.text.length > 0)
+		{
+			if (dropDowMatriz.selectedItem.data == 'S')
+			{
+				buscaPercentualVendaMatriz();
+			}
+			else if (dropDowMatriz.selectedItem.data == 'MF')
+			{
+				buscaPercentualVendaMatrizFilial();
+			}
+			else
+			{
+				buscaPercentualVenda();
+			}
+		}
+		else
+		{
+			Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Relatório","Alerta",4,null,fechaValidacaoData,IconAlert);
+			dateFieldDataInicial.setFocus();
+		}
+	}
+	else if (inputFilial.text.length > 0 && inputClienteInicial.text.length > 0 && inputClienteFinal.text.length > 0 && dateFieldDataInicial.text.length > 0)
+	{
+		if (dropDowMatriz.selectedItem.data == 'S')
+		{
+			buscaPercentualVendaMatriz();
+		}
+		else if (dropDowMatriz.selectedItem.data == 'MF')
+		{
+			buscaPercentualVendaMatrizFilial();
+		}
+		else
+		{
+			buscaPercentualVenda();
+		}
+	}
+	else
+	{
+		Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Relatório","Alerta",4,null,fechaValidacaoData,IconAlert);
+	}	
+}
+
+private function fechaValidacaoData(event:CloseEvent):void
+{
+	if (event.detail == Alert.OK)
+	{
+		dateFieldDataInicial.setFocus();
+	}
+}
+
+private function buscaPercentualVenda():void
+{
+	if (dateFieldDataInicial.text != "" && dateFieldDataFinal.text == "")
+	{
+		var dataHoje:Date = new Date();
+		var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+			+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+			
+		dateFieldDataFinal.text = dataHojeBra;
+	}
+		
+	//Executa o método no asp.net			
+	var lancamento:Lancamento   	= new Lancamento;
+	lancamento.FilialCliente    	= Number(inputFilial.text);
+	lancamento.CodigoCliente    	= Number(inputClienteInicial.text);
+	lancamento.CodigoClienteFinal	= Number(inputClienteFinal.text);
+	lancamento.DataInicialPlano		= dateFieldDataInicial.text;
+	lancamento.DataFinalPlano		= dateFieldDataFinal.text;
+	if (dropGrupoCliente.selectedIndex > -1)
+		lancamento.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+		
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","BuscaPercentualVenda",function(evt:ResultEvent):void
+	{
+		/* pegando dados do ASP */
+		var arrayUsuarios:ArrayCollection;
+		var objectUsuario:Object;
+			
+		arrayUsuarios = (evt.result as ArrayCollection);
+			
+		if (arrayUsuarios != null)
+		{
+			if (arrayUsuarios.length > 0 )
+			{
+				objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+					
+				lblTotalVenda.text = "Valor Total: " + ConverteEmMoeda(objectUsuario["ValorTransacoes"],true);
+					
+				dataGridPercentualVenda.dataProvider = arrayUsuarios;
+			}
+			else
+			{
+				dataGridPercentualVenda.dataProvider = null;
+				lblTotalVenda.text = "Valor Total: ";
+			}
+		}
+		else
+		{
+			dataGridPercentualVenda.dataProvider = null;
+			lblTotalVenda.text = "Valor Total: ";
+		}
+		Fechapopup();	
+	},lancamento);
+}
+
+private function buscaPercentualVendaMatriz():void
+{
+		if (dateFieldDataInicial.text != "" && dateFieldDataFinal.text == "")
+		{
+			var dataHoje:Date = new Date();
+			var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+				+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+			
+			dateFieldDataFinal.text = dataHojeBra;
+		}
+		
+		//Executa o método no asp.net			
+		var lancamento:Lancamento   	= new Lancamento;
+		lancamento.FilialCliente    	= Number(inputFilial.text);
+		lancamento.CodigoCliente    	= Number(inputClienteInicial.text);
+		lancamento.CodigoClienteFinal	= Number(inputClienteFinal.text);
+		lancamento.DataInicialPlano		= dateFieldDataInicial.text;
+		lancamento.DataFinalPlano		= dateFieldDataFinal.text;
+		if (dropGrupoCliente.selectedIndex > -1)
+			lancamento.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+		
+		Abrepopup()
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","BuscaPercentualVendaMatriz",function(evt:ResultEvent):void
+		{
+			/* pegando dados do ASP */
+			var arrayUsuarios:ArrayCollection;
+			var objectUsuario:Object;			
+			arrayUsuarios = (evt.result as ArrayCollection);
+			
+			if (arrayUsuarios.length > 0)
+			{
+				objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+				
+				lblTotalVenda.text = "Valor Total: " + ConverteEmMoeda(objectUsuario["ValorTransacoes"],true);
+				
+				dataGridPercentualVenda.dataProvider = arrayUsuarios;
+			}
+			else
+			{
+				dataGridPercentualVenda.dataProvider = null;
+			}
+		},lancamento);
+		Fechapopup();
+}
+
+private function buscaPercentualVendaMatrizFilial():void
+{	
+		if (dateFieldDataInicial.text != "" && dateFieldDataFinal.text == "")
+		{
+			var dataHoje:Date = new Date();
+			var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+				+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+			
+			dateFieldDataFinal.text = dataHojeBra;
+		}
+		
+		//Executa o método no asp.net			
+		var lancamento:Lancamento   	= new Lancamento;
+		lancamento.FilialCliente    	= Number(inputFilial.text);
+		lancamento.CodigoCliente    	= Number(inputClienteInicial.text);
+		lancamento.CodigoClienteFinal	= Number(inputClienteFinal.text);
+		lancamento.DataInicialPlano		= dateFieldDataInicial.text;
+		lancamento.DataFinalPlano		= dateFieldDataFinal.text;
+		if (dropGrupoCliente.selectedIndex > -1)
+			lancamento.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+		
+		Abrepopup()
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","BuscaPercentualVendaMatrizFilial",function(evt:ResultEvent):void
+		{
+			/* pegando dados do ASP */
+			var arrayUsuarios:ArrayCollection;
+			var objectUsuario:Object;			
+			arrayUsuarios = (evt.result as ArrayCollection);
+			
+			if (arrayUsuarios.length > 0)
+			{
+				objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+				
+				lblTotalVenda.text = "Valor Total: " + ConverteEmMoeda(objectUsuario["ValorTransacoes"],true);
+				
+				dataGridPercentualVenda.dataProvider = arrayUsuarios;
+			}
+			else
+			{
+				dataGridPercentualVenda.dataProvider = null;
+			}
+		},lancamento);
+		Fechapopup();
+}
+
+/***************** Função para formatar o valor da coluna limite ****************************/
+private function labelFunctionFormataValorLancamento(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.ValorLancamento,false);                 
+}
+
+private function limparCampos():void
+{
+	inputClienteInicial.text = "";
+	inputClienteFinal.text = "";
+	dateFieldDataFinal.text = "";
+	dateFieldDataInicial.text = "";
+	dropDowMatriz.selectedIndex = 0;
+	BuscaGruposClientes();
+	
+	dataGridPercentualVenda.dataProvider = null;
+	lblTotalVenda.text = "Valor Total: ";
+	
+	inputClienteInicial.setFocus();
+}
+
+private function onCallLater(column:DataGridColumn):void
+{
+	this.colunaNome = column.dataField;
+	if (column.sortDescending==true)
+	{
+		this.colunaOrdenada="DESC";
+	}
+	else
+	{
+		this.colunaOrdenada="ASC";
+	}
+}
+
+private function colOrdenada(event:DataGridEvent):void
+{	
+	var column:DataGridColumn = DataGridColumn(event.currentTarget.columns[event.columnIndex]);
+	DataGrid(event.currentTarget).callLater(onCallLater, [column]);
+}
+
+private function validaConsultaPdf():void
+{
+	if (dropGrupoCliente.selectedIndex > -1)
+	{
+		inputClienteInicial.text = "";
+		inputClienteFinal.text = "";
+		
+		if (inputFilial.text.length > 0 && dateFieldDataInicial.text.length > 0)
+		{
+			GeraPdfPercentualVenda();
+		}
+		else
+		{
+			Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Relatório","Alerta",4,null,fechaValidacaoData,IconAlert);
+			dateFieldDataInicial.setFocus();
+		}
+	}
+	else if (inputFilial.text.length > 0 && inputClienteInicial.text.length > 0 && inputClienteFinal.text.length > 0 && dateFieldDataInicial.text.length > 0)
+	{
+		GeraPdfPercentualVenda();
+	}
+	else
+	{
+		Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Relatório","Alerta",4,null,fechaValidacaoData,IconAlert);
+	}	
+}
+
+private function GeraPdfPercentualVenda():void
+{	
+		if (dateFieldDataInicial.text != "" && dateFieldDataFinal.text == "")
+		{
+			var dataHoje:Date = new Date();
+			var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+				+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+			
+			dateFieldDataFinal.text = dataHojeBra;
+		}
+	
+		var items:Object = new Object(); //passar sempre a url primeiro
+		
+		items.url	= FlexGlobals.topLevelApplication.getUrlFluorine()+"/Relatorios/Cliente/PercentualVenda.aspx";
+		items.LG 	= FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+		items.SN 	= FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();
+		
+		items.FI 	= Number(inputFilial.text);
+		items.CL 	= Number(inputClienteInicial.text);
+		items.CLF 	= Number(inputClienteFinal.text);
+		items.DI	= dateFieldDataInicial.text;
+		items.DF	= dateFieldDataFinal.text;
+		items.CI 	= colunaNome;
+		items.CO 	= colunaOrdenada;
+		items.MA	= dropDowMatriz.selectedItem.data;
+		if (dropGrupoCliente.selectedIndex > -1)
+			items.GP = (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+		
+		items.OrientacaoPagina = "retrato";
+		
+		GeraRelatorio(items);
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO A CONVENIADA É SELECIONADO *********/
+public function chamaTelaDestino():void
+{
+	if (FlexGlobals.topLevelApplication.TelaDestino == "20") // Extrato de Vendas Conveniadas
+	{
+		if (dropDowMatriz.selectedItem.data != 'MF')
+		{
+			var popupExtratoConveniada:ExtratoVendaConveniada = new ExtratoVendaConveniada();
+			popupExtratoConveniada.terminalConveniada = dataGridPercentualVenda.selectedItem.TerminalConveniada;
+			popupExtratoConveniada.filialConveniada	= dataGridPercentualVenda.selectedItem.FilialConveniada;
+			popupExtratoConveniada.codigoConveniada	= dataGridPercentualVenda.selectedItem.CodigoConveniada;
+			popupExtratoConveniada.sequenciaConveniada	= dataGridPercentualVenda.selectedItem.SequenciaConveniada;
+			popupExtratoConveniada.dataInicialPlano = dateFieldDataInicial.text;
+			popupExtratoConveniada.dataFinalPlano = dateFieldDataFinal.text;
+			popupExtratoConveniada.extratoConveniadaSelecionada();
+			
+			PopUpManager.addPopUp(popupExtratoConveniada,this,true);
+			PopUpManager.centerPopUp(popupExtratoConveniada);
+		}
+		else
+		{
+			Alert.show("O tipo de Consulta (MATRIZ/FILIAL) não permite abrir a tela Extrato Vendas Conveniada","Alerta",4,null,null,IconAlert);
+		}
+	}
+}

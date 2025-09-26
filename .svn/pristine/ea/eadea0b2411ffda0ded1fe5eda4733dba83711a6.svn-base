@@ -1,0 +1,103 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Menu;
+
+import UsuariosPortal.Cadastro.CadastroUsuariosPortal;
+
+import flash.events.FocusEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuarios:Autenticacao = new Autenticacao();
+public var atualizartela:Boolean = false;
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputLoginUsuario.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function limparCampos():void
+{
+	inputLoginUsuario.text = "";
+	inputNomeUsuario.text = "";
+	dataGridUsuariosPortal.dataProvider = null;
+	
+	inputLoginUsuario.setFocus();
+}
+
+private function BuscaUsuariosPortal():void
+{	
+	//Executa o método no asp.net			
+	var usuariosPortal:Autenticacao	= new Autenticacao;
+	usuariosPortal.LoginUsuario     = inputLoginUsuario.text;
+	usuariosPortal.NomeUsuario	    = inputNomeUsuario.text;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","BuscaUsuariosFeira",function(evt:ResultEvent):void
+	{
+		var arrayUsuariosPortal:ArrayCollection = new ArrayCollection();							  
+		arrayUsuariosPortal = (evt.result as ArrayCollection);
+		
+		if (arrayUsuariosPortal.length > 0)
+		{
+			dataGridUsuariosPortal.dataProvider = arrayUsuariosPortal;
+		}
+		else
+		{
+			dataGridUsuariosPortal.dataProvider = null;
+		}
+		Fechapopup();
+	},usuariosPortal);
+}
+
+//ao receber o focus se é realizada a pesquisa novamente
+protected function RecebeFocus(event:FocusEvent):void
+{
+	if (atualizartela == true)
+	{
+		BuscaUsuariosPortal();
+		atualizartela = false;
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO O CLIENTE É SELECIONADO *********/
+public function chamaTelaDestino():void
+{		
+	var popupTelaAlterarCadastroUsuariosPortal:CadastroUsuariosPortal = new CadastroUsuariosPortal();
+	popupTelaAlterarCadastroUsuariosPortal.carregarUsuarioPortal(dataGridUsuariosPortal.selectedItem as Autenticacao);
+	
+	PopUpManager.addPopUp(popupTelaAlterarCadastroUsuariosPortal,this,true);
+	PopUpManager.centerPopUp(popupTelaAlterarCadastroUsuariosPortal);
+	PopUpManager.bringToFront(popupTelaAlterarCadastroUsuariosPortal);
+	
+	atualizartela = true;
+}

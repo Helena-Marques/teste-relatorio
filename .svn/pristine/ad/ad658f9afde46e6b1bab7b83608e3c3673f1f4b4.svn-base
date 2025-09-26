@@ -1,0 +1,104 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Filial;
+import Mapeamento.Importacao;
+import Mapeamento.Usuario;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.events.Event;
+import flash.events.MouseEvent;
+import flash.events.ProgressEvent;
+import flash.net.FileReference;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.profiler.profile;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.Button;
+import mx.controls.ProgressBar;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.preloaders.DownloadProgressBar;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private var fr:FileReference;
+
+private var DOWNLOAD_URL:String = FlexGlobals.topLevelApplication.getUrlFluorine()+"/Arquivos/ArquivosLayoutImportacao.zip";
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function fechaImportarCartao(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+public function clickButton(event:MouseEvent):void
+{
+	var down:FileReference = new FileReference();
+	down.download(new URLRequest(DOWNLOAD_URL));
+}
+
+/*
+public function inicializa(pb:ProgressBar, btn:Button):void
+{	
+	fr = new FileReference(); 
+	fr.addEventListener(Event.OPEN, openHandler); 
+	fr.addEventListener(ProgressEvent.PROGRESS, progressHandler); 
+	fr.addEventListener(Event.COMPLETE, completeHandler);
+}
+
+/*
+public function startDownload1():void 
+{ 
+	var request:URLRequest = new URLRequest(); 
+	request.url = DOWNLOAD_URL; 
+	fr.download(request); 
+}
+
+private function openHandler(event:Event):void 
+{ 
+	downloadProgress.label = "DOWNLOADING %3%%";
+	cancelDownload.enabled = true; 
+}
+
+private function progressHandler(event:ProgressEvent):void 
+{ 
+	downloadProgress.setProgress(event.bytesLoaded, event.bytesTotal); 
+}
+
+private function completeHandler(event:Event):void 
+{ 
+	downloadProgress.label = "DOWNLOAD COMPLETE";
+	cancelDownload.enabled = false;
+}
+
+public function cancelDownload1():void
+{ 
+	fr.cancel(); 
+	downloadProgress.label = "DOWNLOAD CANCELLED";
+	cancelDownload.enabled = false; 
+}

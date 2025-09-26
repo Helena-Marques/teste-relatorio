@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="558"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="FechaExtratoUsuarios(event)" title="EXTRATO DO CARTÃO" cornerRadius="10">
+	
+	<fx:Script source="ASExtratoCartao.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="124" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label id="labelData" x="10" y="7" height="11" fontWeight="bold" text="Data:"/>
+		<s:Label id="labelHora" x="781" y="7" width="186" height="11" fontWeight="bold" text="Hora:"
+				 textAlign="end"/>
+		<s:Label id="labelNomeCompleto" x="10" y="66" height="11" fontWeight="bold" text="Nome Completo:"/>
+		<s:Label id="LabelCpf" x="781" y="66" width="186" height="11" fontWeight="bold" text="CPF:"
+				 textAlign="end"/>
+		<s:Label id="labelCartao" x="10" y="84" height="11" fontWeight="bold" text="Cartão:"/>
+		<s:Label id="labelStatus" x="10" y="102" height="11" fontWeight="bold" text="Status:"/>
+		<s:Label id="labelPeriodo" x="655" y="41" width="312" height="11" fontWeight="bold"
+				 text="Período:" textAlign="end"/>
+		<s:Label id="labelPlano" x="406" y="41" width="186" height="11" fontWeight="bold"
+				 text="Plano Fechamento:" textAlign="center"/>
+		<s:Label id="labelMatricula" x="556" y="84" width="411" height="11" fontWeight="bold"
+				 text="Matrícula:" textAlign="right"/>
+		<mx:HRule x="8" y="58" width="960"/>
+		<s:Label id="LabelCnpj" x="781" y="24" width="186" height="11" fontWeight="bold" text="CNPJ:"
+				 textAlign="end"/>
+		<s:Label id="labelCodigo" x="10" y="41" fontWeight="bold" text="Código:"/>
+		<s:Label id="labelCliente" x="10" y="24" height="11" fontWeight="bold" text="Empresa:"/>
+		<s:Label id="lblNomeLotacao2" x="187" y="103" width="781" text="Nome Lotação 2:"
+				 textAlign="right"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:DataGridColorido id="dataGridExtrato" x="9" y="138" width="978" height="227" headerRelease="{colOrdenada(event)}" resizableColumns="true"
+							rowColorFunction="defineCor" dropShadowVisible="true" borderVisible="true" editable="true"
+							headerStyleName="headerStyle" styleName="dataGridRowStyle">
+		<Skins:columns>
+			<mx:DataGridColumn headerText="Data Lançamento" dataField="DataLancamento" editable="false" width="148" textAlign="center" resizable="true"/>
+			<mx:DataGridColumn headerText="Histórico" dataField="DescricaoHistorico" editable="false" width="188" resizable="true"/>
+			<mx:DataGridColumn headerText="Conveniada" dataField="NomeConveniada" editable="false" width="210" resizable="true" />
+			<mx:DataGridColumn headerText="Terminal" dataField="TerminalConveniada" editable="false" width="150" resizable="true" textAlign="center" />
+			<mx:DataGridColumn headerText="NSU" dataField="NumeroDocumento" editable="true" width="90" resizable="true" textAlign="center"/>
+			<mx:DataGridColumn headerText="Autorização" dataField="CodigoAutorizacao" editable="true" width="90" resizable="true" textAlign="center"/>			
+			<mx:DataGridColumn headerText="Valor" labelFunction="labelFunctionFormataValor" dataField="ValorLancamento" editable="false" width="90" textAlign="right"
+							   resizable="true"/>
+		</Skins:columns>			
+	</Skins:DataGridColorido>
+	
+	<s:Button id="buttonPeriodoAnterior" x="11" y="373" width="162" label="Período Anterior"
+			  click="RetrocedePerido()" focusColor="#30BD62" icon="@Embed('Icones/periodoAnterior.png')"
+			  tabIndex="10"/>
+	
+	<s:Button id="buttonProximoPeriodo" x="826" y="373" width="162" label="Próximo Período"
+			  click="AvancaPerido()" focusColor="#30BD62" icon="@Embed('Icones/proximoPeriodo.png')"
+			  tabIndex="15"/>
+	
+	<s:BorderContainer left="10" right="10" top="407" height="70" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:HRule x="5" y="23" width="965"/>
+		<mx:HRule x="10" y="81" width="978"/>
+		<s:Label x="645" y="34" fontWeight="bold" text="Limite de Crédito:" textAlign="right"/>
+		<s:Label x="682" y="52" fontWeight="bold" text="Saldo Atual:" textAlign="right"/>
+		<s:Label x="650" y="6" fontWeight="bold" text="Total de Débitos:"/>
+		<s:Label id="labelLimiteCredito" x="769" y="34" width="198" fontWeight="bold" text="Label"
+				 textAlign="right"/>
+		<s:Label id="labelSaldoAtual" x="769" y="52" width="198" fontWeight="bold" text="Label"
+				 textAlign="right"/>
+		<s:Label id="labelTotalGastos" x="769" y="6" width="198" fontWeight="bold" text="Label"
+				 textAlign="right"/>
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button id="buttonGerarRelatorio" x="10" y="7" width="162" height="26"
+				  label="Gerar Relatório" click="GeraPdfExtatoCartao()" focusColor="#30BD62"
+				  icon="@Embed('Icones/pdfIconVerde.png')" tabIndex="30"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

@@ -1,0 +1,104 @@
+// ActionScript file
+
+import Clientes.Cadastros.CadastroPlanosFechamento;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Menu;
+import Mapeamento.Plano;
+
+import UsuariosPortal.Cadastro.CadastroUsuariosPortal;
+
+import flash.events.FocusEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var atualizartela:Boolean = false;
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputPlano.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function limparCampos():void
+{
+	inputPlano.text = "";
+	
+	dataGridPlanos.dataProvider = null;
+	
+	inputPlano.setFocus();
+}
+
+private function BuscaPlanosFechamento():void
+{	
+	//Executa o método no asp.net			
+	var plano:Plano		= new Plano;
+	plano.CodigoPlano   = inputPlano.text;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Plano","buscaPlanosFechamento",function(evt:ResultEvent):void
+	{
+		var arrayPlanos:ArrayCollection = new ArrayCollection();							  
+		arrayPlanos = (evt.result as ArrayCollection);
+		
+		if (arrayPlanos.length > 0)
+		{
+			dataGridPlanos.dataProvider = arrayPlanos;
+		}
+		else
+		{
+			dataGridPlanos.dataProvider = null;
+		}
+		Fechapopup();
+	},plano);
+}
+
+//ao receber o focus se é realizada a pesquisa novamente
+protected function RecebeFocus(event:FocusEvent):void
+{
+	if (atualizartela == true)
+	{
+		BuscaPlanosFechamento();
+		atualizartela = false;
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO O PLANO É SELECIONADO *********/
+public function chamaTelaDestino():void
+{		
+	var popupTelaAlterarCadastroPlano:CadastroPlanosFechamento = new CadastroPlanosFechamento();
+	popupTelaAlterarCadastroPlano.carregarPlano(dataGridPlanos.selectedItem as Plano);
+	
+	PopUpManager.addPopUp(popupTelaAlterarCadastroPlano,this,true);
+	PopUpManager.centerPopUp(popupTelaAlterarCadastroPlano);
+	PopUpManager.bringToFront(popupTelaAlterarCadastroPlano);
+	
+	atualizartela = true;
+}

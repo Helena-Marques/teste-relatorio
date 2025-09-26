@@ -1,0 +1,391 @@
+// ActionScript file
+import Componentes.TelaAguarde;
+
+import Funcoes.Calendario;
+
+import flash.events.FocusEvent;
+import flash.events.KeyboardEvent;
+import flash.events.MouseEvent;
+
+import mx.containers.Accordion;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.events.FocusRequestDirection;
+import mx.events.ValidationResultEvent;
+import mx.formatters.DateFormatter;
+import mx.formatters.NumberFormatter;
+import mx.formatters.PhoneFormatter;
+import mx.managers.FocusManager;
+import mx.managers.IFocusManager;
+import mx.managers.IFocusManagerComponent;
+import mx.managers.PopUpManager;
+import mx.validators.CurrencyValidator;
+import mx.validators.DateValidator;
+import mx.validators.NumberValidator;
+import mx.validators.PhoneNumberValidator;
+import mx.validators.Validator;
+
+import spark.components.FormItem;
+import spark.components.TextArea;
+import spark.components.TextInput;
+import spark.formatters.CurrencyFormatter;
+
+private var myLoader:TelaAguarde = new TelaAguarde();
+
+public function converteUpper(campo:TextInput):void
+{
+	var selectionAnchor:int = campo.selectionAnchorPosition;
+	var selectionActive:int = campo.selectionActivePosition;
+	
+	campo.text = campo.text.toUpperCase();
+	campo.selectRange(selectionAnchor, selectionActive);
+	campo.setFocus();
+}
+
+public function converteLower(campo:TextInput):void
+{
+	var selectionAnchor:int = campo.selectionAnchorPosition;
+	var selectionActive:int = campo.selectionActivePosition;
+	
+	campo.text = campo.text.toLocaleLowerCase();
+	campo.selectRange(selectionAnchor, selectionActive);
+	campo.setFocus();
+}
+
+public function converteUpperTextArea(campo:TextArea):void
+{
+	var selectionAnchor:int = campo.selectionAnchorPosition;
+	var selectionActive:int = campo.selectionActivePosition;
+	
+	campo.text = campo.text.toUpperCase();
+	campo.selectRange(selectionAnchor, selectionActive);
+	campo.setFocus();
+}
+
+private function enterNextFocus(event:KeyboardEvent): void 
+{
+	if (event.keyCode == 13) 
+	{
+		this.focusManager.setFocus(this.focusManager.getNextFocusManagerComponent());
+		this.focusManager.showFocus();
+	}
+}
+
+public function enterNextTab(event:KeyboardEvent, tab:Accordion, selectChild:IFocusManagerComponent = null):void 
+{
+	if ((event.keyCode == 13)) 
+	{
+		tab.selectedIndex = tab.selectedIndex +1;
+		if(selectChild!=null)
+			selectChild.setFocus();
+	}
+}
+
+private var vResult:ValidationResultEvent;
+
+private function FormatarTelefones(telefone:String, validador:PhoneNumberValidator, formatador:PhoneFormatter):String
+{
+	vResult = validador.validate();
+	var telefoneFormatado:String;
+	//	if (vResult.type==ValidationResultEvent.VALID) {
+	telefoneFormatado = formatador.format(telefone);							                            
+	//	}             
+	// 	else {
+	//campo.text = "";
+	// 	}
+	return telefoneFormatado;	
+}
+
+private function FormatarDatas(campo:Calendario, validador:DateValidator, formatador:DateFormatter):void
+{
+	vResult = validador.validate();
+	if (vResult.type==ValidationResultEvent.VALID) 
+	{
+		campo.text = formatador.format(campo.text);                             
+	}             
+	else 
+	{
+		//campo.text = "";
+	}
+}
+
+[Bindable]
+public var texto:String;
+private function mascaradata(Campo:Calendario):void
+{
+	texto = Campo.text
+	if (texto.length == 2 || texto.length == 5)
+	{				
+		texto = texto + "/";											
+		Campo.text = texto;									
+	}
+}
+
+private function lPad(stringConverter:String, stringPad:String, numCasas:Number):String
+{
+	var i:Number = 0;
+	numCasas = numCasas - stringConverter.length;			
+	var stringAntecessora:String = "";
+	while(i<numCasas)
+	{
+		stringAntecessora = stringAntecessora + stringPad;
+		i = i + 1;
+	}
+	return stringAntecessora + stringConverter;
+}
+
+/***** METODO RESPONSAVEL PELO TRATAMENTO DOS CAMPOS FORMATADOS COM CURRENCY FORMAT E OU NUMBER FORMAT**** RETORNA O VALOR NO
+ PADRAO AMERICANO(PRONTO PARA FAZER CALCLULOS OU INSERIR NO BD ************************************************************/ 
+private function converteMoedaemValor(vrAConverter:String):Number
+{
+	var vrConvertido:Number = 0;
+	vrAConverter = vrAConverter.replace("R$","").replace(".","");
+	vrConvertido = Number(vrAConverter.replace(",","."));
+	return vrConvertido;
+}
+
+//METODO RESPONSAVEL POR FORMATAR O CPF EM TEMPO DE DIGITACAO
+private function formataCpf(campo:TextInput, e:KeyboardEvent):void
+{
+	campo.restrict = "0-9";
+	var valor:String = campo.text;
+	if (valor.length == 3 || valor.length == 7)
+	{	
+		if((e.keyCode > 47 && e.keyCode < 58) || e.keyCode == 44 ||(e.keyCode > 95 && e.keyCode < 106))
+		{
+			valor = valor + ".";
+			campo.text = valor;			
+			campo.selectRange(campo.text.length,campo.text.length);
+		}
+	}
+	if (valor.length == 11)
+	{	
+		if((e.keyCode > 47 && e.keyCode < 58) || e.keyCode == 44 ||(e.keyCode > 95 && e.keyCode < 106))
+		{
+			valor = valor + "-";
+			campo.text = valor;			
+			campo.selectRange(campo.text.length,campo.text.length);
+		}
+	}
+}
+
+private function formataTelefone(campo:TextInput, e:KeyboardEvent):void
+{
+		campo.restrict = "0-9";
+		var valor:String = campo.text;
+		
+		if (valor.length == 0)
+		{
+			if((e.keyCode > 47 && e.keyCode < 58) || e.keyCode == 44 ||(e.keyCode > 95 && e.keyCode < 106))
+			{		
+				valor = valor + "(";
+				campo.text = valor;   
+				campo.selectRange(campo.text.length,campo.text.length);
+			}
+		}
+		
+		if (valor.length == 2)
+		{ 			
+			if((e.keyCode > 47 && e.keyCode < 58) || e.keyCode == 44 ||(e.keyCode > 95 && e.keyCode < 106))
+			{
+				valor = valor + ")";
+				campo.text = valor;   
+				campo.selectRange(campo.text.length,campo.text.length);
+			}
+		}
+		
+		if (valor.length == 6)
+		{ 
+			if((e.keyCode > 47 && e.keyCode < 58) || e.keyCode == 44 ||(e.keyCode > 95 && e.keyCode < 106))
+			{
+				valor = valor + "-";
+				campo.text = valor;   
+				campo.selectRange(campo.text.length,campo.text.length);
+			}
+		}
+}
+
+private function ReverteFormatarValoresMoeda(campo:TextInput):void
+{
+	var strReturn = "0";
+	try
+	{
+		strReturn = campo.text.replace("R$","").replace(" ","");
+		strReturn = strReturn.replace(".","").replace(".","");
+		strReturn = strReturn.replace(",",".");
+	}
+	catch(e:Error)
+	{}
+	campo.text = strReturn;
+}
+
+private function ConverteEmMoeda(valor:Object,mostracifrao:Boolean):String
+{	
+	var formatador:CurrencyFormatter=new CurrencyFormatter();
+	var str:String = valor.toString();
+	var isdecimal:Boolean=false;
+	
+	//verifica se tem virgula no valor recebido
+	for (var i:int = 0; i < str.length; i++)
+	{
+		
+		if (str.charAt(i)==",")
+		{
+			isdecimal=true;
+		}
+	}
+	
+	//se tem virgula entao substitui virgula por ponto e tira o ponto no caso de milhar 
+	if (isdecimal)
+	{
+		valor=valor.toString().replace(".","");
+		valor=valor.toString().replace(",",".");
+	}
+	
+	formatador.setStyle("locale","pt_BR");
+	formatador.useCurrencySymbol=mostracifrao;
+	
+	var ValorFormatado:String=formatador.format(valor).toString();
+	
+	var valorsimbolo:String;
+	
+	
+	if (ValorFormatado.substring(0,3) == "BRL")
+	{
+		if (ValorFormatado.substring(0,4) == "BRL ")
+		{
+			valorsimbolo = ValorFormatado.substring(4,ValorFormatado.length);
+		}
+		else
+		{
+			valorsimbolo = ValorFormatado.substring(3,ValorFormatado.length);
+		}
+	}
+	else if (ValorFormatado.substring(0,4) == "-BRL")
+	{
+		if (ValorFormatado.substring(0,5) == "-BRL ")
+		{
+			valorsimbolo = ValorFormatado.substring(5,ValorFormatado.length);
+		}
+		else
+		{
+			valorsimbolo = ValorFormatado.substring(4,ValorFormatado.length);
+		}
+	}	
+	else
+	{
+		valorsimbolo = ValorFormatado;
+	}
+	
+	return valorsimbolo;
+}
+
+/*
+private function ConverteEmMoeda(valor:Object,mostracifrao:Boolean):String
+{ 
+	var formatador:CurrencyFormatter=new CurrencyFormatter();
+	var str:String = valor.toString();
+	var isdecimal:Boolean=false;
+	
+	//verifica se tem virgula no valor recebido
+	for (var i:int = 0; i < str.length; i++)
+	{
+	
+	if (str.charAt(i)==",")
+	{
+	isdecimal=true;
+	}
+	}
+	
+	//se tem virgula entao substitui virgula por ponto e tira o ponto no caso de milhar 
+	if (isdecimal)
+	{
+	valor=valor.toString().replace(".","");
+	valor=valor.toString().replace(",",".");
+	}
+	
+	formatador.setStyle("locale","pt-BR");
+	formatador.useCurrencySymbol=mostracifrao;
+	
+	
+	var ValorFormatado:String=formatador.format(valor).toString();
+	
+	var retorno:String="";
+	
+	if (mostracifrao==true)
+	{
+		retorno=ValorFormatado;
+	}
+	else
+	{
+		retorno=formatador.parse(ValorFormatado).value.toString();
+	}
+	
+	return retorno;
+}
+*/
+
+private function GridlabelFunction(item:Object, col:DataGridColumn):String
+{
+	return ConverteEmMoeda(item[col.dataField],false);
+}
+
+public function GeraRelatorio(items:Object):void
+{
+	var url:String=items["url"] + "?";
+	
+	var conta:Number=0;
+	
+	for (var i:String in items)
+	{ 
+		if (i!="url")
+		{
+			
+			if (conta==0)
+			{
+				url+= i + "=" + encodeURIComponent(items[i]);
+			}
+			else
+			{
+				url+="&"+ i + "=" + encodeURIComponent(items[i]);
+			}
+			conta++;
+		}
+	}
+	
+	if (items["OrientacaoPagina"] == "retrato")
+	{
+		Alert.show("Ao imprimir este relatório, escolha a orientação: RETRATO","Alerta",4,this,function():void
+		{
+			MostraRelatorio(url,items["OrientacaoPagina"]);
+		});
+	}
+	
+	if (items["OrientacaoPagina"] == "paisagem")
+	{
+		Alert.show("Ao imprimir este relatório, escolha a orientação: PAISAGEM","Alerta",4,this,function():void
+		{
+			MostraRelatorio(url,items["OrientacaoPagina"]);
+		});
+	}
+}
+
+private function MostraRelatorio(url:String,orientacao:String):void
+{
+	var ifr:TelaIFrame = new TelaIFrame();
+	ifr.url=url;
+	ifr.landscape = orientacao;
+	
+	PopUpManager.addPopUp(ifr,this,true);
+}
+
+private function Abrepopup():void
+{
+	PopUpManager.addPopUp(myLoader, this, true);
+	PopUpManager.centerPopUp(myLoader);
+}
+
+private function Fechapopup():void
+{
+	PopUpManager.removePopUp(myLoader);
+}

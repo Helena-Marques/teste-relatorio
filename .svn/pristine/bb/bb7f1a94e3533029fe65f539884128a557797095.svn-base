@@ -1,0 +1,326 @@
+﻿using System;
+using System.Collections.Generic;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Plano : Cliente
+    {
+        private string _codigoPlano;
+
+        public string CodigoPlano
+        {
+            get { return _codigoPlano; }
+            set { _codigoPlano = value; }
+        }
+
+        private string _descricaoPlano;
+
+        public string DescricaoPlano
+        {
+            get { return _descricaoPlano; }
+            set { _descricaoPlano = value; }
+        }
+
+        private string _dataFechamentoPlano;
+
+        public string DataFechamentoPlano
+        {
+            get { return _dataFechamentoPlano; }
+            set { _dataFechamentoPlano = value; }
+        }
+
+        private string _dataPagamentoCnv;
+
+        public string DataPagamentoCnv
+        {
+            get { return _dataPagamentoCnv; }
+            set { _dataPagamentoCnv = value; }
+        }
+
+        private string _tipoDia;
+
+        public string TipoDia
+        {
+            get { return _tipoDia; }
+            set { _tipoDia = value; }
+        }
+
+        private string _tipoPagto;
+
+        public string TipoPagto
+        {
+            get { return _tipoPagto; }
+            set { _tipoPagto = value; }
+        }
+
+        private string _dataRecebimentoPadrao;
+
+        public string DataRecebimentoPadrao
+        {
+            get { return _dataRecebimentoPadrao; }
+            set { _dataRecebimentoPadrao = value; }
+        }
+
+        private string _tipoDiaRecebimento;
+
+        public string TipoDiaRecebimento
+        {
+            get { return _tipoDiaRecebimento; }
+            set { _tipoDiaRecebimento = value; }
+        }
+
+        private string _tipoPlano;
+
+        public string TipoPlano
+        {
+            get { return _tipoPlano; }
+            set { _tipoPlano = value; }
+        }
+
+        private string _periodoPlano;
+
+        public string PeriodoPlano
+        {
+            get { return _periodoPlano; }
+            set { _periodoPlano = value; }
+        }
+
+        private string _validaCodigoPlano;
+
+        public string ValidaCodigoPlano
+        {
+            get { return _validaCodigoPlano; }
+            set { _validaCodigoPlano = value; }
+        }
+
+        private string _validaDescricaoPlano;
+
+        public string ValidaDescricaoPlano
+        {
+            get { return _validaDescricaoPlano; }
+            set { _validaDescricaoPlano = value; }
+        }
+
+        /// <summary>
+        /// Método para gerar a lista de planos de fechamento
+        /// </summary>
+        /// <param name="_plano"></param>
+        /// <returns></returns>
+        public List<Plano> buscaPlanosFechamento(Plano _plano)
+        {
+            List<Plano> _lista = new List<Plano>();
+            try
+            {
+                string sql = "SELECT CODIGO, DESCRICAO, TO_CHAR(TO_DATE(TO_CHAR(DIA_FECHAMENTO,'00') || TO_CHAR(SYSDATE, '/MM/YYYY'), 'DD/MM/YYYY'),'DD')||' a ' || TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(DIA_FECHAMENTO,'00')||TO_CHAR(SYSDATE, '/MM/YYYY'), 'DD/MM/YYYY')-1,1),'DD') PERIODO, DIA_FECHAMENTO, DIA_PAGAMENTO_CNV, DECODE(TIPO_DIA,'P','PLANOS','C','CONVENIADAS',TIPO_DIA) TIPO_DIA, DECODE(TIPO_PAGTO,'S','SIM','N','NÃO',TIPO_PAGTO) TIPO_PAGTO, DIA_RECEBIMENTO_PADRAO, DECODE(TIPO_DIA_RECEBIMENTO,'S','SIM','N','NÃO', TIPO_DIA_RECEBIMENTO) TIPO_DIA_RECEBIMENTO FROM FEI_PLANOS_FECHAMENTOS ";
+
+                #region ifs
+
+                if (_plano.CodigoPlano != "" && _plano.CodigoPlano != null)
+                {
+                    sql = sql + " WHERE CODIGO = UPPER('" + _plano.CodigoPlano + "') ";
+                }
+
+                sql = sql + " ORDER BY CODIGO";
+
+                #endregion
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sql, ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Plano plano = new Plano();
+
+                        plano.CodigoPlano = dr["CODIGO"].ToString();
+                        plano.DescricaoPlano = dr["DESCRICAO"].ToString();
+                        plano.PeriodoPlano = dr["PERIODO"].ToString();
+                        plano.DataFechamentoPlano = dr["DIA_FECHAMENTO"].ToString();
+                        plano.DataPagamentoCnv = dr["DIA_PAGAMENTO_CNV"].ToString();
+                        plano.TipoPagto = dr["TIPO_PAGTO"].ToString();
+                        plano.TipoDia = dr["TIPO_DIA"].ToString();
+                        plano.DataRecebimentoPadrao = dr["DIA_RECEBIMENTO_PADRAO"].ToString();
+                        plano.TipoDiaRecebimento = dr["TIPO_DIA_RECEBIMENTO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(plano);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para compara o plano, para que não haja duplicidade e validar a inserção
+        /// </summary>
+        /// <param name="_plano"></param>
+        /// <returns></returns>
+        public string VerificaPlanoCadastrado(Plano _plano)
+        {
+            try
+            {
+                string sql = "SELECT CODIGO FROM FEI_PLANOS_FECHAMENTOS WHERE CODIGO = '" + _plano.CodigoPlano + "' ";
+
+                ValidaCodigoPlano = Conexao.ExecutaComandoRetornoStr(sql, ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaCodigoPlano;
+        }
+
+        /// <summary>
+        /// Método para compara a descricao do plano, para que não haja duplicidade e validar a inserção
+        /// </summary>
+        /// <param name="_plano"></param>
+        /// <returns></returns>
+        public string VerificaDescricaoPlanoCadastrado(Plano _plano)
+        {
+            try
+            {
+                string sql = "SELECT DESCRICAO FROM FEI_PLANOS_FECHAMENTOS WHERE DESCRICAO = '" + _plano.DescricaoPlano + "' ";
+
+                ValidaDescricaoPlano = Conexao.ExecutaComandoRetornoStr(sql, ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaDescricaoPlano;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Plano
+        /// </summary>
+        /// <param name="_plano"></param>
+        /// <returns></returns>
+        public string InserirCadastroPlano(Plano _plano)
+        {
+            int alterados = 0;
+            string mensagem = "Erro ao Cadastrar Plano Fechamento";
+
+            // verifica o novo codigo Plano para não ter duplicado
+            string verificaCodigoPlano = this.VerificaPlanoCadastrado(_plano);
+
+            // verifica a nova descricao Plano para não ter duplicado
+            string verificaDescricaoPlano = this.VerificaDescricaoPlanoCadastrado(_plano);
+
+            try
+            {
+                if (verificaCodigoPlano != "")
+                {
+                    mensagem = "O novo Plano já Existe. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if (verificaDescricaoPlano != "")
+                {
+                    mensagem = "A nova Descrição do novo Plano já Existe. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_PLANOS_FECHAMENTOS (CODIGO, DESCRICAO, DIA_FECHAMENTO, DIA_PAGAMENTO_CNV, ULTIMA_ATUALIZACAO, USUARIO, TIPO_DIA, TIPO_PAGTO, DIA_RECEBIMENTO_PADRAO, TIPO_DIA_RECEBIMENTO, TIPO_PLANO) VALUES ('" + _plano.CodigoPlano + "', UPPER(FUN_REMOVE_ACENTOS('" + _plano.DescricaoPlano + "')), '" + _plano.DataFechamentoPlano + "', '" + _plano.DataPagamentoCnv + "', SYSDATE, '" + _plano.NomeUsuario + "', '" + _plano.TipoDia + "', '" + _plano.TipoPagto + "', '" + _plano.DataRecebimentoPadrao + "', '" + _plano.TipoDiaRecebimento + "', 'M' )";
+
+                    alterados = Conexao.ExecutaComando(sql, ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Plano Fechamento Cadastrado com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para consulta os dados do PLANO FECHAMENTO
+        /// </summary>
+        /// <param name="retorno"></param>
+        /// <returns></returns>
+        public Plano ConsultaCodigoPlano(Plano retorno)
+        {
+            try
+            {
+                string sql = "SELECT CODIGO, DESCRICAO, TO_CHAR(TO_DATE(TO_CHAR(DIA_FECHAMENTO,'00') || TO_CHAR(SYSDATE, '/MM/YYYY'), 'DD/MM/YYYY'),'DD')||' a ' || TO_CHAR(ADD_MONTHS(TO_DATE(TO_CHAR(DIA_FECHAMENTO,'00')||TO_CHAR(SYSDATE, '/MM/YYYY'), 'DD/MM/YYYY')-1,1),'DD') PERIODO, DIA_FECHAMENTO, DIA_PAGAMENTO_CNV, TIPO_DIA, TIPO_PAGTO, DIA_RECEBIMENTO_PADRAO, TIPO_DIA_RECEBIMENTO, USUARIO, ULTIMA_ATUALIZACAO FROM FEI_PLANOS_FECHAMENTOS WHERE CODIGO = '" + retorno.CodigoPlano + "' ";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql, ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        retorno.CodigoPlano = dr["CODIGO"].ToString();
+                        retorno.DescricaoPlano = dr["DESCRICAO"].ToString();
+                        retorno.PeriodoPlano = dr["PERIODO"].ToString();
+                        retorno.DataFechamentoPlano = dr["DIA_FECHAMENTO"].ToString();
+                        retorno.DataPagamentoCnv = dr["DIA_PAGAMENTO_CNV"].ToString();
+                        retorno.TipoPagto = dr["TIPO_PAGTO"].ToString();
+                        retorno.TipoDia = dr["TIPO_DIA"].ToString();
+                        retorno.DataRecebimentoPadrao = dr["DIA_RECEBIMENTO_PADRAO"].ToString();
+                        retorno.TipoDiaRecebimento = dr["TIPO_DIA_RECEBIMENTO"].ToString();
+                        retorno.NomeUsuario = dr["USUARIO"].ToString();
+                        retorno.DataAlteracaoCadastro = dr["ULTIMA_ATUALIZACAO"].ToString();
+                    }
+                }
+                else
+                {
+                    retorno.CodigoPlano = "";
+                    // se nao encontrar o plnao retorna vazio
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Método para Alterar o cadastro do Plano escolhido na tela de consultas no Flex
+        /// </summary>
+        /// <param name="_plano"></param>
+        /// <returns></returns>
+        public string AlterarCadastroPlano(Plano _plano)
+        {
+            string mensagem = "";
+            int cont = 0;
+            
+            try
+            {   
+                string sql = "UPDATE FEI_PLANOS_FECHAMENTOS SET DIA_FECHAMENTO = '" + _plano.DataFechamentoPlano + "', DIA_PAGAMENTO_CNV =  '" + _plano.DataPagamentoCnv + "', TIPO_DIA = '" + _plano.TipoDia + "', TIPO_PAGTO = '" + _plano.TipoPagto + "', DIA_RECEBIMENTO_PADRAO = '" + _plano.DataRecebimentoPadrao + "', TIPO_DIA_RECEBIMENTO = '" + _plano.TipoDiaRecebimento + "', USUARIO = '"+ _plano.NomeUsuario + "', ULTIMA_ATUALIZACAO = SYSDATE WHERE CODIGO = '"+ _plano.CodigoPlano +"' ";
+
+                    cont = Conexao.ExecutaComando(sql, ClasseGlobal.Servidor);
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                mensagem = "Cadastro do Plano Fechamento Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+    }
+}

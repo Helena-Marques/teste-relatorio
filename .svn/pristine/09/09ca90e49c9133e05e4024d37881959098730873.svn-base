@@ -1,0 +1,710 @@
+﻿using System;
+using System.Collections.Generic;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Cliente : Conveniada
+    {
+        private int _filialCliente;
+
+        public int FilialCliente
+        {
+            get { return _filialCliente; }
+            set { _filialCliente = value; }
+        }
+
+        private int _codigoCliente;
+
+        public int CodigoCliente
+        {
+            get { return _codigoCliente; }
+            set { _codigoCliente = value; }
+        }
+
+        private int _filialClienteFinal;
+
+        public int FilialClienteFinal
+        {
+            get { return _filialClienteFinal; }
+            set { _filialClienteFinal = value; }
+        }
+
+        private int _codigoClienteFinal;
+
+        public int CodigoClienteFinal
+        {
+            get { return _codigoClienteFinal; }
+            set { _codigoClienteFinal = value; }
+        }
+
+        private string _terminalCliente;
+
+        public string TerminalCliente
+        {
+            get { return _terminalCliente; }
+            set { _terminalCliente = value; }
+        }
+
+        private string _nomeCliente;
+
+        public string NomeCliente
+        {
+            get { return _nomeCliente; }
+            set { _nomeCliente = value; }
+        }
+
+        private string _cnpjCliente;
+
+        public string CnpjCliente
+        {
+            get { return _cnpjCliente; }
+            set { _cnpjCliente = value; }
+        }
+
+        private string _planoCliente;
+
+        public string PlanoCliente
+        {
+            get { return _planoCliente; }
+            set { _planoCliente = value; }
+        }
+
+        private string _descricaoPlanoCliente;
+
+        public string DescricaoPlanoCliente
+        {
+            get { return _descricaoPlanoCliente; }
+            set { _descricaoPlanoCliente = value; }
+        }
+
+        private int _grupoCliente;
+
+        public int GrupoCliente
+        {
+            get { return _grupoCliente; }
+            set { _grupoCliente = value; }
+        }
+
+        private string _descricaoGrupoCliente;
+
+        public string DescricaoGrupoCliente
+        {
+            get { return _descricaoGrupoCliente; }
+            set { _descricaoGrupoCliente = value; }
+        }
+
+        private string _emailCliente;
+
+        public string EmailCliente
+        {
+            get { return _emailCliente; }
+            set { _emailCliente = value; }
+        }
+
+        private string _responsavelCliente;
+
+        public string ResponsavelCliente
+        {
+            get { return _responsavelCliente; }
+            set { _responsavelCliente = value; }
+        }
+
+        private string _statusCliente;
+
+        public string StatusCliente
+        {
+            get { return _statusCliente; }
+            set { _statusCliente = value; }
+        }
+
+        private string _desricaoStatusCli;
+
+        public string DescricaoStatusCli
+        {
+            get { return _desricaoStatusCli; }
+            set { _desricaoStatusCli = value; }
+        }
+
+        private string _dataCadastroCli;
+
+        public string DataCadastroCli
+        {
+            get { return _dataCadastroCli; }
+            set { _dataCadastroCli = value; }
+        }
+
+        private string _usuarioAlteracaoCliente;
+
+        public string UsuarioAlteracaoCliente
+        {
+            get { return _usuarioAlteracaoCliente; }
+            set { _usuarioAlteracaoCliente = value; }
+        }
+
+        private string _validaNomeGrupoCliente;
+
+        public string ValidaNomeGrupoCliente
+        {
+            get { return _validaNomeGrupoCliente; }
+            set { _validaNomeGrupoCliente = value; }
+        }
+
+        private int _quantidadeCliente;
+
+        public int QuantidadeCliente
+        {
+            get { return _quantidadeCliente; }
+            set { _quantidadeCliente = value; }
+        }
+
+        /// <summary>
+        /// Método para Buscar os dados para preencher a tela com os dados do cliente
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public List<Cliente> MostrarDadosCliente(Cliente _cliente)
+        {
+            List<Cliente> _lista = new List<Cliente>();
+            try
+            {
+                string sql = ("SELECT FILIAL, CODIGO, NOME_FANTASIA, NOME, DECODE(LENGTH(CGC_CPF),11,SUBSTR(CGC_CPF,1,3)||'.'||SUBSTR(CGC_CPF,4,3)||'.'||SUBSTR(CGC_CPF,7,3)||'-'||SUBSTR(CGC_CPF,10,2),14,SUBSTR(CGC_CPF,1,2)||'.'||SUBSTR(CGC_CPF,3,3)||'.'||SUBSTR(CGC_CPF,6,3)||'/'||SUBSTR(CGC_CPF,9,4)||'-'||SUBSTR(CGC_CPF,13,2)) CNPJ, PLANO_FECHAMENTO FROM FEI_CLIENTES WHERE FILIAL = LPAD('" + _cliente.FilialCliente + "',6,0) AND CODIGO = LPAD('" + _cliente.CodigoCliente + "',6,0) " );
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Cliente cliente = new Cliente();
+                        
+                        cliente.FilialCliente = int.Parse(dr["FILIAL"].ToString());
+                        cliente.CodigoCliente = int.Parse(dr["CODIGO"].ToString());
+                        cliente.NomeCliente = dr["NOME_FANTASIA"].ToString();
+                        cliente.RazaoSocial = dr["NOME"].ToString();
+                        cliente.CnpjCliente = dr["CNPJ"].ToString();
+                        cliente.PlanoCliente = dr["PLANO_FECHAMENTO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(cliente);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para Buscar os dados para preencher a tela com os dados os grupos de clientes
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public List<Cliente> buscarGrupoClientes(Cliente _cliente)
+        {
+            List<Cliente> _lista = new List<Cliente>();
+            try
+            {
+                string sql = "SELECT CODIGO, LPAD(CODIGO,4,0) || ' - '|| DESCRICAO DESCRICAO FROM FEI_GRUPOS_CLIENTES ORDER BY 2 DESC";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Cliente cliente = new Cliente();
+
+                        cliente.GrupoCliente = int.Parse(dr["CODIGO"].ToString());
+                        cliente.DescricaoGrupoCliente = dr["DESCRICAO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(cliente);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para Buscar os dados para preencher a tela com os dados dos planos dos clientes
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public List<Cliente> buscarPlanoFechamento(Cliente _cliente)
+        {
+            List<Cliente> _lista = new List<Cliente>();
+            try
+            {
+                string sql = ("SELECT CODIGO, DESCRICAO || ' - ' || DIA_FECHAMENTO DESCRICAO_PLANO FROM FEI_PLANOS_FECHAMENTOS ORDER BY 1");
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Cliente cliente = new Cliente();
+
+                        cliente.PlanoCliente = dr["CODIGO"].ToString();
+                        cliente.DescricaoPlanoCliente = dr["DESCRICAO_PLANO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(cliente);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Médoto para validar o CNPJ do novo CLIENTE
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string verificarValidacaoCNPJ(Cliente _cliente)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_CGC('" + _cliente.CnpjCliente + "') VALIDA FROM DUAL";
+
+                ValidaCnpj = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaCnpj;
+        }
+
+        /// <summary>
+        /// Método para gerar o código do novo CLIENTE a ser inserido
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoCliente(Cliente _cliente)
+        {
+            try
+            {
+                string sql = "SELECT NVL(MAX(CODIGO),0)+1 CODIGO FROM FEI_CLIENTES WHERE FILIAL = '" + _cliente.FilialCliente + "' ";
+
+                CodigoCliente = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.CodigoCliente;
+        }
+
+        /// <summary>
+        /// Método para validar o e-mail digitado
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string verificaEmailCliente(Cliente _cliente)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_E_MAIL('" + _cliente.EmailCliente + "') FROM DUAL ";
+
+                ValidaEmail = Conexao.ExecutaComandoRetornoStr(sql, ClasseGlobal.Servidor);
+            }
+
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaEmail;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Cliente
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string InserirCadastroCliente(Cliente _cliente)
+        {
+            int alterados = 0;
+            string mensagem = "Erro ao Cadastrar Cliente";
+
+            // método para validar o CPF do usuário
+            this.verificarValidacaoCNPJ(_cliente);
+
+            // método para validar o E-mail do Cliente caso seja digitado
+            if (_cliente.EmailCliente != "" && _cliente.EmailCliente != null)
+            {
+                this.verificaEmailCliente(_cliente);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                if (this.ValidaCnpj != "TRUE")
+                {
+                    mensagem = "O CNPJ do novo Cliente é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL do novo Cliente é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_CLIENTES (CODIGO, CGC_CPF, NOME, NUMERO, USUARIO, INSCRICAO_ESTADUAL, COMPLEMENTO, OBS, CEP, BAIRRO, ENDERECO, STATUS, FILIAL, PLANO_FECHAMENTO, NOME_FANTASIA, TELEFONE, RESPONSAVEL, E_MAIL, GRUPO_CLIENTES, DATA_CADASTRO, USUARIO_CADASTRO, SENHA, UF, CIDADE) VALUES ('" + this.buscaProximoCodigoCliente(_cliente) + "', '" + _cliente.CnpjCliente.PadLeft(14, '0') + "', FUN_REMOVE_ACENTOS('" + _cliente.RazaoSocial + "'), '" + _cliente.Numero + "', FUN_REMOVE_ACENTOS('" + _cliente.NomeUsuario + "'),'" + _cliente.InscricaoEstadual + "',FUN_REMOVE_ACENTOS('" + _cliente.Complemento + "'), FUN_REMOVE_ACENTOS('" + _cliente.Observacao + "'), '" + _cliente.Cep + "', FUN_REMOVE_ACENTOS('" + _cliente.Bairro + "'), FUN_REMOVE_ACENTOS('" + _cliente.NomeEndereco + "'), '" + _cliente.StatusCliente + "', '" + _cliente.FilialCliente + "', '" + _cliente.PlanoCliente + "', FUN_REMOVE_ACENTOS('" + _cliente.NomeCliente + "'), '" + _cliente.Telefone + "', FUN_REMOVE_ACENTOS('" + _cliente.ResponsavelCliente + "'), '" + _cliente.EmailCliente + "', '" + _cliente.GrupoCliente + "', SYSDATE, FUN_REMOVE_ACENTOS('" + _cliente.NomeUsuario + "'), FUN_ALEATORIO(), '" + _cliente.Estado + "', FUN_REMOVE_ACENTOS('" + _cliente.Cidade + "') )";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Cliente Cadastrado com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// Metodo Para Buscar os Clientes na tela de Consulta Clientes
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns>List Usuario</Usuario></returns>
+        public List<Cliente> BuscaClientes(Cliente _cliente)
+        {
+            List<Cliente> _lista = new List<Cliente>();
+
+            string sql = "SELECT FILIAL, CODIGO, LPAD(FILIAL,3,0) || '-' || LPAD(CODIGO,3,0) TERMINAL, NOME, NOME_FANTASIA, DECODE(LENGTH(CGC_CPF),11,SUBSTR(CGC_CPF,1,3)||'.'||SUBSTR(CGC_CPF,4,3)||'.'||SUBSTR(CGC_CPF,7,3)||'-'||SUBSTR(CGC_CPF,10,2),14,SUBSTR(CGC_CPF,1,2)||'.'||SUBSTR(CGC_CPF,3,3)||'.'||SUBSTR(CGC_CPF,6,3)||'/'||SUBSTR(CGC_CPF,9,4)||'-'||SUBSTR(CGC_CPF,13,2)) CNPJ, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CLI, PLANO_FECHAMENTO FROM FEI_CLIENTES WHERE FILIAL = LPAD('" + _cliente.FilialCliente + "',6,0) ";
+
+            #region ifs
+
+            if (_cliente.CodigoCliente != 0)
+            {
+                sql = sql + " AND CODIGO = LPAD('" + _cliente.CodigoCliente + "',6,0) ";
+            }
+
+            if (_cliente.RazaoSocial != "" && _cliente.RazaoSocial != null)
+            {
+                sql = sql + " AND NOME LIKE UPPER('" + _cliente.RazaoSocial + '%' + "')";
+            }
+
+            if (_cliente.NomeCliente != "" && _cliente.NomeCliente != null)
+            {
+                sql = sql + " AND NOME_FANTASIA LIKE UPPER('" + _cliente.NomeCliente + '%' + "')";
+            }
+
+            if (_cliente.CnpjCliente != "" && _cliente.CnpjCliente != null)
+            {
+                sql = sql + " AND CGC_CPF = '" + _cliente.CnpjCliente + "'";
+            }
+
+            if (_cliente.StatusCliente != "T")
+            {
+                sql = sql + " AND STATUS = '" + _cliente.StatusCliente + "'";
+            }
+
+            if (_cliente.GrupoCliente != 0)
+            {
+                sql = sql + " AND GRUPO_CLIENTES = '" + _cliente.GrupoCliente + "' ";
+            }
+
+            sql = sql + " ORDER BY FILIAL, CODIGO, NOME_FANTASIA";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    int cont = 0;
+                    while (dr.Read())
+                    {
+                        Cliente cliente = new Cliente();
+
+                        cliente.FilialCliente = int.Parse(dr["FILIAL"].ToString());
+                        cliente.CodigoCliente = int.Parse(dr["CODIGO"].ToString());
+                        cliente.TerminalCliente = dr["TERMINAL"].ToString();
+                        cliente.RazaoSocial = dr["NOME"].ToString();
+                        cliente.NomeCliente = dr["NOME_FANTASIA"].ToString();
+                        cliente.CnpjCliente = dr["CNPJ"].ToString();
+                        cliente.DescricaoStatusCli = dr["DESCRICAO_STATUS"].ToString();
+                        cliente.StatusCliente = dr["STATUS_CLI"].ToString();
+                        cliente.PlanoCliente = dr["PLANO_FECHAMENTO"].ToString();
+
+                        cont++;
+
+                        cliente.QuantidadeCliente = cont;
+
+                        _lista.Add(cliente);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para consulta os dados do CLIENTE
+        /// </summary>
+        /// <param name="retorno"></param>
+        /// <returns></returns>
+        public Cliente ConsultaCodigoCliente(Cliente retorno)
+        {
+            try
+            {
+                string sql =
+                    "SELECT FILIAL, CODIGO, LPAD(FILIAL,3,0) || '-' || LPAD(CODIGO,3,0) TERMINAL, NOME, NOME_FANTASIA, LPAD(CGC_CPF,14,0) CNPJ, INSCRICAO_ESTADUAL, PLANO_FECHAMENTO, TELEFONE, E_MAIL, RESPONSAVEL, OBS, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CLI, NVL(GRUPO_CLIENTES,0) GRUPO_CLIENTES, ENDERECO, COMPLEMENTO, NUMERO, BAIRRO, CEP, CIDADE, UF, DATA_CADASTRO, USUARIO_CADASTRO, USUARIO FROM FEI_CLIENTES WHERE FILIAL = LPAD('" + retorno.FilialCliente + "',6,0) AND CODIGO = LPAD('" + retorno.CodigoCliente + "',6,0) ";
+
+                sql = sql + " ORDER BY NOME_FANTASIA";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        retorno.FilialCliente = int.Parse(dr["FILIAL"].ToString());
+                        retorno.CodigoCliente = int.Parse(dr["CODIGO"].ToString());
+                        retorno.TerminalCliente = dr["TERMINAL"].ToString();
+                        retorno.RazaoSocial = dr["NOME"].ToString();
+                        retorno.NomeCliente = dr["NOME_FANTASIA"].ToString();
+                        retorno.CnpjCliente = dr["CNPJ"].ToString();
+                        retorno.InscricaoEstadual = dr["INSCRICAO_ESTADUAL"].ToString();
+                        retorno.PlanoCliente = dr["PLANO_FECHAMENTO"].ToString();
+                        retorno.Telefone = dr["TELEFONE"].ToString();
+                        retorno.EmailCliente = dr["E_MAIL"].ToString();
+                        retorno.ResponsavelCliente = dr["RESPONSAVEL"].ToString();
+                        retorno.Observacao = dr["OBS"].ToString();
+                        retorno.DescricaoStatusCli = dr["DESCRICAO_STATUS"].ToString();
+                        retorno.StatusCliente = dr["STATUS_CLI"].ToString();
+                        retorno.GrupoCliente = int.Parse(dr["GRUPO_CLIENTES"].ToString());
+                        retorno.NomeEndereco = dr["ENDERECO"].ToString();
+                        retorno.Complemento = dr["COMPLEMENTO"].ToString();
+                        retorno.Numero = dr["NUMERO"].ToString();
+                        retorno.Bairro = dr["BAIRRO"].ToString();
+                        retorno.Complemento = dr["COMPLEMENTO"].ToString();
+                        retorno.Cep = dr["CEP"].ToString();
+                        retorno.Cidade = dr["CIDADE"].ToString();
+                        retorno.Estado = dr["UF"].ToString();
+                        retorno.DataCadastroCli = dr["DATA_CADASTRO"].ToString();
+                        retorno.NomeUsuario = dr["USUARIO_CADASTRO"].ToString();
+                        retorno.UsuarioAlteracaoCliente = dr["USUARIO"].ToString();
+                    }
+                }
+                else
+                {
+                    retorno.CodigoCliente = 0;
+                    // se nao encontrar o cliente retorna 0
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Método para Alterar o cadastro de Cliente escolhido na tela de consultas no Flex
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string AlterarCadastroCliente(Cliente _cliente)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            // método para validar o CNPJ do cliente
+            this.verificarValidacaoCNPJ(_cliente);
+
+            // método para validar o E-mail do Cliente caso seja digitado
+            if (_cliente.EmailCliente != "" && _cliente.EmailCliente != null)
+            {
+                this.verificaEmailCliente(_cliente);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                if (this.ValidaCnpj != "TRUE")
+                {
+                    mensagem = "O CNPJ do Cliente é Inválido. Por favor, verifique para prosseguir com a Alteração no Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL do Cliente é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "UPDATE FEI_CLIENTES SET NOME = FUN_REMOVE_ACENTOS('" + _cliente.RazaoSocial + "'), NOME_FANTASIA = FUN_REMOVE_ACENTOS('" + _cliente.NomeCliente + "'), CGC_CPF = '" + _cliente.CnpjCliente.PadLeft(14, '0') + "', INSCRICAO_ESTADUAL = '" + _cliente.InscricaoEstadual + "', PLANO_FECHAMENTO = '" + _cliente.PlanoCliente + "', TELEFONE = '" + _cliente.Telefone + "', E_MAIL = '" + _cliente.EmailCliente + "', RESPONSAVEL = '" + _cliente.ResponsavelCliente + "', OBS = '" + _cliente.Observacao + "', STATUS = '" + _cliente.StatusCliente + "', GRUPO_CLIENTES = '"+ _cliente.GrupoCliente +"', ENDERECO = '"+ _cliente.NomeEndereco +"', COMPLEMENTO = '"+ _cliente.Complemento+"', NUMERO = '"+ _cliente.Numero+"', BAIRRO = '"+ _cliente.Bairro+"', CEP = '"+ _cliente.Cep+ "', CIDADE = '"+ _cliente.Cidade +"', UF = '"+_cliente.Estado +"', USUARIO = '" + _cliente.NomeUsuario + "' WHERE FILIAL = LPAD('" + _cliente.FilialCliente + "',6,0) AND CODIGO = LPAD('" + _cliente.CodigoCliente + "',6,0) ";
+
+                    cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                //this.AtualizaSaldoCartao(_usuario);
+                mensagem = "Cadastro do Cliente Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para ativar todos os cartões do Cliente que estejam com o Status em Análise
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string AtivarCartoes(Cliente _cliente)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            try
+            {
+                string sql = "UPDATE FEI_USUARIOS SET STATUS = 'A', SALDO_ATUAL = LIMITE_CREDITO, DATA_ATIVACAO_CARTAO = SYSDATE, ULTIMA_ATUALIZACAO = SYSDATE, USUARIO = '" + _cliente.NomeUsuario + "' WHERE FILIAL_USUARIO = LPAD('" + _cliente.FilialCliente + "',6,0) AND CLIENTE = LPAD('" + _cliente.CodigoCliente + "',6,0) AND STATUS = 'E' ";
+
+                cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                mensagem = "Cartões Ativados com sucesso";
+            }
+            else
+            {
+                mensagem = "Não há Cartões com o Status Em Análise para serem Ativados";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Médoto para validar o nome do grupo de CLIENTE
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string verificarNomeGrupoCliente(Cliente _cliente)
+        {
+            try
+            {
+                string sql = "SELECT DESCRICAO FROM FEI_GRUPOS_CLIENTES WHERE DESCRICAO = '"+ _cliente.DescricaoGrupoCliente +"' ";
+
+                ValidaNomeGrupoCliente = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaNomeGrupoCliente;
+        }
+
+        /// <summary>
+        /// Método para gerar o código do novo GRUPO DE CLIENTE a ser inserido
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoGrupoCliente(Cliente _cliente)
+        {
+            try
+            {
+                string sql = "SELECT NVL(MAX(CODIGO),0)+1 CODIGO FROM FEI_GRUPOS_CLIENTES ";
+
+                GrupoCliente = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.GrupoCliente;
+        }
+
+        /// <summary>
+        /// Método para cadastrar o grupo de cliente
+        /// </summary>
+        /// <param name="_cliente"></param>
+        /// <returns></returns>
+        public string InserirGrupoCliente(Cliente _cliente)
+        {
+            string mensagem = "";
+            int alterados = 0;
+
+            // método para validar o nome do Grupo de Cliente
+            this.verificarNomeGrupoCliente(_cliente);
+
+            try
+            {
+                if (this.ValidaNomeGrupoCliente != "")
+                {
+                    mensagem = "Nome do Grupo de Cliente já Cadastrado. Por favor, verifique para prosseguir com o Cadastro";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_GRUPOS_CLIENTES (CODIGO, DESCRICAO, ULTIMA_ATUALIZACAO, USUARIO) VALUES ('" + this.buscaProximoCodigoGrupoCliente(_cliente) + "', FUN_REMOVE_ACENTOS('" + _cliente.DescricaoGrupoCliente + "'), SYSDATE, FUN_REMOVE_ACENTOS('" + _cliente.NomeUsuario + "') )";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Grupo de Cliente Cadastrado com Sucesso";
+            }
+
+            return mensagem;
+        }
+    }
+}

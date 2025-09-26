@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009" 
+			   xmlns:s="library://ns.adobe.com/flex/spark" 
+			   xmlns:mx="library://ns.adobe.com/flex/mx" width="776" height="281"
+			   creationComplete="imprimeCupomVenda()"
+			   xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+			   image="@Embed('Imagens/TitlePanel.png')"
+			   imageRodape="@Embed('Imagens/RodapePanel.png')"
+			   skinClass="spark.skins.spark.TitleWindowSkin"
+			   close="fechaTela()" cornerRadius="10" title="IMPRESSÃO CUPOM VENDA">
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<fx:Script source="ASImprimeCupomVenda.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:RichText id="cabecalhoCupomVenda" x="287" y="10" width="200" height="199" fontFamily="Arial"
+				fontSize="7" fontWeight="bold" textAlign="left" verticalAlign="top"/>
+	
+	<s:Button id="myButton" x="313" y="217" label="Imprimir Cupom" click="imprimeCupomVendaVia();"
+			   icon="@Embed('../../Icones/impressora.png')"/>	
+</Skins:PersonTitleWindow>

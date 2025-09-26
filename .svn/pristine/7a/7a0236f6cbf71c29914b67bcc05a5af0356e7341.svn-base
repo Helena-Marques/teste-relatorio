@@ -1,0 +1,221 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DataGridEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+
+[Bindable]
+public var filialCliente:Number;
+public var codigoCliente:Number;
+public var codigoUsuario:Number;
+public var sequenciaUsuario:String;
+public var qtdePeriodosPlano:Number = 0;
+private var dataInicialPlano:String;
+private var dataFinalPlano:String;
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+public var cnx:Conexao = new Conexao();
+
+private function inicializa():void
+{	
+	BuscaDataHora();
+	qtdePeriodosPlano = 0;
+}
+
+protected function FechaExtratoUsuarios(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function BuscaDataHora():void
+{
+	/* calclulando datas */
+	var dataHoje:Date = new Date();
+	var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+		+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+	var horaHojeBra:String = lPad(dataHoje.getHours().toString(),"0",2) + ":" + lPad(dataHoje.getMinutes().toString(),"0",2) + ":" +
+		lPad(dataHoje.getSeconds().toString(),"0",2);
+	labelData.text = "Data: " + dataHojeBra;
+	labelHora.text = "Hora: " + horaHojeBra;
+}
+
+/********************************************************************************/
+/****************** METODO PARA ENVIAR O CODIGO DO USUARIO E TRAZER OS DADOS DO CABECALIO ****/
+public function buscaDadosCabecalioExtratoCartao():void
+{	
+	var usuario:Lancamento     	= new Lancamento();
+	usuario.FilialCliente    	= filialCliente;
+	usuario.CodigoCliente    	= codigoCliente;
+	usuario.CodigoUsuario    	= codigoUsuario;
+	usuario.SequenciaUsuario 	= sequenciaUsuario;
+	usuario.QtdPeriodosPlano	= qtdePeriodosPlano;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","buscaDadosCabecalioExtratoCartao",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{			
+			/* pegando dados do ASP */
+			var arrayUsuarios:ArrayCollection;
+			var objectUsuario:Object;
+			
+			arrayUsuarios = (evt.result as ArrayCollection);
+			objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+			
+			/* atribuindo valores aos labels */
+			labelNomeCompleto.text = "Nome Completo: "+ objectUsuario["NomeCompleto"].toString();
+			LabelCpf.text = "CPF: " + objectUsuario["Cpf"].toString();		
+			labelCartao.text = "Cartão: " + objectUsuario["Cartao"].toString();
+			labelMatricula.text = "Matrícula: " + objectUsuario["Matricula"].toString();
+			labelStatus.text = "Status: " + objectUsuario["DescricaoStatusUsuario"].toString();
+			labelCliente.text = "Empresa: " + objectUsuario["NomeCliente"].toString();
+			labelPlano.text = "Plano Fechamento: " + objectUsuario["PlanoCliente"].toString();
+			LabelCnpj.text = "CNPJ: " + objectUsuario["CnpjCliente"].toString();
+			labelCodigo.text = "Código: " + lPad(objectUsuario["FilialCliente"].toString(),"0",6) + "-" + lPad(objectUsuario["CodigoCliente"].toString(),"0",6);
+			lblNomeLotacao2.text = "Nome Lotação 2: " + objectUsuario["NomeLotacao2"].toString();
+			labelTotalGastos.text = ConverteEmMoeda(objectUsuario["ValorGastos"],true);
+			labelLimiteCredito.text = ConverteEmMoeda(objectUsuario["LimiteCredito"],true);	
+			labelSaldoAtual.text = ConverteEmMoeda(objectUsuario["SaldoAtual"],true);			
+			dataInicialPlano = objectUsuario["DataInicialPlano"].toString();
+			dataFinalPlano = objectUsuario["DataFinalPlano"].toString();
+			labelPeriodo.text = "Período: " + dataInicialPlano + " à " + dataFinalPlano;
+			
+			BuscaComprasCartao(dataInicialPlano,dataFinalPlano,qtdePeriodosPlano);
+		}
+	},usuario);
+}
+
+/****************** METODO PARA ENVIAR O CODIGO DO USUARIO E TRAZER OS DADOS DO CABECALIO ****/
+public function BuscaComprasCartao(dataInicialPlano:String, dataFinalPlano:String, qtdePeriodos:Number):void
+{	
+	var lancamento:Lancamento   	= new Lancamento();
+	lancamento.FilialCliente    	= filialCliente;
+	lancamento.CodigoCliente    	= codigoCliente;
+	lancamento.CodigoUsuario    	= codigoUsuario;
+	lancamento.DataInicialPlano 	= dataInicialPlano;
+	lancamento.DataFinalPlano   	= dataFinalPlano;
+	lancamento.QtdPeriodosPlano 	= qtdePeriodosPlano;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","BuscaComprasCartao",function(evt:ResultEvent):void
+	{
+		var arrayLancamentos:ArrayCollection;
+		arrayLancamentos = (evt.result as ArrayCollection)
+		
+		if (arrayLancamentos.length > 0)
+		{
+			dataGridExtrato.dataProvider = arrayLancamentos;
+		}
+		else
+		{
+			dataGridExtrato.dataProvider = null;
+		}
+		Fechapopup();
+	},lancamento);
+}
+
+private function onCallLater(column:DataGridColumn):void
+{
+	this.colunaNome=column.dataField;
+	if (column.sortDescending==true)
+	{
+		this.colunaOrdenada="DESC";
+	}
+	else
+	{
+		this.colunaOrdenada="ASC";
+	}
+}
+
+private function colOrdenada(event:DataGridEvent):void
+{	
+	var column:DataGridColumn = DataGridColumn(event.currentTarget.columns[event.columnIndex]);
+	DataGridColorido(event.currentTarget).callLater(onCallLater, [column]);
+}
+
+
+private function calculaPeriodoAnterior(data:String):String
+{
+	var mes:Number = Number(data.substr(3,2));
+	var ano:Number = Number(data.substr(6,4));
+	mes = mes - 1;
+	
+	if(mes == 0)
+	{
+		mes = 12;
+		ano = ano - 1;
+	}
+	
+	return data.substr(0,3) + mes.toString() + "/" + ano.toString();
+}
+
+/***************** Função para formatar o valor da coluna valor ****************************/
+private function labelFunctionFormataValor(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.ValorLancamento,false);              
+}
+
+private function AvancaPerido():void
+{
+	qtdePeriodosPlano = qtdePeriodosPlano + 1;
+	buscaDadosCabecalioExtratoCartao();
+}
+
+private function RetrocedePerido():void
+{
+	qtdePeriodosPlano = qtdePeriodosPlano - 1;
+	buscaDadosCabecalioExtratoCartao();
+}
+
+private function defineCor(data:Object, color:uint, dataIndex:int):uint
+{	
+	if (data.StatusTransacao == "P")
+	{
+		color = 0xfbf6bf;
+	}
+	
+	if(data.HistoricoLancamento == 13 || data.HistoricoLancamento == 3)
+	{
+		color = 0x9ed9f8;
+	}
+	
+	return color;
+}
+
+private function GeraPdfExtatoCartao():void
+{		
+	var items:Object = new Object(); //passar sempre a url primeiro
+	
+	items.url = FlexGlobals.topLevelApplication.getUrlFluorine()+"/Relatorios/Usuario/ExtratoCartao.aspx";
+	items.LG = FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+	items.SN = FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();
+	
+	items.FI = filialCliente;
+	items.CL = codigoCliente;
+	items.CU = codigoUsuario;
+	items.SE = sequenciaUsuario;
+	items.DI = dataInicialPlano;
+	items.DF = dataFinalPlano;
+	items.QP = qtdePeriodosPlano;
+	items.CI = colunaNome;
+	items.CO = colunaOrdenada;
+	items.OrientacaoPagina = "retrato";
+	
+	GeraRelatorio(items);
+}

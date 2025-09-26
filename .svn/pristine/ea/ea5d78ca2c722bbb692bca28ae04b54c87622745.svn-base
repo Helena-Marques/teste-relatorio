@@ -1,0 +1,444 @@
+// ActionScript file
+
+import Componentes.PersonAlert;
+import Componentes.Skins.PersonAlertSkin;
+import Componentes.WrappingButton;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Menu;
+
+import br.igorcosta.controls.ICButton;
+
+import flash.display.Loader;
+import flash.events.MouseEvent;
+import flash.net.URLRequest;
+import flash.utils.Dictionary;
+import flash.utils.getDefinitionByName;
+
+import mx.collections.ArrayCollection;
+import mx.containers.ApplicationControlBar;
+import mx.containers.HBox;
+import mx.controls.Alert;
+import mx.controls.DataGrid;
+import mx.controls.MenuBar;
+import mx.core.Application;
+import mx.core.FlexGlobals;
+import mx.core.UIComponent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+import mx.states.AddChild;
+
+import spark.components.BorderContainer;
+import spark.components.Button;
+import spark.components.HGroup;
+import spark.components.Label;
+
+[Bindable]
+public var TCdataGridGrupoCliente:DataGrid;
+public var TClabelGrupoCliente:spark.components.Label;
+public var TClabelDataAtual:mx.controls.Label;
+public var TClabelSaudacao:mx.controls.Label;
+public var TCMenuBar:MenuBar;
+public var TCHBotoes:HGroup;
+public var TCHBotoes0:HGroup;
+public var TCHBotoes1:HGroup;
+public var TCHBotoes2:HGroup;
+public var TCLinha1:mx.controls.HRule;
+public var TCLinha2:mx.controls.HRule;
+public var menuBar:ApplicationControlBar;
+public var borderContainer:BorderContainer;
+
+private var qtdAutenticacao:Number = 0;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+
+/*******PREPARACAO DO OBJETO PARA ENVIO A CLASSE MENU*****/
+private function preparaRemoteObjMenu(fncFalha:Function, fncOk:Function = null):RemoteObject
+{		
+	var remoteObj:RemoteObject = new RemoteObject("fluorine");
+	remoteObj.source = "FeirasBrasilcardDLL.Menu";
+	remoteObj.showBusyCursor = true;
+	remoteObj.addEventListener(FaultEvent.FAULT, fncFalha); 
+	if (fncOk != null)  
+		remoteObj.addEventListener(ResultEvent.RESULT, fncOk);  
+	return remoteObj;
+}
+
+/******METODO RESPONSAVEL POR FECHAR A TELA DE LOGIN CASO A AUTENTICACAO OCORRA COM SUCESSO***********/
+
+private function removeTelaLogin():void 
+{
+	
+	PopUpManager.removePopUp(this); 	
+}
+
+private function init():void
+{	
+	//this.title = "Brasilcard - Portal Feiras";
+}
+
+/******METODO RESPONSAVEL POR ENVIAR O LOGIN E SENHA PARA AUTENTICACAO NO C#****/
+private function Autenticar(login:String, senha:String):void
+{
+	btnAutenticar.enabled = false;
+	
+	qtdAutenticacao ++;
+	
+	if (qtdAutenticacao == 1) // quando vir do teclado e clicar duas ou mais vezes ao mesmo tempo não deixar entrar, somente a primeira vez
+	{
+		if (login.length > 0 && senha.length > 0)
+		{
+			//Executa o método no asp.net			
+			var autenticacao:Autenticacao = new Autenticacao;
+			autenticacao.LoginUsuario = login;
+			autenticacao.SenhaUsuario = senha;
+			autenticacao.RetornoAutenticacao = false;
+			
+			cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","AutenticaUsuario",function(evt:ResultEvent):void
+			{
+				var MsgRet:String;
+				if (evt.result != null)
+				{							    
+					var arrayAutenticacao:ArrayCollection = new ArrayCollection();
+					var objectAutenticacao:Object;
+					var autenticado:String;										   
+					
+					arrayAutenticacao = (evt.result as ArrayCollection);				
+					objectAutenticacao = arrayAutenticacao.getItemAt(0);
+					autenticado = objectAutenticacao["RetornoAutenticacao"].toString();
+					
+					if (autenticado == "true")
+					{
+						//**** mostra somente quando é validado o login
+						menuBar.visible  = true;
+						borderContainer.visible = true;
+						//*********************************************
+						
+						FlexGlobals.topLevelApplication.Logado.LoginUsuario = objectAutenticacao["LoginUsuario"].toString();
+						FlexGlobals.topLevelApplication.Logado.FilialResponsavel = Number(objectAutenticacao["FilialResponsavel"].toString());		
+						FlexGlobals.topLevelApplication.Logado.NomeUsuario = objectAutenticacao["NomeUsuario"].toString();
+						FlexGlobals.topLevelApplication.Logado.LoginEncrypt = objectAutenticacao["LoginEncrypt"].toString();
+						FlexGlobals.topLevelApplication.Logado.SenhaEncrypt = objectAutenticacao["SenhaEncrypt"].toString();
+						FlexGlobals.topLevelApplication.Logado.DataAtual = objectAutenticacao["DataAtual"].toString();
+						FlexGlobals.topLevelApplication.Logado.CodigoUsuarioFeira = objectAutenticacao["CodigoUsuarioFeira"];
+						
+						removeTelaLogin();
+						montaMenuPermissoes();
+						montaBotaoPermissoes();
+						PreencheSaudacao();
+					}
+					else
+					{
+						Alert.show("Login e/ou Senha Inválido(s)!","Alerta",4,null,null,IconAlert);
+						btnAutenticar.enabled = true;
+						qtdAutenticacao = 0;
+					}
+				}
+			},autenticacao);
+		}
+		else
+		{		
+			Alert.show("Entre com login e Senha","Alerta",4,null,null,IconAlert);
+			btnAutenticar.enabled = true;
+			qtdAutenticacao = 0;
+		}
+	}
+}
+/************************************************************************************/
+
+[Bindable]
+public var xmlStr:String;
+public var xmllist:XMLList;
+
+/*********************************************************
+ * MONTANDO MENU DE ACORDO COM AS PERMISSOES DO USUARIO
+ ******************************************************* */
+public function montaMenuPermissoes():void
+{
+	var autenticacao:Autenticacao 		= new Autenticacao();
+	autenticacao.CodigoUsuarioFeira  	= FlexGlobals.topLevelApplication.Logado.CodigoUsuarioFeira;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","CriarXmlMenus",function(evt:ResultEvent):void
+	{
+		var MsgRet:String;
+		var contador:int = 0;
+		
+		if (evt.result != null)
+		{											   		
+			xmlStr = evt.result.toString();
+			xmllist = new XMLList(xmlStr);		
+			TCMenuBar.dataProvider = xmllist;
+		}
+	}, autenticacao);
+}
+
+
+/*********************************************************
+ * MONTANDO BOTOES ATALHO DE ACORDO COM AS PERMISSOES DO USUARIO
+ ******************************************************* */
+public function montaBotaoPermissoes():void
+{
+	var menu:Menu 			= new Menu()
+	menu.CodigoUsuarioFeira	= FlexGlobals.topLevelApplication.Logado.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaMontaBotoes, rstSucessoMontaBotoes);					
+	remoteObj.getOperation("buscaAtalhosTelaPrincipal").send(menu);	
+	
+}
+
+/*************************************TRATAMENTO RETORNO FLUORINE****************************************************************/		
+/*** Tratamento de erro do método executado no asp.net. **/
+private function rstFalhaMontaBotoes(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método: buscaAtalhosTelaPrincipal\n" + 
+		evt.fault.message, "Erro");
+} 
+
+private function rstSucessoMontaBotoes(evt:ResultEvent):void
+{
+	var MsgRet:String;
+	
+	if (evt.result != null)
+	{
+		var arrayBotoes:ArrayCollection;
+		arrayBotoes = (evt.result as ArrayCollection);
+		var posx:Number = 15;
+		var posy:Number = 140;
+		var contaMenus:Number = 0;
+		var barraMenus:Number = 0;
+		
+		for each(var obj:Object in arrayBotoes)
+		{
+			var btn1:ICButton  = new ICButton();
+			btn1.x = posx;
+			btn1.y = 140;
+			btn1.width = 139;
+			btn1.height = 107;
+			btn1.id = obj.IdBotao.toString();
+			btn1.label = obj.LabelBotao.toString();
+			btn1.toolTip = obj.ToolTipBotao.toString();
+			btn1.labelPlacement = "bottom";
+			posx += 143;
+			btn1.visible = true;
+			
+			if (obj.CodigoSubMenu.toString() == "1")
+			{
+				btn1.setStyle("icon",usuariosGrande);
+				btn1.addEventListener(MouseEvent.CLICK, cadastroUsuarios); // Cadastro de Cartões
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "2")
+			{
+				btn1.setStyle("icon",clientesGrande);
+				btn1.addEventListener(MouseEvent.CLICK, cadastroClientes); // Cadastro de Clientes
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "3")
+			{
+				btn1.setStyle("icon",conveniadasGrande);
+				btn1.addEventListener(MouseEvent.CLICK, cadastroConveniadas); // Cadastro de Conveniadas
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "4")
+			{				
+				btn1.setStyle("icon",consultaCRTGrande);
+				btn1.addEventListener(MouseEvent.CLICK, consultaCartoes); // Consulta de Cartões
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "5")
+			{
+				btn1.setStyle("icon",consultaCliGrande);
+				btn1.addEventListener(MouseEvent.CLICK, consultaClientes); // Consulta de Clientes
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "6")
+			{
+				btn1.setStyle("icon",consultaCnvGrande);
+				btn1.addEventListener(MouseEvent.CLICK, consultaConveniadas); // Consulta de Conveniadas
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "7")
+			{
+				btn1.setStyle("icon",geraCartaoGrande);
+				btn1.addEventListener(MouseEvent.CLICK, geracaoCartoes); // Geração de Cartões
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "8")
+			{
+				btn1.setStyle("icon",extratoCartaoGrande);
+				btn1.addEventListener(MouseEvent.CLICK, extratoCartao); // Extrato de Cartão
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "11")
+			{
+				btn1.setStyle("icon",autorizaVendaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, autorizacaoVenda); // Autorização de Venda
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "12")
+			{
+				btn1.setStyle("icon",estornoVendaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, estornoVenda); // Estorno de Venda
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "15")
+			{
+				btn1.setStyle("icon",importaCartoesGrande);
+				btn1.addEventListener(MouseEvent.CLICK, importaCartoes); // Importação de Cartões
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "16")
+			{
+				btn1.setStyle("icon",importaConveniadaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, importaConveniadas); // Importação de Conveniadas
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "17")
+			{
+				btn1.setStyle("icon",importaFilialConveniadaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, importaFiliaisConveniadas); // Importação de Filiais de Conveniadas
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "20")
+			{
+				btn1.setStyle("icon",relatorioPercentualVendaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, percentualVenda); // Relatório Percentual Venda Cliente
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "21")
+			{
+				btn1.setStyle("icon",relatorioRelacaoLimitesGrande);
+				btn1.addEventListener(MouseEvent.CLICK, relacaoLimite); // Relatório Relação de Limites do Cartões
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "22")
+			{
+				btn1.setStyle("icon",relatorioDebitoClienteGrande);
+				btn1.addEventListener(MouseEvent.CLICK, debitoCliente); // Relatório Débito por Cliente
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "23")
+			{
+				btn1.setStyle("icon",relatorioVendaCnvClienteGrande);
+				btn1.addEventListener(MouseEvent.CLICK, vendaConveniadaCliente); // Relatório Venda Conveniada por Cliente
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "24")
+			{
+				btn1.setStyle("icon",relatiroExtratoVendaCnvGrande);
+				btn1.addEventListener(MouseEvent.CLICK, extratoVendaConveniada); // Relatório Extrato Venda Conveniada
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "25")
+			{
+				btn1.setStyle("icon",relatorioValorTotalVendasFeiraGrande);
+				btn1.addEventListener(MouseEvent.CLICK, valorTotalVenda); // Relatório Valor Total Vendas Feira
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "26")
+			{
+				btn1.setStyle("icon",consultaPlanoFechamentoGrande);
+				btn1.addEventListener(MouseEvent.CLICK, consultaPlanoFechamento); // Consulta Planos de Fechamento
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "33")
+			{
+				btn1.setStyle("icon",reimpressaoVendaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, reimprimeVenda); // Reimpressão de Venda
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "34")
+			{
+				btn1.setStyle("icon",vendaClientePorConveniadaGrande);
+				btn1.addEventListener(MouseEvent.CLICK, vendaClientePorConveniada); // Relatório Vendas Cliente por Conveniada
+			}
+			
+			if (obj.CodigoSubMenu.toString() == "35")
+			{
+				btn1.setStyle("icon",vendaConveniadaClienteSinteticoGrande);
+				btn1.addEventListener(MouseEvent.CLICK, vendaConveniadaPorClienteSintetico); // Relatório Vendas Conveniada por Cliente Sintético
+			}
+
+			if (barraMenus == 0)
+			{
+				TCHBotoes.addElement(btn1);
+			}
+			
+			if (barraMenus == 1)
+			{
+				TCHBotoes0.addElement(btn1);
+			}
+			
+			if (barraMenus == 2)
+			{
+				TCHBotoes1.addElement(btn1);
+			}
+			
+			if (barraMenus == 3)
+			{
+				TCHBotoes2.addElement(btn1);
+			}
+			
+			contaMenus += 1;
+			
+			if (contaMenus == 5)
+			{
+				barraMenus += 1;
+				contaMenus = 0;
+			}
+		}
+	}
+}
+
+private function PreencheSaudacao():void
+{
+	var data:Date = new Date();
+	var hora:Number = data.getHours();
+	
+	if(hora < 12)
+	{
+		if(FlexGlobals.topLevelApplication.Logado.LoginUsuario.length > 0)
+		{
+			TClabelSaudacao.text = "Bom dia, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario + ", você está logado com o usuário: " + FlexGlobals.topLevelApplication.Logado.LoginUsuario;
+		}
+		else
+		{
+			TClabelSaudacao.text = "Bom dia, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+		}
+	}
+	else if(hora >= 12 && hora < 18)
+	{
+		if(FlexGlobals.topLevelApplication.Logado.LoginUsuario.length > 0)
+		{
+			TClabelSaudacao.text = "Boa tarde, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario + ", você está logado com o usuário: " + FlexGlobals.topLevelApplication.Logado.LoginUsuario;
+		}
+		else
+		{
+			TClabelSaudacao.text = "Boa tarde, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+		}
+	}
+	else if(hora >= 18)
+	{
+		if(FlexGlobals.topLevelApplication.Logado.LoginUsuario.length > 0)
+		{
+			TClabelSaudacao.text = "Boa Noite, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario + ", você está logado com o usuário: " + FlexGlobals.topLevelApplication.Logado.LoginUsuario;
+		}
+		else
+		{
+			TClabelSaudacao.text = "Boa Noite, " + FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+		}
+	}
+	TClabelDataAtual.text = FlexGlobals.topLevelApplication.Logado.DataAtual;
+}

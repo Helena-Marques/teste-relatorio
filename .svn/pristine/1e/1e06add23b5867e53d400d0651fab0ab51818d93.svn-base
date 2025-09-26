@@ -1,0 +1,321 @@
+// ActionScript file
+
+import Autenticacao.telaLogin;
+
+import Clientes.Cadastros.CadastroClientes;
+import Clientes.Cadastros.CadastroPlanosFechamento;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Endereco;
+import Mapeamento.Plano;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+import spark.components.DropDownList;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+public var detalhesPlano:Plano = new Plano();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputPlano.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function TitleCadastroPlano(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function validaBtnCadastrar():void
+{
+	if (planolIsValid && descricaoIsValid)
+	{
+		formIsValid = true;
+	}
+	else
+	{
+		formIsValid = false;
+	}
+}
+
+private function limparCampos():void
+{
+	accCadastroPlano.selectedIndex = 0;
+	
+	inputPlano.text = "";
+	inputDescricaoPlano.text = "";
+	dropDowDiaFechamento.selectedItem = -1;
+	dropDowDiaPagamento.selectedItem = - 1;
+	dropDowLancMes.selectedItem = 0;
+	dropDowTipoDiaPagamento.selectedItem = 0;
+	dropDowDiaPadrao.selectedItem = -1;
+	dropDowLancMesRecebto.selectedItem = 0;
+	
+	
+	planolIsValid = true;
+	descricaoIsValid = true;
+	
+	inputPlano.setFocus();
+}
+
+/*************** METODO PARA FAZER CADASTRAR PLANO FECHAMENTO ***************/
+public function insereCadastroPlanoFechamento():void
+{		
+	// Condição para que o cliente somente vá faça a alteração quando ele tiver o plano de fechamento		
+	if (dropDowDiaFechamento.selectedIndex == -1 || dropDowDiaPagamento.selectedIndex == -1 || dropDowLancMes.selectedIndex == -1 ||
+		dropDowTipoDiaPagamento.selectedIndex == -1 || dropDowDiaPadrao.selectedIndex == -1 || dropDowLancMesRecebto.selectedIndex == -1)
+	{
+		Alert.show("Existem Campos não preenchidos. Por favor, verifique para prosseguir com o Cadastro!","Alerta",4,null,null,IconAlert);
+		dropDowDiaFechamento.setFocus();
+	}
+	else
+	{
+		var plano:Plano = getDetalhesPlanoFromForm();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Plano","InserirCadastroPlano",function(evt:ResultEvent):void
+		{
+			if (evt.result != null)
+			{	
+				if (evt.result.toString() == "Plano Fechamento Cadastrado com Sucesso")
+				{	
+					Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,AbreCadastrarPlano,IconOk);
+				}
+				else
+				{
+					Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+					inputPlano.setFocus();
+				}
+			}
+		},plano);
+	}
+}
+
+private function getDetalhesPlanoFromForm():Plano
+{	
+	detalhesPlano.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	detalhesPlano.CodigoPlano	    		= inputPlano.text;
+	detalhesPlano.DescricaoPlano			= inputDescricaoPlano.text;
+	
+	if (dropDowDiaFechamento.selectedIndex > -1)
+		detalhesPlano.DataFechamentoPlano	= dropDowDiaFechamento.selectedItem.data;
+	
+	if (dropDowDiaPagamento.selectedIndex > -1)
+		detalhesPlano.DataPagamentoCnv		= dropDowDiaPagamento.selectedItem.data;
+	
+	if (dropDowLancMes.selectedIndex > -1)
+		detalhesPlano.TipoPagto				= dropDowLancMes.selectedItem.data;
+	
+	if (dropDowTipoDiaPagamento.selectedIndex > -1)
+		detalhesPlano.TipoDia				= dropDowTipoDiaPagamento.selectedItem.data;
+	
+	if (dropDowDiaPadrao.selectedIndex > -1)
+		detalhesPlano.DataRecebimentoPadrao = dropDowDiaPadrao.selectedItem.data;
+	
+	if (dropDowLancMesRecebto.selectedIndex > -1)
+		detalhesPlano.TipoDiaRecebimento 	= dropDowLancMesRecebto.selectedItem.data;
+	
+	return detalhesPlano;
+}
+/**************************************************************************/
+
+private function AbreCadastrarPlano(event:CloseEvent):void
+{	
+	chamaTelaCadastrarPlano();
+}
+
+private function chamaTelaCadastrarPlano():void
+{	
+	var popupCadastrarPlano:CadastroPlanosFechamento = new CadastroPlanosFechamento();
+	
+	PopUpManager.addPopUp(popupCadastrarPlano,this,true);
+	PopUpManager.centerPopUp(popupCadastrarPlano);
+	
+	PopUpManager.removePopUp(this);
+}
+
+//**************************************************************************************************************************************************/////
+public function carregarPlano(plano:Plano):void
+{	
+	detalhesPlano = plano;
+	
+	this.currentState = "editStatePlano";
+	
+	consultaCodigoPlano();
+}
+
+/****************** METODO PARA ENVIAR O CODIGO DO PLANO E TRAZER OS DADOS DO MESMO ****/
+public function consultaCodigoPlano():void
+{	
+	var plano:Plano      	= new Plano();
+	plano.CodigoPlano		= detalhesPlano.CodigoPlano;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Plano","ConsultaCodigoPlano",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{		
+			detalhesPlano = (evt.result as Plano);
+			
+			dropDowDiaFechamento.setFocus();
+			
+			//***************************************************************************/
+			inputPlano.text	 	   		= detalhesPlano.CodigoPlano;
+			inputDescricaoPlano.text	= detalhesPlano.DescricaoPlano;
+			inputPeriodo.text			= detalhesPlano.PeriodoPlano;
+			inputDataAlteracao.text		= detalhesPlano.DataAlteracaoCadastro;
+			inputUsuarioAlteracao.text	= detalhesPlano.NomeUsuario;
+			
+			atribuirDiaFechamento(detalhesPlano.DataFechamentoPlano);
+			atribuirDiaPagamento(detalhesPlano.DataPagamentoCnv);
+			atribuirLancMes(detalhesPlano.TipoPagto);
+			atribuirTipoPagamento(detalhesPlano.TipoDia);
+			atribuirDiaPadrao(detalhesPlano.DataRecebimentoPadrao);
+			atribuirLancMesRecebimento(detalhesPlano.TipoDiaRecebimento);
+			
+			planolIsValid = descricaoIsValid = detalhesPlano.CodigoPlano != "";
+			
+			dropDowDiaFechamento.setFocus();
+			validaBtnCadastrar();
+		}
+	},plano);
+}
+
+private function atribuirDiaFechamento(diaFechamento: String):void
+{
+	var arrayDiaFechamento: ArrayCollection = (dropDowDiaFechamento.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayDiaFechamento)
+	{
+		if(obj.data == diaFechamento)
+		{
+			dropDowDiaFechamento.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirDiaPagamento(diaPagamento: String):void
+{
+	var arrayDiaPagamento: ArrayCollection = (dropDowDiaPagamento.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayDiaPagamento)
+	{
+		if(obj.data == diaPagamento)
+		{
+			dropDowDiaPagamento.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirLancMes(lancMes: String):void
+{
+	var arrayLancMes: ArrayCollection = (dropDowLancMes.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayLancMes)
+	{
+		if(obj.data == lancMes)
+		{
+			dropDowLancMes.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirTipoPagamento(tipoPagamento: String):void
+{
+	var arrayTipoPagamento: ArrayCollection = (dropDowTipoDiaPagamento.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayTipoPagamento)
+	{
+		if(obj.data == tipoPagamento)
+		{
+			dropDowTipoDiaPagamento.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirDiaPadrao(diaPadrao: String):void
+{
+	var arrayDiaPadrao: ArrayCollection = (dropDowDiaPadrao.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayDiaPadrao)
+	{
+		if(obj.data == diaPadrao)
+		{
+			dropDowDiaPadrao.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirLancMesRecebimento(lancMesRecebimento: String):void
+{
+	var arrayLancMesRecebimento: ArrayCollection = (dropDowLancMesRecebto.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayLancMesRecebimento)
+	{
+		if(obj.data == lancMesRecebimento)
+		{
+			dropDowLancMesRecebto.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+/*************** METODO PARA FAZER UPDATE NO CADASTRO DO PLANO FECHAMENTO ***************/
+public function alteraCadastroPlano():void
+{		
+	// Condição para que o cliente somente vá faça a alteração quando ele tiver o plano de fechamento		
+	if (dropDowDiaFechamento.selectedIndex == -1 || dropDowDiaPagamento.selectedIndex == -1 || dropDowLancMes.selectedIndex == -1 ||
+		dropDowTipoDiaPagamento.selectedIndex == -1 || dropDowDiaPadrao.selectedIndex == -1 || dropDowLancMesRecebto.selectedIndex == -1)
+	{
+		Alert.show("Existem Campos não preenchidos. Por favor, verifique para prosseguir com a Alteração no Cadastro!","Alerta",4,null,null,IconAlert);
+		dropDowDiaFechamento.setFocus();
+	}
+	else
+	{
+		var plano:Plano = getDetalhesPlanoFromForm();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Plano","AlterarCadastroPlano",function(evt:ResultEvent):void
+		{
+			if (evt.result.toString() == "Cadastro do Plano Fechamento Alterado com sucesso")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,TitleCadastroPlano,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			}
+		},plano);
+	}
+}

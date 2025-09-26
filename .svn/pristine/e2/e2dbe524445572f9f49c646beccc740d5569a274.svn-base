@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="894" height="409"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 title="IMPORTAÇÃO DE FILIAIS DAS CONVENIADAS" close="fechaTela()"
+						 cornerRadius="10">
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:NumberFormatter id="numberFormatter"/>
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASImportaFilialConveniada.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="155" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Button id="btnValidaArquivoFilialConveniadas" x="8" y="10" height="26"
+				  label="Validar Arquivo" click="ValidabrowseAndUpload();"
+				  icon="@Embed('Icones/button_ok2.png')"/>
+		<s:Label x="8" y="54" text="Mensagem de Retorno Validação:"/>
+		<mx:Label id="message"  x="8" y="73.35"/>
+		<mx:ProgressBar id="progressBar"
+						indeterminate="true"
+						visible="false"  x="8" y="100" width="480"/>
+		<mx:HRule x="8" y="44" width="850"/>
+	
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="10" top="169" height="155" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Button id="btnImportarFilialConveniadas" x="10" y="10" height="26"
+				  label="Importar Conveniadas" click="browseAndUpload();"
+				  icon="@Embed('../../Icones/importaArquivo.png')" tabIndex="300"/>
+		<mx:HRule x="10" y="44" width="850"/>
+		<s:Label x="10" y="54" text="Mensagem Retorno Importação:"/>
+		<mx:ProgressBar id="progressBarImport"
+						indeterminate="true"
+						visible="false"  x="10" y="102" width="480"/>
+		<mx:Label id="lblMensageImportacao" x="10" y="73"/>
+	
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

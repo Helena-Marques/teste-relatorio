@@ -1,0 +1,586 @@
+// ActionScript file
+
+import Consultas.FormConsultaCodigoCliente;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Usuario;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputCliente.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function validaBtnCadastrar():void
+{
+	if (nomeIsValid && matriculaIsValid && cpf1IsValid && cpf2IsValid && cpf3IsValid && cpf4IsValid && limiteCreditoIsValid)
+	{
+		formIsValid = true;
+	}
+	else
+	{
+		formIsValid = false;
+	}
+}
+
+protected function TitleCadastroCartao(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function mudaFocoCpf1():void
+{
+	if (inputCpf1.text.length == 3)
+	{
+		inputCpf2.setFocus();
+	}
+}
+
+private function mudaFocoCpf2():void
+{
+	if (inputCpf2.text.length == 3)
+	{
+		inputCpf3.setFocus();
+	}
+}
+
+private function mudaFocoCpf3():void
+{
+	if (inputCpf3.text.length == 3)
+	{
+		inputCpf4.setFocus();
+	}
+}
+
+private function buscaDadosCliente():void
+{
+	if (inputFilial.enabled && inputCliente.enabled)
+	{
+		if(inputCliente.text.length > 0 && inputCliente.text.length > 0)
+		{
+			MostraDadosCliente();
+		}
+	}
+}
+
+private function atribuirStatus(statusCartao: String):void
+{
+	var arrayStatus: ArrayCollection = (comboStatus.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayStatus)
+	{
+		if(obj.data == statusCartao)
+		{
+			comboStatus.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+/*****************************************************COPIADO ADOBE***********************************************************/
+/***FUNCAO UTILIZADA PARA CHAMAR A TELA BuscaCodigoCliente E ATRIBUIR O CODIGO DO Cliente AO CAMPO INPUTCODIGOCLIENTE ****************/  
+public function displayFormBuscaCodigoCliente():void
+{
+	/* Creates the search popup */
+	var popupBuscaCodigoCliente:FormConsultaCodigoCliente = new FormConsultaCodigoCliente();
+	PopUpManager.addPopUp(popupBuscaCodigoCliente,this,true);
+	
+	popupBuscaCodigoCliente.cadastroCartoes = this;
+	
+	PopUpManager.centerPopUp(popupBuscaCodigoCliente);
+}
+
+[Bindable]
+public function setCodClienteToForm(codigoCli:Cliente):void
+{
+	if(codigoCli.CodigoCliente > 0)
+	{
+		inputFilial.enabled = true;
+		inputCliente.enabled = true;
+		
+		inputCliente.text = lPad(codigoCli.CodigoCliente.toString(),"0",6);
+		buscaDadosCliente();
+		
+		inputNomeCompleto.setFocus();
+	}
+}
+
+/****** METODO RESPONSAVEL POR BUSCAR OS DADOS DO CABEÇALHO DO CLIENTE ****/
+private function MostraDadosCliente():void
+{	
+	//Executa o método no asp.net			
+	var cliente:Cliente		= new Cliente;
+	cliente.FilialCliente   = Number(inputFilial.text);
+	cliente.CodigoCliente   = Number(inputCliente.text);
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","MostrarDadosCliente",function(evt:ResultEvent):void
+	{
+		var arrayCliente:ArrayCollection;
+		arrayCliente = (evt.result as ArrayCollection);
+		
+		if (arrayCliente.length > 0)
+		{		
+			var objectCliente:Object;
+			objectCliente = arrayCliente.getItemAt(0);
+			
+			lblRazaoCliente.text = "Razão Social: " + objectCliente["RazaoSocial"].toString();
+			lblNomeCliente.text = "Empresa: " + objectCliente["NomeCliente"].toString();
+			lblCNPJ.text 	  = "CNPJ: " + objectCliente["CnpjCliente"].toString();			
+			lblPlano.text = "Plano Fechamento: " + objectCliente["PlanoCliente"].toString();
+			
+			inputFilial.text = lPad(inputFilial.text,"0",6);
+			inputCliente.text = lPad(inputCliente.text,"0",6);
+			inputFilial.enabled = false;
+			inputCliente.enabled = false;
+			
+			accCadastroCartoes.selectedIndex = 0;
+		}
+		else
+		{
+			inputFilial.enabled = true;
+			inputCliente.enabled = true;
+			inputCliente.text = "";
+			inputCliente.setFocus();
+		}
+	},cliente);
+}
+
+private function limparCampos():void
+{
+	inputFilial.enabled = true;
+	inputCliente.enabled = true;
+	accCadastroCartoes.selectedIndex = 0;
+	
+	inputCliente.text = "";
+	lblRazaoCliente.text = "Razão Social: ";
+	lblNomeCliente.text = "Empresa: ";
+	lblCNPJ.text = "CNPJ: ";
+	lblPlano.text = "Plano Fechamento: ";
+	
+	inputNomeCompleto.text = "";
+	inputCpf1.text = "";
+	inputCpf2.text = "";
+	inputCpf3.text = "";
+	inputCpf4.text = "";
+	inputMatricula.text = "";
+	dateFieldDataNascimento.text = "";
+	inputRg.text = "";
+	inputOrgaoExpedidor.text = "";
+	inputEmail.text = "";
+	inputObs.text = "";
+	inputLimiteCredito.text = "";
+	comboStatus.selectedIndex = 3;
+	
+	inputNomeResp1.text = "";
+	inputRespCpf1.text = "";
+	inputRespCpf2.text = "";
+	inputRespCpf3.text = "";
+	inputRespCpf4.text = "";
+	inputMatriculaResp1.text = "";
+	inputObsResp1.text = "";
+	
+	inputNomeResp2.text = "";
+	inputResp2Cpf1.text = "";
+	inputResp2Cpf2.text = "";
+	inputResp2Cpf3.text = "";
+	inputResp2Cpf3.text = "";
+	inputResp2Cpf4.text = "";
+	inputMatriculaResp2.text = "";
+	inputObsResp2.text = "";
+	
+	inputNomeResp3.text = "";
+	inputResp3Cpf1.text = "";
+	inputResp3Cpf2.text = "";
+	inputResp3Cpf3.text = "";
+	inputResp3Cpf4.text = "";
+	inputResp3Cpf4.text = "";
+	inputMatriculaResp3.text = "";
+	inputObsResp3.text = "";
+	
+	inputNomeResp4.text = "";
+	inputResp4Cpf1.text = "";
+	inputResp4Cpf2.text = "";
+	inputResp4Cpf3.text = "";
+	inputResp4Cpf4.text = "";
+	inputMatriculaResp4.text = "";
+	inputObsResp4.text = "";
+	
+	inputCodLogistica.text = "";
+	
+	inputCodLotacao1.text = "";
+	inputNomeLotacao1.text = "";
+	
+	inputCodLotacao2.text = "";
+	inputNomeLotacao2.text = "";
+	
+	inputCodLotacao3.text = "";
+	inputNomeLotacao3.text = "";
+	
+	nomeIsValid = true;
+	matriculaIsValid = true;
+	cpf1IsValid = true;
+	cpf2IsValid = true;
+	cpf3IsValid = true;
+	cpf4IsValid = true;	
+	emailIsValid = true;
+	limiteCreditoIsValid = true;
+	
+	inputCliente.setFocus();
+}
+
+/*************** METODO PARA FAZER CADASTRAR CARTÃO TITULAR ***************/
+public function insereCadastroCartao():void
+{		
+	var usuario :Usuario = getDetalhesUsuarioFromForm();
+		
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","InserirCadastroCartao",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			if (evt.result.toString() == "Cartão Cadastrado com Sucesso")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,AbreCadastrarCartao,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+				inputNomeCompleto.setFocus();
+			}
+		}
+	},usuario);
+}
+
+private function getDetalhesUsuarioFromForm():Usuario
+{	
+	detalhesUsuario.FilialCliente    		= Number(inputFilial.text);
+	detalhesUsuario.CodigoCliente	 		= Number(inputCliente.text);
+	detalhesUsuario.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	detalhesUsuario.NomeCompleto			= inputNomeCompleto.text;
+	detalhesUsuario.Cpf					 	= inputCpf1.text + inputCpf2.text + inputCpf3.text + inputCpf4.text;
+	detalhesUsuario.Matricula			 	= inputMatricula.text;	
+	if (dateFieldDataNascimento.text != "")
+		detalhesUsuario.DataNascimento		= dateFieldDataNascimento.text;
+	else
+		detalhesUsuario.DataNascimento		= null;	
+	detalhesUsuario.Rg					 	= inputRg.text;
+	detalhesUsuario.OrgaoExp			 	= inputOrgaoExpedidor.text;
+	detalhesUsuario.EmailUsuario		 	= inputEmail.text;
+	detalhesUsuario.Observacao				= inputObs.text.replace("\n","");
+	detalhesUsuario.LimiteCredito			= Number(inputLimiteCredito.text.replace("R$","").replace(".","").replace(",","."));
+	detalhesUsuario.StatusUsuario			= comboStatus.selectedItem.data;
+	
+	detalhesUsuario.NomeResponsavel1		= inputNomeResp1.text;
+	detalhesUsuario.CpfResponsavel1			= inputRespCpf1.text + inputRespCpf2.text + inputRespCpf3.text + inputRespCpf4.text;
+	detalhesUsuario.MatriculaResponsavel1	= inputMatriculaResp1.text;
+	detalhesUsuario.ObservacaoResponsavel1 	= inputObsResp1.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel2		= inputNomeResp2.text;
+	detalhesUsuario.CpfResponsavel2			= inputResp2Cpf1.text + inputResp2Cpf2.text + inputResp2Cpf3.text + inputResp2Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel2	= inputMatriculaResp2.text;
+	detalhesUsuario.ObservacaoResponsavel2 	= inputObsResp2.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel3		= inputNomeResp3.text;
+	detalhesUsuario.CpfResponsavel3			= inputResp3Cpf1.text + inputResp3Cpf2.text + inputResp3Cpf3.text + inputResp3Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel3	= inputMatriculaResp3.text;
+	detalhesUsuario.ObservacaoResponsavel3	= inputObsResp3.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel4		= inputNomeResp4.text;
+	detalhesUsuario.CpfResponsavel4			= inputResp4Cpf1.text + inputResp4Cpf2.text + inputResp4Cpf3.text + inputResp4Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel4	= inputMatriculaResp4.text;
+	detalhesUsuario.ObservacaoResponsavel4	= inputObsResp4.text.replace("\n","");
+	
+	detalhesUsuario.CodigoLogistica			= inputCodLogistica.text;
+	
+	detalhesUsuario.CodigoLotacao1			= Number(inputCodLotacao1.text.toString());
+	detalhesUsuario.NomeLotacao1			= inputNomeLotacao1.text;
+	
+	detalhesUsuario.CodigoLotacao2			= Number(inputCodLotacao2.text.toString());
+	detalhesUsuario.NomeLotacao2			= inputNomeLotacao2.text;
+	
+	detalhesUsuario.CodigoLotacao3			= Number(inputCodLotacao3.text.toString());
+	detalhesUsuario.NomeLotacao3			= inputNomeLotacao3.text;
+	
+	return detalhesUsuario;
+}
+/**************************************************************************/
+
+private function getDetalhesUsuarioFromAlterar():Usuario
+{	
+	detalhesUsuario.FilialCliente    		= Number(inputFilial.text);
+	detalhesUsuario.CodigoCliente	 		= Number(inputCliente.text);
+	detalhesUsuario.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	detalhesUsuario.NomeCompleto			= inputNomeCompleto.text;
+	detalhesUsuario.Cpf					 	= inputCpf1.text + inputCpf2.text + inputCpf3.text + inputCpf4.text;
+	detalhesUsuario.Matricula			 	= inputMatricula.text;	
+	if (dateFieldDataNascimento.text != "")
+		detalhesUsuario.DataNascimento		= dateFieldDataNascimento.text;
+	else
+		detalhesUsuario.DataNascimento		= null;	
+	detalhesUsuario.Rg					 	= inputRg.text;
+	detalhesUsuario.OrgaoExp			 	= inputOrgaoExpedidor.text;
+	detalhesUsuario.EmailUsuario		 	= inputEmail.text;
+	detalhesUsuario.SenhaCartao				= inputSenha.text;
+	detalhesUsuario.Observacao				= inputObs.text.replace("\n","");
+	detalhesUsuario.LimiteCredito			= Number(inputLimiteCredito.text.replace("R$","").replace(".","").replace(",","."));
+	detalhesUsuario.StatusUsuario			= comboStatus.selectedItem.data;
+	
+	detalhesUsuario.NomeResponsavel1		= inputNomeResp1.text;
+	detalhesUsuario.CpfResponsavel1			= inputRespCpf1.text + inputRespCpf2.text + inputRespCpf3.text + inputRespCpf4.text;
+	detalhesUsuario.MatriculaResponsavel1	= inputMatriculaResp1.text;
+	detalhesUsuario.ObservacaoResponsavel1 	= inputObsResp1.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel2		= inputNomeResp2.text;
+	detalhesUsuario.CpfResponsavel2			= inputResp2Cpf1.text + inputResp2Cpf2.text + inputResp2Cpf3.text + inputResp2Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel2	= inputMatriculaResp2.text;
+	detalhesUsuario.ObservacaoResponsavel2 	= inputObsResp2.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel3		= inputNomeResp3.text;
+	detalhesUsuario.CpfResponsavel3			= inputResp3Cpf1.text + inputResp3Cpf2.text + inputResp3Cpf3.text + inputResp3Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel3	= inputMatriculaResp3.text;
+	detalhesUsuario.ObservacaoResponsavel3	= inputObsResp3.text.replace("\n","");
+	
+	detalhesUsuario.NomeResponsavel4		= inputNomeResp4.text;
+	detalhesUsuario.CpfResponsavel4			= inputResp4Cpf1.text + inputResp4Cpf2.text + inputResp4Cpf3.text + inputResp4Cpf4.text;
+	detalhesUsuario.MatriculaResponsavel4	= inputMatriculaResp4.text;
+	detalhesUsuario.ObservacaoResponsavel4	= inputObsResp4.text.replace("\n","");
+	
+	detalhesUsuario.CodigoLogistica			= inputCodLogistica.text;
+	
+	detalhesUsuario.CodigoLotacao1			= Number(inputCodLotacao1.text.toString());
+	detalhesUsuario.NomeLotacao1			= inputNomeLotacao1.text;
+	
+	detalhesUsuario.CodigoLotacao2			= Number(inputCodLotacao2.text.toString());
+	detalhesUsuario.NomeLotacao2			= inputNomeLotacao2.text;
+	
+	detalhesUsuario.CodigoLotacao3			= Number(inputCodLotacao3.text.toString());
+	detalhesUsuario.NomeLotacao3			= inputNomeLotacao3.text;
+	
+	return detalhesUsuario;
+}
+/**************************************************************************/
+
+private function AbreCadastrarCartao(event:CloseEvent):void
+{	
+	chamaTelaCadastrarCartao();
+}
+
+private function chamaTelaCadastrarCartao():void
+{	
+	var popupCadastrarUsuario:CadastroCartoes = new CadastroCartoes();
+	
+	PopUpManager.addPopUp(popupCadastrarUsuario,this,true);
+	PopUpManager.centerPopUp(popupCadastrarUsuario);
+	
+	PopUpManager.removePopUp(this);
+}
+
+//**************************************************************************************************************************************************/////
+public function carregarCartao(usuario: Usuario):void
+{	
+	detalhesUsuario = usuario;
+	
+	if (detalhesUsuario.DataGeracaoCartao == "")
+	{
+		this.currentState = "editStateUsuarioNaoGerado";
+	}
+	else
+	{
+		this.currentState = "editStateUsuario";
+	}
+	
+	consultaCodigoCartao();
+}
+
+/****************** METODO PARA ENVIAR O CODIGO DO USUARIO E TRAZER OS DADOS DO MESMO ****/
+public function consultaCodigoCartao():void
+{	
+	var usuario:Usuario      	= new Usuario();
+	usuario.FilialCliente    	= detalhesUsuario.FilialCliente;
+	usuario.CodigoCliente    	= detalhesUsuario.CodigoCliente;
+	usuario.CodigoUsuario    	= detalhesUsuario.CodigoUsuario;
+	usuario.SequenciaUsuario 	= detalhesUsuario.SequenciaUsuario;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","ConsultaCodigoCartao",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{		
+			detalhesUsuario = (evt.result as Usuario);
+			
+			///************************* DADOS CLIENTE ********************************/
+			canvasDadosUsuario.label		= "Dados Usuário --> Cartão: [" + detalhesUsuario.Cartao.toString() + "]";
+			inputFilial.text				= Number(detalhesUsuario.FilialCliente).toString();
+			inputCliente.text				= Number(detalhesUsuario.CodigoCliente).toString();
+			lblRazaoCliente.text 			= "Razão Social: " + detalhesUsuario.RazaoSocial;
+			lblNomeCliente.text 			= "Empresa: " + detalhesUsuario.NomeCliente;
+			lblCNPJ.text 	  				= "CNPJ: " + detalhesUsuario.CnpjCliente;			
+			lblPlano.text 					= "Plano Fechamento: " + detalhesUsuario.PlanoCliente;
+			
+			inputFilial.text = lPad(inputFilial.text,"0",6);
+			inputCliente.text = lPad(inputCliente.text,"0",6);
+			inputFilial.enabled = false;
+			inputCliente.enabled = false;
+			
+			accCadastroCartoes.selectedIndex = 0;
+			inputCpf1.setFocus();
+			
+			///***************************************************************************/
+			
+			inputNomeCompleto.text	 	   	= detalhesUsuario.NomeCompleto.toString();
+			inputCpf1.text 					= detalhesUsuario.Cpf.substr(0,3);
+			inputCpf2.text					= detalhesUsuario.Cpf.substr(3,3);
+			inputCpf3.text 					= detalhesUsuario.Cpf.substr(6,3);
+			inputCpf4.text 					= detalhesUsuario.Cpf.substr(9,2);
+			inputMatricula.text 	 	   	= detalhesUsuario.Matricula.toString();
+			dateFieldDataNascimento.text   	= detalhesUsuario.DataNascimento.toString();
+			inputRg.text 			 	    = detalhesUsuario.Rg.toString();
+			inputOrgaoExpedidor.text 	   	= detalhesUsuario.OrgaoExp.toString();			
+			inputEmail.text			 	   	= detalhesUsuario.EmailUsuario.toString();
+			inputObs.text					= detalhesUsuario.Observacao;
+			inputSenha.text					= detalhesUsuario.SenhaCartao;
+			inputLimiteCredito.text		   	= ConverteEmMoeda(detalhesUsuario.LimiteCredito,false);
+			atribuirStatus(detalhesUsuario.StatusUsuario.toString());
+			inputDataGeracaoCartao.text		= detalhesUsuario.DataGeracaoCartao;
+			inputDataAtivacaoCartao.text	= detalhesUsuario.DataAtivacaoCartao;
+			inputUsuarioCadastro.text		= detalhesUsuario.UsuarioCadastroCartao;
+			inputUsuarioAlteracao.text		= detalhesUsuario.UsuarioAlteracaoCartao;
+			inputDataUltimaAtualizacao.text	= detalhesUsuario.DataUltimaAtualizacaoCartao;
+			inputSaldoAtual.text			= ConverteEmMoeda(detalhesUsuario.SaldoAtual,true);
+			
+			inputNomeResp1.text				= detalhesUsuario.NomeResponsavel1;
+			inputRespCpf1.text				= detalhesUsuario.CpfResponsavel1.substr(0,3);
+			inputRespCpf2.text				= detalhesUsuario.CpfResponsavel1.substr(3,3);
+			inputRespCpf3.text				= detalhesUsuario.CpfResponsavel1.substr(6,3);
+			inputRespCpf4.text				= detalhesUsuario.CpfResponsavel1.substr(9,2);
+			inputMatriculaResp1.text		= detalhesUsuario.MatriculaResponsavel1;
+			inputObsResp1.text				= detalhesUsuario.ObservacaoResponsavel1;
+			
+			inputNomeResp2.text				= detalhesUsuario.NomeResponsavel2;
+			inputResp2Cpf1.text				= detalhesUsuario.CpfResponsavel2.substr(0,3);
+			inputResp2Cpf2.text				= detalhesUsuario.CpfResponsavel2.substr(3,3);
+			inputResp2Cpf3.text				= detalhesUsuario.CpfResponsavel2.substr(6,3);
+			inputResp2Cpf4.text				= detalhesUsuario.CpfResponsavel2.substr(9,2);
+			inputMatriculaResp2.text		= detalhesUsuario.MatriculaResponsavel2;
+			inputObsResp2.text				= detalhesUsuario.ObservacaoResponsavel2;
+			
+			inputNomeResp3.text				= detalhesUsuario.NomeResponsavel3;
+			inputResp3Cpf1.text				= detalhesUsuario.CpfResponsavel3.substr(0,3);
+			inputResp3Cpf2.text				= detalhesUsuario.CpfResponsavel3.substr(3,3);
+			inputResp3Cpf3.text				= detalhesUsuario.CpfResponsavel3.substr(6,3);
+			inputResp3Cpf4.text				= detalhesUsuario.CpfResponsavel3.substr(9,2);
+			inputMatriculaResp3.text		= detalhesUsuario.MatriculaResponsavel3;
+			inputObsResp3.text				= detalhesUsuario.ObservacaoResponsavel3;
+			
+			inputNomeResp4.text				= detalhesUsuario.NomeResponsavel4;
+			inputResp4Cpf1.text				= detalhesUsuario.CpfResponsavel4.substr(0,3);
+			inputResp4Cpf2.text				= detalhesUsuario.CpfResponsavel4.substr(3,3);
+			inputResp4Cpf3.text				= detalhesUsuario.CpfResponsavel4.substr(6,3);
+			inputResp4Cpf4.text				= detalhesUsuario.CpfResponsavel4.substr(9,2);
+			inputMatriculaResp4.text		= detalhesUsuario.MatriculaResponsavel4;
+			inputObsResp4.text				= detalhesUsuario.ObservacaoResponsavel4;
+			
+			inputCodLogistica.text			= detalhesUsuario.CodigoLogistica;
+			inputCodLotacao1.text			= Number(detalhesUsuario.CodigoLotacao1).toString();
+			inputNomeLotacao1.text			= detalhesUsuario.NomeLotacao1;
+			
+			inputCodLotacao2.text			= Number(detalhesUsuario.CodigoLotacao2).toString();
+			inputNomeLotacao2.text			= detalhesUsuario.NomeLotacao2;
+			
+			inputCodLotacao3.text			= Number(detalhesUsuario.CodigoLotacao3).toString();
+			inputNomeLotacao3.text			= detalhesUsuario.NomeLotacao3;
+			
+			nomeIsValid = matriculaIsValid = cpf1IsValid = cpf2IsValid = cpf3IsValid = cpf4IsValid = limiteCreditoIsValid = detalhesUsuario.CodigoUsuario > 0;
+			validaBtnCadastrar();
+		}
+	},usuario);
+}
+
+/*************** METODO PARA FAZER UPDATE NO CADASTRO DE CARTÃO ***************/
+public function alteraCadastroCartao():void
+{		
+	// Condição para que o cartão somente vá para esta tela se ele for não for cancelado e não tiver via ativa		
+	if ((detalhesUsuario.DescricaoStatusUsuario == "CANCELADO"))
+	{
+		Alert.show("O Cartão está Cancelado. Para Alterar Cadastro do Cartão, é necessário que não esteja Cancelado!","Alerta",4,null,null,IconAlert);
+	}
+	else if ((detalhesUsuario.ViaAtiva == "N")) 
+	{
+		Alert.show("O Cartão não está com Via Ativa!","Alerta", 4,null,null,IconAlert);
+	}
+	else if (inputSenha.text.length != 5)
+	{
+		Alert.show("O campo Senha Cartão deve contar 5 dígitos. Por favor, verifique para prosseguir com a Alteração de Cadastro","Alert",4,null,null,IconAlert);
+		inputSenha.setFocus();
+	}
+	else
+	{	
+		var usuario : Usuario = getDetalhesUsuarioFromAlterar();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","AlterarCadastroCartao",function(evt:ResultEvent):void
+		{
+			if (evt.result.toString() == "Cadastro do Cartão Alterado com sucesso")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,TitleCadastroCartao,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			}
+		},usuario);
+	}
+}
+
+public function gerarSenhaAleatorio():void
+{
+	var usuario:Usuario      	= new Usuario();
+	usuario.FilialCliente    	= detalhesUsuario.FilialCliente;
+	usuario.CodigoCliente    	= detalhesUsuario.CodigoCliente;
+	usuario.CodigoUsuario    	= detalhesUsuario.CodigoUsuario;
+	usuario.SequenciaUsuario 	= detalhesUsuario.SequenciaUsuario;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","GerarSenhaCartaoAleatoria",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{		
+			detalhesUsuario = (evt.result as Usuario);
+			
+			inputSenha.text = detalhesUsuario.SenhaCartao;
+			inputSenha.setFocus();
+		}
+	},usuario);
+}

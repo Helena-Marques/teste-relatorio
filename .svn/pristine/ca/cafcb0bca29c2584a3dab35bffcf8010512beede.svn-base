@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="FechaTela(event)" title="RELATÓRIO EXTRATO VENDAS CONVENIADA" cornerRadius="10">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:NumberFormatter id="Money" useThousandsSeparator="true" precision="2" decimalSeparatorFrom="." decimalSeparatorTo="," thousandsSeparatorFrom="," thousandsSeparatorTo="."/>
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASExtratoVendaConveniada.as"/>
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="64" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="10" y="9.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="10" y="29.85" width="51" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="2"
+					 text="00303" textAlign="right" focusOut="formataConveniada()"/>
+		<s:Label x="72" y="9.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="71" y="29.85" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		<s:Label x="156" y="9.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="155" y="29.85" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="6"  maxChars="2" restrict="0-9" focusOut="formataConveniada()"/>
+		<s:Label x="231" y="9.9" text="Grupo Conveniada:"/>
+		<s:DropDownList id="dropGrupoConveniada" x="230" y="29.7" width="288"
+						creationComplete="BuscaGruposConveniadas()" keyDown="enterNextFocus(event)"
+						labelField="DescricaoGrupoConveniada" tabIndex="10"/>
+		<s:Label x="527" y="9.9" text="Data Inicial:"/>
+		<Skins1:Calendario id="dateFieldDataInicial" x="526" y="29.25" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="17"/>
+		<s:Label x="646" y="9.9" text="Data Final:"/>
+		<Skins1:Calendario id="dateFieldDataFinal" x="649" y="29.25" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="20"/>
+		<s:Label x="773" y="9.9" text="Bina:"/>
+		<s:TextInput id="inputBina" x="772" y="29.85" width="193" keyDown="enterNextFocus(event)"
+					 tabIndex="28" maxChars="29"/>
+	
+	</s:BorderContainer>
+	
+	<mx:AdvancedDataGrid x="10" y="78" id="dataGridAdvVendaConveniadaPorCliente" designViewDataType="tree" width="978" height="360"
+						 headerStyleName="headerStyle" styleName="dataGridRowStyle">
+		<mx:dataProvider>
+			<mx:GroupingCollection id="gcDataGridAdvRelatorio" source="{dpDataGridAdvRelatorio}">
+				<mx:Grouping>
+					
+					<mx:GroupingField name="TerminalConveniada">
+						<mx:summaries>
+							<mx:SummaryRow summaryPlacement="group">
+								<mx:fields>
+									<mx:SummaryField dataField="ValorLancamento" label="TotalValorConveniada" summaryFunction="TotalValorSum"/>
+								</mx:fields>
+							</mx:SummaryRow>
+						</mx:summaries>
+					</mx:GroupingField>
+					
+				</mx:Grouping>
+			</mx:GroupingCollection>
+		</mx:dataProvider>	     
+		
+		<mx:columns> 
+			<mx:AdvancedDataGridColumn headerText="Cliente" dataField="GroupLabel" id="clArvore" textAlign="left" width="50"/>
+			<mx:AdvancedDataGridColumn headerText="Data Compra" dataField="DataLancamento" textAlign="center" width="80" sortCompareFunction="date_sortCompareFunc"/>
+			<mx:AdvancedDataGridColumn headerText="Histórico" dataField="DescricaoHistorico" textAlign="left" width="75"/>
+			<mx:AdvancedDataGridColumn headerText="Cartão" dataField="Cartao" editable="false" width="70" textAlign="center"/>
+			<mx:AdvancedDataGridColumn headerText="Nome Completo" dataField="NomeCompleto" editable="false" width="135" textAlign="left"/>
+			<mx:AdvancedDataGridColumn headerText="Aut." dataField="CodigoAutorizacao" textAlign="center" width="40"/>
+			<mx:AdvancedDataGridColumn headerText="Valor" dataField="ValorLancamento" textAlign="right" width="50" resizable="true" formatter="{Money}"/>
+			<mx:AdvancedDataGridColumn headerText="Total Conveniada" dataField="TotalValorConveniada" textAlign="right" width="75" formatter="{Money}"/>
+		</mx:columns>
+		
+		<mx:rendererProviders> 
+			<mx:AdvancedDataGridRendererProvider column="{clArvore}" 
+												 columnSpan="5" depth="1"
+												 renderer="mx.controls.advancedDataGridClasses.AdvancedDataGridGroupItemRenderer" />
+		</mx:rendererProviders>         
+	</mx:AdvancedDataGrid>
+	
+	<s:BorderContainer left="10" right="10" top="445" height="27" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label id="lblTotalTransacoes" x="8" y="6" width="319" text="Total de Transações: " textAlign="left"/>
+		<s:Label id="lblTotalVendas" x="661" y="6" width="305" text="Valor Total:" textAlign="right"/>
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button id="buttonConsultar" label="Consultar" click="validaConsulta()" focusColor="#30BD62"
+				  icon="@Embed('../../Icones/procura.png')" tabIndex="250" keyDown="validaEnterCartao(event)"/>
+		
+		<s:Button id="buttonGerarRelatorio" x="10" y="7" width="162" height="26"
+				  label="Gerar Relatório" click="validaConsultaPdf()" focusColor="#30BD62"
+				  icon="@Embed('Icones/pdfIconVerde.png')" tabIndex="300"/>
+		
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="350"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

@@ -1,0 +1,73 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Filial;
+import Mapeamento.Usuario;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.preloaders.DownloadProgressBar;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputNomeGrupoCliente.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function fechaCadastroGrupoClientes(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+/*************** METODO PARA FAZER UPDATE NO STATUS DE TODOS OS CARTÕES QUE ESTÃO EM ANÁLISE ***************/
+public function grupoCliente():void
+{		
+	var cliente:Cliente      		= new Cliente();
+	cliente.DescricaoGrupoCliente	= inputNomeGrupoCliente.text;
+	cliente.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","InserirGrupoCliente",function(evt:ResultEvent):void
+	{
+		if (evt.result.toString() == "Grupo de Cliente Cadastrado com Sucesso")
+		{	
+			Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,fechaCadastroGrupoClientes,IconOk);
+		}
+		else
+		{
+			Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			inputNomeGrupoCliente.setFocus();
+		}
+	},cliente);
+}
+

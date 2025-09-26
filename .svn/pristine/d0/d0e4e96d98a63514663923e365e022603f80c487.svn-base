@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<s:Application xmlns:fx="http://ns.adobe.com/mxml/2009" 
+			   xmlns:s="library://ns.adobe.com/flex/spark" 
+			   xmlns:mx="library://ns.adobe.com/flex/mx" creationComplete="chamaTelaLogin()" 
+			   visible="true" xmlns:Funcoes="Funcoes.*" creationPolicy="all" xmlns:Skins="Componentes.*"
+			   pageTitle=":: Brasilcard - Portal Gestão de Feiras ::">
+	
+	<fx:Script>
+		<![CDATA[
+			import mx.controls.MenuBar;
+		]]>
+	</fx:Script>
+	
+	<fx:Style source="FeirasBrasilcard.css"/>
+	<fx:Script source="Menu/Menu.as"/>
+	<fx:Script source="FeirasBrasilcard.as" />
+	<fx:Script source="Icones/Icones.as"/>
+	
+	<!--imagem do Fundo-->
+	
+	<s:Image id="BackGroundImage" y="0" left="0" right="0" height="100%" scaleMode="stretch"
+			 smooth="true" smoothingQuality="default" source="@Embed('Imagens/FundoFeirasaBrasilcard.png')">
+	</s:Image>
+	
+	<mx:ApplicationControlBar left="0" right="0" top="0" height="69" cornerRadius="4" id="menuBar" visible="false">
+		<mx:MenuBar id="MenuBarFeira" x="10" y="10" width="100%" height="35"
+					cornerRadius="4"
+					iconField="@icon" 
+					itemClick="menuHandler(event);"
+					labelField="@label"
+					backgroundSkin="mx.skins.halo.MenuBarBackgroundSkin"
+					itemDownSkin="mx.skins.halo.ActivatorSkin"
+					itemOverSkin="mx.skins.halo.ActivatorSkin"
+					itemUpSkin="mx.skins.halo.ActivatorSkin" leading="4">
+	</mx:MenuBar>
+		
+	<s:Button width="77" height="35" label="Sair" click="sair()" icon="@Embed('Icones/saida24.png')"/>
+	
+	</mx:ApplicationControlBar>
+		
+	<s:BorderContainer left="10" right="10" top="77" height="44"
+					   borderWeight="2" cornerRadius="6" dropShadowVisible="false" backgroundAlpha="0" id="borderContainer" visible="false">
+		
+		<mx:Label id="labelSaudacao" x="9" y="10"/>
+		<mx:Label id="labelData" y="10" right="13" width="370" textAlign="right"/>
+		
+	</s:BorderContainer>
+	
+	<s:HGroup id="hgBotoes" x="10" y="139" width="797" height="93"/>
+	
+	<s:HGroup id="hgBotoes0" x="10" y="256" width="797" height="93"/>
+	
+	<s:HGroup id="hgBotoes1" x="10" y="374" width="797" height="93"/>
+	
+	<s:HGroup id="hgBotoes2" x="10" y="492" width="797" height="93"/>
+	
+</s:Application>

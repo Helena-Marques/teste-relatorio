@@ -1,0 +1,15 @@
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FeirasBrasilcardDLL.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FeirasBrasilcardDLL.pdb
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FrameWorkBrasilCard.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\oracle.dataaccess.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FrameWorkBrasilCard.pdb
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.pdb
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.csprojResolveAssemblyReference.cache
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FeirasBrasilcardDLL.dll
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FeirasBrasilcardDLL.pdb
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\oracle.dataaccess.dll
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Debug\FrameWorkBrasilCard.pdb
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.csprojResolveAssemblyReference.cache
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.dll
+D:\ProjetoAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Debug\FeirasBrasilcardDLL.pdb

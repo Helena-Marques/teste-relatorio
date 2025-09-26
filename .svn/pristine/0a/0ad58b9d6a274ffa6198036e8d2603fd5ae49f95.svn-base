@@ -1,0 +1,211 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Filial;
+import Mapeamento.Importacao;
+import Mapeamento.Usuario;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.events.Event;
+import flash.events.ProgressEvent;
+import flash.net.FileReference;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.profiler.profile;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.preloaders.DownloadProgressBar;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private var fileRef:FileReference;
+
+private var fileRefImport:FileReference;
+
+private function inicializa():void
+{
+	btnValidaArquivoCartoesStatus.setFocus();
+	btnImportarCartoesStatus.enabled = false;
+	
+	fileRef = new FileReference();
+	fileRef.addEventListener(Event.SELECT, fileRef_select);
+	fileRef.addEventListener(ProgressEvent.PROGRESS, fileRef_progress);
+	fileRef.addEventListener(Event.COMPLETE, fileRef_complete);
+	
+	fileRefImport = new FileReference();
+	fileRefImport.addEventListener(Event.SELECT, fileRef_selectImport);
+	fileRefImport.addEventListener(ProgressEvent.PROGRESS, fileRef_progressImport);
+	fileRefImport.addEventListener(Event.COMPLETE, fileRef_completeImport);
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function fechaImportarCartao(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private const FILE_UPLOAD_URL:String = FlexGlobals.topLevelApplication.getUrlFluorine()+"/Arquivos/Uploader.ashx";
+
+private function browseAndUpload():void
+{
+	fileRefImport.browse();
+	lblMensageImportacao.text = "Verificando o Arquivo a ser Importado...";
+	btnImportarCartoesStatus.enabled = false;
+}
+
+private function ValidabrowseAndUpload():void 
+{
+	fileRef.browse();
+	message.text = "Verificando o Arquivo a ser Validado...";
+	btnImportarCartoesStatus.enabled = false;
+}
+
+private function fileRef_select(evt:Event):void 
+{
+	try 
+	{
+		message.text = "Tamanho (bytes): " + numberFormatter.format(fileRef.size);
+		
+		var variaveisDes:URLVariables = new URLVariables();
+		variaveisDes.LG = FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+		variaveisDes.SN = FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();	
+		
+		var requisicao:URLRequest = new URLRequest(FILE_UPLOAD_URL);
+		
+		requisicao.data = variaveisDes;
+		fileRef.upload(requisicao);
+	} 
+	catch (err:Error) 
+	{
+		message.text = "ERRO: Arquivo com 0 (bytes)";
+	}
+}
+
+private function fileRef_progress(evt:ProgressEvent):void 
+{
+	progressBar.visible = true;
+	progressBar.setProgress(80,fileRef.size);
+}
+
+private function fileRef_complete(evt:Event):void 
+{
+	validalerArquivoCsvCartoes();
+}
+
+private function fileRef_selectImport(evt:Event):void
+{
+	try 
+	{
+		lblMensageImportacao.text = "Tamanho (bytes): " + numberFormatter.format(fileRefImport.size);
+		
+		var variaveisDes:URLVariables = new URLVariables();
+		variaveisDes.LG = FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+		variaveisDes.SN = FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();	
+		
+		var requisicao:URLRequest = new URLRequest(FILE_UPLOAD_URL);
+		
+		requisicao.data = variaveisDes;
+		fileRefImport.upload(requisicao);
+	} 
+	catch (err:Error) 
+	{
+		lblMensageImportacao.text = "ERRO: Arquivo com 0 (bytes)";
+	}
+}
+
+private function fileRef_progressImport(evt:ProgressEvent):void 
+{
+	progressBarImport.visible = true;
+	progressBarImport.setProgress(80,fileRefImport.size);
+}
+
+private function fileRef_completeImport(evt:Event):void 
+{
+	lerArquivoCsvCartoesValidado();
+}
+
+private function validalerArquivoCsvCartoes():void
+{	
+	//Executa o método no asp.net
+	var importar:Importacao	= new Importacao;
+	importar.NomeUsuario	= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Importacao","validaArquivoTxtCartoesAlterarStatus",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{							    
+			if (evt.result.toString() == "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado para a Alteração de Status do Cartões")
+			{
+				message.text = evt.result.toString();
+				progressBar.visible = false;
+				
+				btnImportarCartoesStatus.enabled = true;
+				btnValidaArquivoCartoesStatus.enabled = false;
+			}
+			else
+			{
+				message.text = evt.result.toString();
+				progressBar.visible = false;
+				btnValidaArquivoCartoesStatus.setFocus();
+			}
+		}
+		Fechapopup();
+	},importar);
+}
+
+private function lerArquivoCsvCartoesValidado():void
+{	
+	//Executa o método no asp.net
+	var importar:Importacao	= new Importacao;
+	importar.NomeUsuario	= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Importacao","lerArquivoTxtCartoesAlterarStatusValido",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{
+			if (evt.result.toString().substr(0,65) == "Arquivo de Cartões para Alteração de Status importado com Sucesso")
+			{
+				lblMensageImportacao.text = evt.result.toString();
+				progressBarImport.visible = false;
+				btnValidaArquivoCartoesStatus.enabled = false;
+				
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,fechaImportarCartao,IconOk);
+			}
+			else
+			{
+				lblMensageImportacao.text = evt.result.toString();
+				progressBarImport.visible = false;
+				btnValidaArquivoCartoesStatus.enabled = false;
+				btnImportarCartoesStatus.setFocus();
+			}
+		}
+		Fechapopup();
+	},importar);
+}

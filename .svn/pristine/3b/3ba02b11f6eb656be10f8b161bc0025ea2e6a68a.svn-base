@@ -1,0 +1,72 @@
+// ActionScript file
+
+import Autenticacao.telaLogin;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Menu; 
+
+import flash.events.Event;
+import flash.net.URLRequest;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.Application;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+
+[Bindable]
+[Embed(source='Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function chamaTelaLogin():void
+{ 
+	// a linha abaixo foi inserida para que nao de erro de obj nulo na tela de login
+	// no personal title window. pois nela o nome do cliente ainda nao foi setado
+	
+	/*********************/
+	var popupTelaLogin:telaLogin = new telaLogin();
+	PopUpManager.addPopUp(popupTelaLogin,this,true);
+	PopUpManager.centerPopUp(popupTelaLogin);
+	PopUpManager.bringToFront(popupTelaLogin);
+	popupTelaLogin.TClabelSaudacao = labelSaudacao;
+	popupTelaLogin.TClabelDataAtual = labelData;
+	popupTelaLogin.TCMenuBar = MenuBarFeira;
+	popupTelaLogin.TCHBotoes = hgBotoes;
+	popupTelaLogin.TCHBotoes0 = hgBotoes0;
+	popupTelaLogin.TCHBotoes1 = hgBotoes1;
+	popupTelaLogin.TCHBotoes2 = hgBotoes2;
+	popupTelaLogin.menuBar = menuBar;
+	popupTelaLogin.borderContainer = borderContainer;
+}
+
+public function encerrar(event:CloseEvent):void
+{
+	//Caso a a resposta do usuário seja sim, dispara através do navigateToURL o codigo java script
+	if (event.detail==Alert.YES)
+	{
+		navigateToURL(new URLRequest("javascript:window.close()"), "_self");
+	}	
+}
+
+public function sair():void
+{
+	// Alerta que solicitará ao usuário se ele deseja realemente encerrar o programa.
+	Alert.yesLabel = 'Sim';
+	Alert.noLabel = 'Não';
+	Alert.show("Deseja encerrar Portal Feiras Brasilcard?","Encerrar", Alert.YES | Alert.NO, this, closeWindow, IconAlert);
+}
+
+public function closeWindow(event:CloseEvent):void 
+{ 
+	var url:String = "FeirasBrasilcardFlex.html";
+	var urlReq:URLRequest = new URLRequest(url); 
+	navigateToURL(urlReq,"_self");
+} 

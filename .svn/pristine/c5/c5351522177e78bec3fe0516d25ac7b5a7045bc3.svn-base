@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 width="776" height="708" close="fechaTela()"
+						 creationComplete="inicializa();"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin"
+						 title="ESTORNO DE VENDA" cornerRadius="10">
+	
+	<fx:Script source="ASEstornoVenda.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="103" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:Label x="10" y="10" text="Dados Conveniada" textDecoration="underline"/>
+		<s:Label x="10" y="42.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="51" y="36.85" width="58" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="2"
+					 text="000303" textAlign="right"/>
+		<s:Label x="117" y="42.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="205" y="36.85" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		<s:Label x="287" y="42.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="366" y="36.85" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="6"  maxChars="2" restrict="0-9" focusOut="buscaDadosConveniada()"/>
+		<s:Label x="444" y="42.85" text="Terminal:"/>
+		<s:TextInput id="inputCodigoTerminal" x="514" y="36.85" width="141" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblRazaoSocial" x="10" y="71.9" text="Razão Social:"/>
+		<s:TextInput id="inputRazaoSocial" x="104" y="65.85" width="551" editable="false"/>
+		
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="10" top="117" height="157" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:Label x="10" y="10" text="Dados Cartão" textDecoration="underline"/>
+		<s:Label x="23" y="43" text="Número Cartão:"/>
+		<s:TextInput id="inputNumeroCartao" x="133" y="36.95" width="137" textAlign="right" focusOut="buscaDadosCartao()"
+					 keyUp="enterNextFocus(event)" restrict="0-9" maxChars="10" tabIndex="10"/>
+		<mx:Label x="289" y="39.4" fontSize="9"
+				  text="Obs: Digite somente os números do Cartão após o número do Bin 36032 8."/>
+		<s:Label id="lblNomeCompleto" x="19" y="70" text="Nome Completo:"/>
+		<s:TextInput id="inputNomeCartao" x="133" y="63.95" width="465" editable="false"/>
+		<s:Label id="lblLimite" x="10" y="126" text="Limite de Crédito:"/>
+		<s:TextInput id="inputLimiteCredito" x="133" y="119.95" width="172" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblSaldoAtual" x="340" y="126" text="Saldo Atual:"/>
+		<s:TextInput id="inputSaldoAtual" x="426" y="119.95" width="172" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblCliente" x="76" y="98" text="Cliente:"/>
+		<s:TextInput id="inputNomeCliente" x="133" y="91.95" width="465" editable="false"/>
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="153" top="282" height="337" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="12" y="16" text="NSU:"/>
+		<s:TextInput id="inputNsu" x="47" y="9.95" width="89" textAlign="right" restrict="0-9" maxChars="10"
+					 tabIndex="15" keyUp="enterNextFocus(event)" toolTip="Digite o número do NSU que está no documento impresso da Venda"
+					 focusOut="formataNSU()"/>
+		<s:Label x="186" y="16" text="Autorização:"/>
+		<s:TextInput id="inputCodAutorizacao" x="277" y="9.95" width="49" textAlign="right" restrict="0-9" maxChars="5"
+					 tabIndex="18" focusOut="buscaDadosVenda()" keyUp="enterNextFocus(event)"/>
+		<Skins:DataGridColorido id="dataGridLancamento" x="11" y="36" width="586" height="136" resizableColumns="true" toolTip="Clique para selecionar a Venda que deseja Estornar"
+								headerStyleName="headerStyle"
+								styleName="dataGridRowStyle" dropShadowVisible="true" borderVisible="true" itemClick="selecionaVendaEstorno()">
+			<Skins:columns>
+				<mx:DataGridColumn headerText="Data Lançamento" dataField="DataLancamento" editable="false" width="98" textAlign="center" resizable="true"/>
+				<mx:DataGridColumn headerText="Histórico" dataField="DescricaoHistorico" editable="false" width="60" resizable="true" textAlign="left"/>
+				<mx:DataGridColumn headerText="NSU" dataField="NumeroDocumento" editable="false" width="60" resizable="true" textAlign="center"/>
+				<mx:DataGridColumn headerText="Lote" dataField="NumeroLote" editable="false" width="50" resizable="true" textAlign="center"/>
+				<mx:DataGridColumn headerText="Aut" dataField="CodigoAutorizacao" editable="false" width="40" resizable="true" textAlign="center"/>
+				<mx:DataGridColumn headerText="Valor" labelFunction="GridlabelFunction" dataField="ValorLancamento" editable="false" width="60" textAlign="right"
+								   resizable="true"/>
+			</Skins:columns>			
+		</Skins:DataGridColorido>
+		<s:Label x="12" y="180" fontSize="15" text="Número Autorização"/>
+		<s:TextInput id="inputNumeroAutorizacao" x="12" y="203" width="167" height="35" color="#063EF5"
+					 fontSize="30" textAlign="center" editable="false"/>
+		<s:Label x="232" y="180" fontSize="15" text="Plano Fechamento"/>
+		<s:TextInput id="inputPlano" x="234" y="203" height="35"
+					 textAlign="center" fontSize="30" width="149" color="#063EF5" editable="false"/>
+		<mx:Label x="10" y="251" text="Mensagem de Retorno:"/>
+		<mx:Label id="lblMensagem" x="10" y="278" fontSize="15" textAlign="left"/>
+		
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="629" right="10" top="282" height="338" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Button x="3" y="38.85" width="125" label="Estorno"
+				  id="btnEstorno" tabIndex="20" keyDown="validaEnterEstorno(event)" icon="@Embed('../../Icones/financeiroPequeno.png')" textAlignLast="left"
+				   click="realizadaTransacaoEstorno()"/>
+		<s:Button id="btnContinuar" x="3" y="101.85" width="125" label="Continuar"
+				  click="limparCamposContinua()" keyDown="validaEnterBtnContinuar(event)" tabIndex="30" icon="@Embed('../../Icones/iconContinua.png')"/>
+		<s:Button x="3" y="130.85" width="125" label="Novo" click="limparCamposNova()" id="btnNova" 
+				  tabIndex="40" keyDown="validaEnterBtnNova(event)" icon="@Embed('../../Icones/add16.png')"/>
+		<s:Button x="3" y="159.45" width="125" label="Imprimir" id="btnImprimir" keyDown="validaEnterImprimir(event)"
+				  icon="@Embed('../../Icones/impressora.png')" click="chamaTelaImprimeCupomEstorno()"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

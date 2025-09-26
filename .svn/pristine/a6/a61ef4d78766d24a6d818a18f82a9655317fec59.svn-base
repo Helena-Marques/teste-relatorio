@@ -1,0 +1,518 @@
+// ActionScript file
+
+import Clientes.Cadastros.CadastroClientes;
+import Clientes.Cadastros.CadastroGrupoClientes;
+import Clientes.Cadastros.CadastroPlanosFechamento;
+
+import Consultas.ConsultaCartoes;
+import Consultas.ConsultaClientes;
+import Consultas.ConsultaConveniadas;
+import Consultas.ConsultaPlanoFechamento;
+import Consultas.ConsultaUsuariosPortal;
+
+import Conveniadas.Cadastros.CadastroConveniadas;
+import Conveniadas.Cadastros.CadastroGrupoConveniada;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Conveniada;
+import Mapeamento.Plano;
+
+import Operacional.GeracaoCartoes;
+import Operacional.Importacoes.ImportaCartoes;
+import Operacional.Importacoes.ImportaCartoesAlterarStatus;
+import Operacional.Importacoes.ImportaConveniada;
+import Operacional.Importacoes.ImportaFilialConveniada;
+import Operacional.Importacoes.LayoutArquivosImportacao;
+import Operacional.Transacao.AutorizacaoVenda;
+import Operacional.Transacao.EstornoVenda;
+import Operacional.Transacao.ReimpressaoVenda;
+import Operacional.TransferenciaSaldoCartao;
+
+import Relatorios.Cliente.ExtratoCartaoPorCliente.ExtratoCartaoPorCliente;
+import Relatorios.Cliente.PercentualVenda;
+import Relatorios.Conveniada.ContratoPrestacao;
+import Relatorios.Conveniada.ExtratoVendaConveniada;
+import Relatorios.Conveniada.ReciboContratoPrestacao;
+import Relatorios.Conveniada.RelacaoVendaClientePorConveniada.RelacaoVendaClientePorConveniada;
+import Relatorios.Conveniada.RelacaoVendaConveniadaPorCliente.RelacaoVendaConveniadaPorCliente;
+import Relatorios.Conveniada.RelacaoVendasConveniadaPorClienteSintetico.RelacaoVendasConveniadaPorClienteSintetico;
+import Relatorios.Conveniada.ValorTotalVendas;
+import Relatorios.Usuario.DebitoPorCliente;
+import Relatorios.Usuario.EmissaoProtocoloEntrega;
+import Relatorios.Usuario.ExtratoCartao;
+import Relatorios.Usuario.RelacaoLimites;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import UsuariosPortal.Cadastro.CadastroUsuariosPortal;
+
+import flash.events.Event;
+
+import mx.collections.*;
+import mx.core.FlexGlobals;
+import mx.events.MenuEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.config.ServerConfig;
+
+[Bindable]
+public var Logado:Autenticacao = new Autenticacao();
+public var TelaDestino:Number;
+
+public function cadastroUsuarios(event:Event):void
+{
+	var popupCadastroUsuarios:CadastroCartoes = new CadastroCartoes();
+	PopUpManager.addPopUp(popupCadastroUsuarios,this,true);
+	PopUpManager.centerPopUp(popupCadastroUsuarios);
+}
+
+public function cadastroClientes(event:Event):void
+{
+	var popupCadastroClientes:CadastroClientes = new CadastroClientes();
+	PopUpManager.addPopUp(popupCadastroClientes,this,true);
+	PopUpManager.centerPopUp(popupCadastroClientes);
+}
+
+public function cadastroConveniadas(event:Event):void
+{
+	var popupCadastroConveniadas:CadastroConveniadas = new CadastroConveniadas();
+	PopUpManager.addPopUp(popupCadastroConveniadas,this,true);
+	PopUpManager.centerPopUp(popupCadastroConveniadas);
+}
+
+public function consultaCartoes(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "4";
+	
+	var popupConsultaCartoes:ConsultaCartoes = new ConsultaCartoes();
+	PopUpManager.addPopUp(popupConsultaCartoes,this,true);
+	PopUpManager.centerPopUp(popupConsultaCartoes);
+}
+
+public function consultaClientes(event:Event):void
+{
+	var popupConsultaClientes:ConsultaClientes = new ConsultaClientes();
+	PopUpManager.addPopUp(popupConsultaClientes,this,true);
+	PopUpManager.centerPopUp(popupConsultaClientes);
+}
+
+public function consultaConveniadas(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "6";
+	
+	var popupConsultaConveniadas:ConsultaConveniadas = new ConsultaConveniadas();
+	PopUpManager.addPopUp(popupConsultaConveniadas,this,true);
+	PopUpManager.centerPopUp(popupConsultaConveniadas);
+}
+
+public function geracaoCartoes(event:Event):void
+{
+	var popupGeracaoCartoes:GeracaoCartoes = new GeracaoCartoes();
+	PopUpManager.addPopUp(popupGeracaoCartoes,this,true);
+	PopUpManager.centerPopUp(popupGeracaoCartoes);
+}
+
+public function extratoCartao(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "8";
+	
+	var popupConsultaCartoes:ConsultaCartoes = new ConsultaCartoes();
+	PopUpManager.addPopUp(popupConsultaCartoes,this,true);
+	PopUpManager.centerPopUp(popupConsultaCartoes);
+}
+
+public function autorizacaoVenda(event:Event):void
+{
+	var popupAutorizaVenda:AutorizacaoVenda = new AutorizacaoVenda();
+	PopUpManager.addPopUp(popupAutorizaVenda,this,true);
+	PopUpManager.centerPopUp(popupAutorizaVenda);
+}
+
+public function estornoVenda(event:Event):void
+{
+	var popupEstornoVenda:EstornoVenda = new EstornoVenda();
+	PopUpManager.addPopUp(popupEstornoVenda,this,true);
+	PopUpManager.centerPopUp(popupEstornoVenda);
+}
+
+public function importaCartoes(event:Event):void
+{
+	var popupImportaCartoes:ImportaCartoes = new ImportaCartoes();
+	PopUpManager.addPopUp(popupImportaCartoes,this,true);
+	PopUpManager.centerPopUp(popupImportaCartoes);
+}
+
+public function importaConveniadas(event:Event):void
+{
+	var popupImportaConveniadas:ImportaConveniada = new ImportaConveniada();
+	PopUpManager.addPopUp(popupImportaConveniadas,this,true);
+	PopUpManager.centerPopUp(popupImportaConveniadas);
+}
+
+public function importaFiliaisConveniadas(event:Event):void
+{
+	var popupImportaFiliaisConveniadas:ImportaFilialConveniada = new ImportaFilialConveniada();
+	PopUpManager.addPopUp(popupImportaFiliaisConveniadas,this,true);
+	PopUpManager.centerPopUp(popupImportaFiliaisConveniadas);
+}
+
+public function cadastroGrupoClientes(event:Event):void
+{
+	var popupCadastroGrupoCliente:CadastroGrupoClientes = new CadastroGrupoClientes();
+	PopUpManager.addPopUp(popupCadastroGrupoCliente,this,true);
+	PopUpManager.centerPopUp(popupCadastroGrupoCliente);
+}
+
+public function cadastroGrupoConveniadas(event:Event):void
+{
+	var popupCadastroGrupoConveniada:CadastroGrupoConveniada = new CadastroGrupoConveniada();
+	PopUpManager.addPopUp(popupCadastroGrupoConveniada,this,true);
+	PopUpManager.centerPopUp(popupCadastroGrupoConveniada);
+}
+
+public function percentualVenda(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "20";
+	
+	var popupPercentualVenda:PercentualVenda = new PercentualVenda();
+	PopUpManager.addPopUp(popupPercentualVenda,this,true);
+	PopUpManager.centerPopUp(popupPercentualVenda);
+}
+
+public function relacaoLimite(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "21";
+	
+	var popupRelacaoLimites:RelacaoLimites = new RelacaoLimites();
+	PopUpManager.addPopUp(popupRelacaoLimites,this,true);
+	PopUpManager.centerPopUp(popupRelacaoLimites);
+}
+
+public function debitoCliente(event:Event):void
+{
+	FlexGlobals.topLevelApplication.TelaDestino = "22";
+	
+	var popupDebitoCliente:DebitoPorCliente = new DebitoPorCliente();
+	PopUpManager.addPopUp(popupDebitoCliente,this,true);
+	PopUpManager.centerPopUp(popupDebitoCliente);
+}
+
+public function vendaConveniadaCliente(event:Event):void
+{
+	var popupVendaConveniadaPorCliente:RelacaoVendaConveniadaPorCliente = new RelacaoVendaConveniadaPorCliente();
+	PopUpManager.addPopUp(popupVendaConveniadaPorCliente,this,true);
+	PopUpManager.centerPopUp(popupVendaConveniadaPorCliente);
+}
+
+public function extratoVendaConveniada(event:Event):void
+{	
+	var popupExtratoVendaConveniada:ExtratoVendaConveniada = new ExtratoVendaConveniada();
+	PopUpManager.addPopUp(popupExtratoVendaConveniada,this,true);
+	PopUpManager.centerPopUp(popupExtratoVendaConveniada);
+}
+
+public function valorTotalVenda(event:Event):void
+{
+	var popupValorTotalVenda:ValorTotalVendas = new ValorTotalVendas();
+	PopUpManager.addPopUp(popupValorTotalVenda,this,true);
+	PopUpManager.centerPopUp(popupValorTotalVenda);
+}
+
+public function consultaPlanoFechamento(event:Event):void
+{	
+	var popupPlanos:ConsultaPlanoFechamento = new ConsultaPlanoFechamento();
+	PopUpManager.addPopUp(popupPlanos,this,true);
+	PopUpManager.centerPopUp(popupPlanos);
+}
+
+public function cadastroPlanoFechamento(event:Event):void
+{	
+	var popupCadastroPlanos:CadastroPlanosFechamento = new CadastroPlanosFechamento();
+	PopUpManager.addPopUp(popupCadastroPlanos,this,true);
+	PopUpManager.centerPopUp(popupCadastroPlanos);
+}
+
+public function reimprimeVenda(event:Event):void
+{	
+	var popupReimprimeVenda:ReimpressaoVenda = new ReimpressaoVenda();
+	PopUpManager.addPopUp(popupReimprimeVenda,this,true);
+	PopUpManager.centerPopUp(popupReimprimeVenda);
+}
+
+public function vendaClientePorConveniada(event:Event):void
+{
+	var popupVendaClientePorConveniada:RelacaoVendaClientePorConveniada = new RelacaoVendaClientePorConveniada();
+	PopUpManager.addPopUp(popupVendaClientePorConveniada,this,true);
+	PopUpManager.centerPopUp(popupVendaClientePorConveniada);
+}
+
+public function vendaConveniadaPorClienteSintetico(event:Event):void
+{
+	var popupVendaConveniadaPorClienteSintetico:RelacaoVendasConveniadaPorClienteSintetico = new RelacaoVendasConveniadaPorClienteSintetico();
+	PopUpManager.addPopUp(popupVendaConveniadaPorClienteSintetico,this,true);
+	PopUpManager.centerPopUp(popupVendaConveniadaPorClienteSintetico);
+}
+
+//**********************************************************************************************************************/
+
+public function menuHandler(event:MenuEvent):void  
+{
+	if(event.item.@codigo == "1") //Cadastro de Usuarios
+	{
+		var popupCadastroUsuarios:CadastroCartoes = new CadastroCartoes();
+		PopUpManager.addPopUp(popupCadastroUsuarios,this,true);
+		PopUpManager.centerPopUp(popupCadastroUsuarios);
+	} 
+
+	if(event.item.@codigo == "2") // Cadstro de Clientes
+	{	
+		var popupCadastroClientes:CadastroClientes = new CadastroClientes();
+		PopUpManager.addPopUp(popupCadastroClientes,this,true);
+		PopUpManager.centerPopUp(popupCadastroClientes);
+	}
+	
+	if(event.item.@codigo == "3") // Cadastro de Conveniadas
+	{	
+		var popupCadastroConveniadas:CadastroConveniadas = new CadastroConveniadas();
+		PopUpManager.addPopUp(popupCadastroConveniadas,this,true);
+		PopUpManager.centerPopUp(popupCadastroConveniadas);
+	}
+	
+	if(event.item.@codigo == "4" || event.item.@codigo == "8") // 4 - Consulta de Cartões // 8 - Extrato de Cartão
+	{	
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupConsultaCartoes:ConsultaCartoes = new ConsultaCartoes();
+		PopUpManager.addPopUp(popupConsultaCartoes,this,true);
+		PopUpManager.centerPopUp(popupConsultaCartoes);
+	}
+	
+	if (event.item.@codigo == "5") // Consulta de Clientes
+	{	
+		var popupConsultaCliente:ConsultaClientes= new ConsultaClientes();
+		PopUpManager.addPopUp(popupConsultaCliente,this,true);
+		PopUpManager.centerPopUp(popupConsultaCliente);
+	}
+	
+	if (event.item.@codigo == "6" || event.item.@codigo == "9") // 6 - Consulta de Conveniadas // 9 - Cadastro de Filiais da Conveniada
+	{	
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupConsultaConveniadas:ConsultaConveniadas = new ConsultaConveniadas();
+		PopUpManager.addPopUp(popupConsultaConveniadas,this,true);
+		PopUpManager.centerPopUp(popupConsultaConveniadas);
+	}
+	
+	if (event.item.@codigo == "7") // Geração de Cartões
+	{	
+		var popupGeraCartoes:GeracaoCartoes = new GeracaoCartoes();
+		PopUpManager.addPopUp(popupGeraCartoes,this,true);
+		PopUpManager.centerPopUp(popupGeraCartoes);
+	}
+	
+	if (event.item.@codigo == "10") // Emissão de Protocolo de Entrega de Cartões
+	{
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupEmissaoProtocoloEntregaCartoes:EmissaoProtocoloEntrega = new EmissaoProtocoloEntrega();
+		PopUpManager.addPopUp(popupEmissaoProtocoloEntregaCartoes,this,true);
+		PopUpManager.centerPopUp(popupEmissaoProtocoloEntregaCartoes);
+	}
+	
+	if(event.item.@codigo == "11") // Autorização de Venda
+	{	
+		var popupAutorizacaoVenda:AutorizacaoVenda = new AutorizacaoVenda();
+		PopUpManager.addPopUp(popupAutorizacaoVenda,this,true);
+		PopUpManager.centerPopUp(popupAutorizacaoVenda);
+	}
+	
+	if(event.item.@codigo == "12") // Estorno de Venda
+	{	
+		var popupEstornoVenda:EstornoVenda = new EstornoVenda();
+		PopUpManager.addPopUp(popupEstornoVenda,this,true);
+		PopUpManager.centerPopUp(popupEstornoVenda);
+	}
+	
+	if(event.item.@codigo == "13") // Cadastro de Usuário Portal
+	{	
+		var popupCadastroUsuarioPortal:CadastroUsuariosPortal = new CadastroUsuariosPortal();
+		PopUpManager.addPopUp(popupCadastroUsuarioPortal,this,true);
+		PopUpManager.centerPopUp(popupCadastroUsuarioPortal);
+	}
+	
+	if(event.item.@codigo == "14") // Consulta de Usuário Portal
+	{	
+		var popupConsultaUsuarioPortal:ConsultaUsuariosPortal = new ConsultaUsuariosPortal();
+		PopUpManager.addPopUp(popupConsultaUsuarioPortal,this,true);
+		PopUpManager.centerPopUp(popupConsultaUsuarioPortal);
+	}
+	
+	if(event.item.@codigo == "15") // Importação de Cartões
+	{	
+		var popupImportaCartoes:ImportaCartoes = new ImportaCartoes();
+		PopUpManager.addPopUp(popupImportaCartoes,this,true);
+		PopUpManager.centerPopUp(popupImportaCartoes);
+	}
+	
+	if(event.item.@codigo == "16") // Importação de Conveniadas
+	{	
+		var popupImportaConveniadas:ImportaConveniada = new ImportaConveniada();
+		PopUpManager.addPopUp(popupImportaConveniadas,this,true);
+		PopUpManager.centerPopUp(popupImportaConveniadas);
+	}
+	
+	if(event.item.@codigo == "17") // Importação de Filiais de Conveniadas
+	{	
+		var popupImportaFiliaisConveniadas:ImportaFilialConveniada = new ImportaFilialConveniada();
+		PopUpManager.addPopUp(popupImportaFiliaisConveniadas,this,true);
+		PopUpManager.centerPopUp(popupImportaFiliaisConveniadas);
+	}
+	
+	if(event.item.@codigo == "18") // Cadastro de Grupo de Clientes
+	{	
+		var popupCadastroGrupoCliente:CadastroGrupoClientes = new CadastroGrupoClientes();
+		PopUpManager.addPopUp(popupCadastroGrupoCliente,this,true);
+		PopUpManager.centerPopUp(popupCadastroGrupoCliente);
+	}
+	
+	if(event.item.@codigo == "19") // Cadastro de Grupo de Conveniadas
+	{	
+		var popupCadastroGrupoConveniada:CadastroGrupoConveniada = new CadastroGrupoConveniada();
+		PopUpManager.addPopUp(popupCadastroGrupoConveniada,this,true);
+		PopUpManager.centerPopUp(popupCadastroGrupoConveniada);
+	}
+	
+	if(event.item.@codigo == "20") // Relatório Percentual Venda Cliente
+	{
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupPercentualVenda:PercentualVenda = new PercentualVenda();
+		PopUpManager.addPopUp(popupPercentualVenda,this,true);
+		PopUpManager.centerPopUp(popupPercentualVenda);
+	}
+	
+	if(event.item.@codigo == "21") // Relatório Relação de Limites dos Cartões
+	{	
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupRelacaoLimites:RelacaoLimites = new RelacaoLimites();
+		PopUpManager.addPopUp(popupRelacaoLimites,this,true);
+		PopUpManager.centerPopUp(popupRelacaoLimites);
+	}
+	
+	if(event.item.@codigo == "22") // Relatório Débitos por Cliente
+	{
+		FlexGlobals.topLevelApplication.TelaDestino = event.item.@codigo;
+		
+		var popupDebitoCliente:DebitoPorCliente = new DebitoPorCliente();
+		PopUpManager.addPopUp(popupDebitoCliente,this,true);
+		PopUpManager.centerPopUp(popupDebitoCliente);
+	}
+	
+	if(event.item.@codigo == "23") // Relatório Vendas Conveniada por Cliente
+	{
+		var popupVendaConveniadaPorCliente:RelacaoVendaConveniadaPorCliente = new RelacaoVendaConveniadaPorCliente();
+		PopUpManager.addPopUp(popupVendaConveniadaPorCliente,this,true);
+		PopUpManager.centerPopUp(popupVendaConveniadaPorCliente);
+	}
+	
+	if(event.item.@codigo == "24") // Relatório Extrato Vendas Conveniada
+	{		
+		var popupExtratoVendaConveniada:ExtratoVendaConveniada = new ExtratoVendaConveniada();
+		PopUpManager.addPopUp(popupExtratoVendaConveniada,this,true);
+		PopUpManager.centerPopUp(popupExtratoVendaConveniada);
+	}
+	
+	if(event.item.@codigo == "25") // Relatório Valor Total Vendas Feira
+	{	
+		var popupValorTotalVenda:ValorTotalVendas = new ValorTotalVendas();
+		PopUpManager.addPopUp(popupValorTotalVenda,this,true);
+		PopUpManager.centerPopUp(popupValorTotalVenda);
+	}
+	
+	if(event.item.@codigo == "26") // Consulta Planos Fechamento
+	{	
+		var popupPlanos:ConsultaPlanoFechamento = new ConsultaPlanoFechamento();
+		PopUpManager.addPopUp(popupPlanos,this,true);
+		PopUpManager.centerPopUp(popupPlanos);
+	}
+	
+	if(event.item.@codigo == "27") // Cadastro de  Planos Fechamento
+	{	
+		var popupCadastroPlanos:CadastroPlanosFechamento = new CadastroPlanosFechamento();
+		PopUpManager.addPopUp(popupCadastroPlanos,this,true);
+		PopUpManager.centerPopUp(popupCadastroPlanos);
+	}
+	
+	/*
+	if(event.item.@codigo == "28") // Baixar arquivo de Layout de Importação
+	{	
+		var popupBaixarArquivos:LayoutArquivosImportacao = new LayoutArquivosImportacao();
+		PopUpManager.addPopUp(popupBaixarArquivos,this,true);
+		PopUpManager.centerPopUp(popupBaixarArquivos);
+	}
+	*/
+	
+	if (event.item.@codigo == "29") // Contrato de Prestaão
+	{	
+		var popupContratoPrestacao:ContratoPrestacao = new ContratoPrestacao();
+		PopUpManager.addPopUp(popupContratoPrestacao,this,true);
+		PopUpManager.centerPopUp(popupContratoPrestacao);
+	}
+	
+	if (event.item.@codigo == "30") // Recibo Contrato de Prestaão
+	{	
+		var popupReciboContratoPrestacao:ReciboContratoPrestacao = new ReciboContratoPrestacao();
+		PopUpManager.addPopUp(popupReciboContratoPrestacao,this,true);
+		PopUpManager.centerPopUp(popupReciboContratoPrestacao);
+	}
+	
+	if (event.item.@codigo == "31") // Importação de Cartões para Alterar o Status
+	{	
+		var popupImportaCartoesAlterarStatus:ImportaCartoesAlterarStatus = new ImportaCartoesAlterarStatus();
+		PopUpManager.addPopUp(popupImportaCartoesAlterarStatus,this,true);
+		PopUpManager.centerPopUp(popupImportaCartoesAlterarStatus);
+	}
+	
+	if (event.item.@codigo == "32") // Transferência de Saldos para um determinado Cartão
+	{	
+		var popupTransferenciaSaldo:TransferenciaSaldoCartao = new TransferenciaSaldoCartao();
+		PopUpManager.addPopUp(popupTransferenciaSaldo,this,true);
+		PopUpManager.centerPopUp(popupTransferenciaSaldo);
+	}
+	
+	if (event.item.@codigo == "33") // Reimpressão de Venda
+	{	
+		var popupReimpressaoVenda:ReimpressaoVenda = new ReimpressaoVenda();
+		PopUpManager.addPopUp(popupReimpressaoVenda,this,true);
+		PopUpManager.centerPopUp(popupReimpressaoVenda);
+	}
+	
+	if (event.item.@codigo == "34") // Relatório - Vendas Cliente por Conveniada
+	{
+		var popupVendaClientePorConveniada:RelacaoVendaClientePorConveniada = new RelacaoVendaClientePorConveniada();
+		PopUpManager.addPopUp(popupVendaClientePorConveniada,this,true);
+		PopUpManager.centerPopUp(popupVendaClientePorConveniada);
+	}
+	
+	if (event.item.@codigo == "35") // Relatório - Vendas Conveniada por Cliente Sintético
+	{
+		var popupVendaConveniadaPorClienteSintetico:RelacaoVendasConveniadaPorClienteSintetico = new RelacaoVendasConveniadaPorClienteSintetico();
+		PopUpManager.addPopUp(popupVendaConveniadaPorClienteSintetico,this,true);
+		PopUpManager.centerPopUp(popupVendaConveniadaPorClienteSintetico);
+	}
+	
+	if (event.item.@codigo == "36") // Relatório - Extrato Cartão por Cliente
+	{
+		var popupVendaCartaoPorCliente:ExtratoCartaoPorCliente = new ExtratoCartaoPorCliente();
+		PopUpManager.addPopUp(popupVendaCartaoPorCliente,this,true);
+		PopUpManager.centerPopUp(popupVendaCartaoPorCliente);
+	}
+}
+	
+public function getUrlFluorine():String
+{
+	var strRetorno: String = (ServerConfig.getChannel("my-amf").uri).toString();
+	strRetorno = strRetorno.substr(0,strRetorno.indexOf("/Gateway.aspx"));
+	return strRetorno;
+	//return URLUtil.getProtocol(ServerConfig.getChannel("my-amf").uri).toString()+"://"+URLUtil.getServerNameWithPort(ServerConfig.getChannel("my-amf").uri).toString();
+}

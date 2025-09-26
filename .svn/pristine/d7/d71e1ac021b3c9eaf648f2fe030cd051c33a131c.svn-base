@@ -1,0 +1,188 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Conveniada")]
+	public class Conveniada extends Filial
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Conveniada";
+		
+		public var _filialConveniada:Number	
+		public function get FilialConveniada():Number { return this._filialConveniada }		
+		public function set FilialConveniada(valor:Number):void { this._filialConveniada = valor; }
+		
+		public var _codigoConveniada:Number	
+		public function get CodigoConveniada():Number { return this._codigoConveniada }		
+		public function set CodigoConveniada(valor:Number):void { this._codigoConveniada = valor; }
+		
+		private var _sequenciaConveniada:String;		
+		public function get SequenciaConveniada():String  { return this._sequenciaConveniada }		
+		public function set SequenciaConveniada(valor:String ):void { this._sequenciaConveniada = valor; }
+		
+		private var _terminalConveniada:String;		
+		public function get TerminalConveniada():String  { return this._terminalConveniada }		
+		public function set TerminalConveniada(valor:String ):void { this._terminalConveniada = valor; }
+		
+		private var _razaoSocial:String;
+		public function get RazaoSocial():String { return this._razaoSocial; }		
+		public function set RazaoSocial(valor:String):void { this._razaoSocial = valor; }
+		
+		private var _nomeConveniada:String;		
+		public function get NomeConveniada():String { return this._nomeConveniada }		
+		public function set NomeConveniada(valor:String):void { this._nomeConveniada = valor; }
+		
+		private var _cnpjConveniada:String;
+		public function get CnpjConveniada():String { return this._cnpjConveniada; }		
+		public function set CnpjConveniada(valor:String):void { this._cnpjConveniada = valor; }
+		
+		public var _inscricaoEstadual:String;
+		public function get InscricaoEstadual():String { return this._inscricaoEstadual }
+		public function set InscricaoEstadual(valor:String):void { this._inscricaoEstadual = valor; }
+		
+		public var _percComissao:Number	
+		public function get PercComissao():Number { return this._percComissao }		
+		public function set PercComissao(valor:Number):void { this._percComissao = valor; }
+		
+		public var _aluguelMaquina:Number	
+		public function get AluguelMaquina():Number { return this._aluguelMaquina }		
+		public function set AluguelMaquina(valor:Number):void { this._aluguelMaquina = valor; }
+		
+		private var _dataInicioContrato:String;
+		public function get DataInicioContrato():String { return this._dataInicioContrato }		
+		public function set DataInicioContrato(valor:String):void { this._dataInicioContrato = valor; }
+		
+		private var _dataVigenciaContrato:String;
+		public function get DataVigenciaContrato():String { return this._dataVigenciaContrato }		
+		public function set DataVigenciaContrato(valor:String):void { this._dataVigenciaContrato = valor; }
+		
+		public var _emailConveniada:String;
+		public function get EmailConveniada():String { return this._emailConveniada }
+		public function set EmailConveniada(valor:String):void { this._emailConveniada = valor; }
+		
+		public var _observacao:String;
+		public function get Observacao():String { return this._observacao }
+		public function set Observacao(valor:String):void { this._observacao = valor; }
+		
+		private var _telefone:String;
+		public function get Telefone():String { return this._telefone }		
+		public function set Telefone(valor:String):void { this._telefone = valor; }
+		
+		public var _statusConveniada:String;
+		public function get StatusConveniada():String { return this._statusConveniada }
+		public function set StatusConveniada(valor:String):void { this._statusConveniada = valor; }
+		
+		public var _desricaoStatusCnv:String;
+		public function get DescricaoStatusCnv():String { return this._desricaoStatusCnv }
+		public function set DescricaoStatusCnv(valor:String):void { this._desricaoStatusCnv = valor; }
+		
+		public var _tipoTerminal:String;
+		public function get TipoTerminal():String { return this._tipoTerminal }
+		public function set TipoTerminal(valor:String):void { this._tipoTerminal = valor; }
+		
+		public var _descricaoTipoTerminal:String;
+		public function get DescricaoTipoTerminal():String { return this._descricaoTipoTerminal }
+		public function set DescricaoTipoTerminal(valor:String):void { this._descricaoTipoTerminal = valor; }
+		
+		public var _permiteEstorno:String;
+		public function get PermiteEstorno():String { return this._permiteEstorno }
+		public function set PermiteEstorno(valor:String):void { this._permiteEstorno = valor; }
+		
+		public var _maximoParcelas:Number	
+		public function get MaximoParcela():Number { return this._maximoParcelas }		
+		public function set MaximoParcela(valor:Number):void { this._maximoParcelas = valor; }
+		
+		public var _grupoConveniada:Number	
+		public function get GrupoConveniada():Number { return this._grupoConveniada }		
+		public function set GrupoConveniada(valor:Number):void { this._grupoConveniada = valor; }
+		
+		public var _descricaoGrupoConveniada:String;
+		public function get DescricaoGrupoConveniada():String { return this._descricaoGrupoConveniada }
+		public function set DescricaoGrupoConveniada(valor:String):void { this._descricaoGrupoConveniada = valor; }
+		
+		public var _codigoBanco:Number	
+		public function get CodigoBanco():Number { return this._codigoBanco }		
+		public function set CodigoBanco(valor:Number):void { this._codigoBanco = valor; }
+		
+		public var _descricaobanco:String;		
+		public function get DescricaoBanco():String { return this._descricaobanco }		
+		public function set DescricaoBanco(valor:String):void { this._descricaobanco = valor; }	
+		
+		public var _agenciaBancaria:String;		
+		public function get AgenciaBancaria():String { return this._agenciaBancaria }
+		public function set AgenciaBancaria(valor:String):void { this._agenciaBancaria = valor; }		
+		
+		public var _digitoAgencia:String;
+		public function get DigitoAgencia():String { return this._digitoAgencia }		
+		public function set DigitoAgencia(valor:String):void { this._digitoAgencia = valor; }
+		
+		public var _contaCorrente:String;		
+		public function get ContaCorrente():String { return this._contaCorrente }		
+		public function set ContaCorrente(valor:String):void { this._contaCorrente = valor; }
+		
+		public var _digitoContaCorrente:String;
+		public function get DigitoContaCorrente():String { return this._digitoContaCorrente }
+		public function set DigitoContaCorrente(valor:String):void { this._digitoContaCorrente = valor; }
+		
+		public var _tipoConta:String;
+		public function get TipoConta():String { return this._tipoConta }
+		public function set TipoConta(valor:String):void { this._tipoConta = valor; }
+		
+		public var _nomeCorrentista:String;
+		public function get NomeCorrentista():String { return this._nomeCorrentista }
+		public function set NomeCorrentista(valor:String):void { this._nomeCorrentista = valor; }
+		
+		public var _cnpjCorrentista:String;
+		public function get CnpjCorrentista():String { return this._cnpjCorrentista }
+		public function set CnpjCorrentista(valor:String):void { this._cnpjCorrentista = valor; }
+		
+		public var _dataAlteracaoCadastro:String;
+		public function get DataAlteracaoCadastro():String { return this._dataAlteracaoCadastro }
+		public function set DataAlteracaoCadastro(valor:String):void { this._dataAlteracaoCadastro = valor; }
+		
+		public var _usuarioAlteracaoConveniada:String;
+		public function get UsuarioAlteracaoConveniada():String { return this._usuarioAlteracaoConveniada }
+		public function set UsuarioAlteracaoConveniada(valor:String):void { this._usuarioAlteracaoConveniada = valor; }
+		
+		private var _nomeUsuario:String;		
+		public function get NomeUsuario():String { return this._nomeUsuario }		
+		public function set NomeUsuario(valor:String):void { this._nomeUsuario = valor; }
+		
+		public var _colunaOrdenada:String;
+		public function get ColunaOrdenada():String { return this._colunaOrdenada }		
+		public function set ColunaOrdenada(valor:String):void { this._colunaOrdenada = valor; }
+		
+		public var _colunaNome:String;
+		public function get ColunaNome():String { return this._colunaNome }		
+		public function set ColunaNome(valor:String):void { this._colunaNome = valor; }
+		
+		public var _senhaConveniada:String;
+		public function get SenhaConveniada():String { return this._senhaConveniada }		
+		public function set SenhaConveniada(valor:String):void { this._senhaConveniada = valor; }
+		
+		public var _quantidadePos:Number	
+		public function get QuantidadePos():Number { return this._quantidadePos }		
+		public function set QuantidadePos(valor:Number):void { this._quantidadePos = valor; }
+		
+		public var _quantidadeConveniada:Number	
+		public function get QuantidadeConveniada():Number { return this._quantidadeConveniada }		
+		public function set QuantidadeConveniada(valor:Number):void { this._quantidadeConveniada = valor; }
+		
+		public var _quantidadeTotalPos:Number	
+		public function get QuantidadeTotalPos():Number { return this._quantidadeTotalPos }		
+		public function set QuantidadeTotalPos(valor:Number):void { this._quantidadeTotalPos = valor; }
+		
+		public function Conveniada()
+		{
+			super();
+			
+			FilialConveniada = 0;
+			CodigoConveniada = 0;
+			PercComissao = 0;
+			AluguelMaquina = 0;
+			MaximoParcela = 0;
+			GrupoConveniada = 0;
+			CodigoBanco = 0;
+			QuantidadePos = 0;
+			QuantidadeConveniada = 0;
+			QuantidadeTotalPos = 0;
+		}
+	}
+}

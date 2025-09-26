@@ -1,0 +1,25 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Importacao")]
+	public class Importacao extends Usuario
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Importacao";
+		
+		private var _tipoImportacao:String;
+		public function get TipoImportacao():String { return this._tipoImportacao }		
+		public function set TipoImportacao(valor:String):void { this._tipoImportacao = valor; }
+		
+		private var _nomeArquivo:String;
+		public function get NomeArquivo():String { return this._nomeArquivo }		
+		public function set NomeArquivo(valor:String):void { this._nomeArquivo = valor; }
+		
+		private var _validaArquivo:String;
+		public function get ValidaArquivo():String { return this._validaArquivo }
+		public function set ValidaArquivo(valor:String):void { this._validaArquivo = valor; }
+		
+		public function Importacao()
+		{
+			super();
+		}
+	}
+}

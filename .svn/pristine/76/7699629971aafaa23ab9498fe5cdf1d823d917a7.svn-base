@@ -1,0 +1,508 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Menu : Autenticacao
+    {
+        private int _codigoMenu;
+
+        public int CodigoMenu
+        {
+            get { return _codigoMenu; }
+            set { _codigoMenu = value; }
+        }
+
+        private string _descricaoMenu;
+
+        public string DescricaoMenu
+        {
+            get { return _descricaoMenu; }
+            set { _descricaoMenu = value; }
+        }
+
+        private int _codigoSubMenu;
+
+        public int CodigoSubMenu
+        {
+            get { return _codigoSubMenu; }
+            set { _codigoSubMenu = value; }
+        }
+
+        private string _descricaoSubMenu;
+
+        public string DescricaoSubMenu
+        {
+            get { return _descricaoSubMenu; }
+            set { _descricaoSubMenu = value; }
+        }
+
+        private string _idBotao;
+
+        public string IdBotao
+        {
+            get { return _idBotao; }
+            set { _idBotao = value; }
+        }
+
+        private string _labelBotao;
+
+        public string LabelBotao
+        {
+            get { return _labelBotao; }
+            set { _labelBotao = value; }
+        }
+
+        private string _clickBotao;
+
+        public string ClickBotao
+        {
+            get { return _clickBotao; }
+            set { _clickBotao = value; }
+        }
+
+        private string _iconBotao;
+
+        public string IconBotao
+        {
+            get { return _iconBotao; }
+            set { _iconBotao = value; }
+        }
+
+        private string _labelPlacementBotao;
+
+        public string LabelPlacementBotao
+        {
+            get { return _labelPlacementBotao; }
+            set { _labelPlacementBotao = value; }
+        }
+
+        private string _toolTipBotao;
+
+        public string ToolTipBotao
+        {
+            get { return _toolTipBotao; }
+            set { _toolTipBotao = value; }
+        }
+
+        public Menu()
+        {
+            this.CodigoMenu = 0;
+            this.DescricaoMenu = "";
+            this.CodigoSubMenu = 0;
+            this.DescricaoSubMenu = "";
+            this.IdBotao = "";
+            this.IconBotao = "";
+            this.LabelBotao = "";
+            this.ToolTipBotao = "";
+            this.LabelPlacementBotao = "";
+            this.ClickBotao = "";
+        }
+
+        public Menu(int codigoMenu, string descricaoMenu, int codigoSubMenu, string descricaoSubMenu, string idBotao, string iconBotao, string labelPlacementBotao, string toolTipBotao, string clickBotao, string labelBotao)
+        {
+            this.CodigoMenu = codigoMenu;
+            this.DescricaoMenu = descricaoMenu;
+            this.CodigoSubMenu = codigoSubMenu;
+            this.DescricaoSubMenu = descricaoSubMenu;
+            this.IdBotao = idBotao;
+            this.IconBotao = iconBotao;
+            this.LabelBotao = labelBotao;
+            this.ToolTipBotao = toolTipBotao;
+            this.LabelPlacementBotao = labelPlacementBotao;
+            this.ClickBotao = clickBotao;
+        }
+
+        public DataTable buscaMenusPorUsuario(Menu _menu)
+        {
+            DataTable dtMenus = new DataTable();
+            try
+            {
+                String sqlString = "SELECT M.DESCRICAO_MENU, M.DESCRICAO_ICON, M.CODIGO_MENU FROM FEI_USUARIOS_MENU U, FEI_MENUS M WHERE U.CODIGO_USUARIO =  '" + _menu.CodigoUsuarioFeira + "' AND U.CODIGO_MENU = M.CODIGO_MENU ORDER BY M.DESCRICAO_MENU";
+
+                DataSet ds = Conexao.RetornaDataSet(sqlString,ClasseGlobal.Servidor);
+                
+                dtMenus = ds.Tables[0];
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            return dtMenus;
+        }
+
+        public DataTable buscaSubMenusPorUsuario(Menu _menu)
+        {
+            DataTable dtSubMenus = new DataTable();
+            try
+            {
+                String sqlString = "SELECT S.CODIGO_SUBMENU, S.DESCRICAO_SUBMENU, S.DESCRICAO_ICON FROM FEI_USUARIOS_SUBMENU U, FEI_SUBMENUS S WHERE U.CODIGO_SUBMENU = S.CODIGO_SUBMENU AND U.CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND S.CODIGO_MENU = '" + _menu.CodigoMenu + "' ORDER BY S.LABEL_BOTAO";
+
+                DataSet ds = Conexao.RetornaDataSet(sqlString,ClasseGlobal.Servidor);
+
+                dtSubMenus = ds.Tables[0];
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return dtSubMenus;
+        }
+
+        public List<Menu> buscaAtalhosTelaPrincipal(Menu _menu)
+        {
+            List<Menu> _lista = new List<Menu>();
+            try
+            {
+                String sqlString = "SELECT S.CODIGO_SUBMENU, S.ID_BOTAO, S.CLICK_BOTAO, S.LABEL_BOTAO, S.LABEL_PLACEMENT_BOTAO, S.TOOTIP_BOTAO, S.ICON_BOTAO FROM FEI_USUARIOS_SUBMENU U, FEI_SUBMENUS S WHERE U.CODIGO_SUBMENU = S.CODIGO_SUBMENU AND U.CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND BOTAO_ATALHO = 'S' ORDER BY S.LABEL_BOTAO";
+                
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        this.IdBotao = dr["ID_BOTAO"].ToString();
+                        this.ClickBotao = dr["CLICK_BOTAO"].ToString();
+                        this.LabelBotao = dr["LABEL_BOTAO"].ToString();
+                        this.LabelPlacementBotao = dr["LABEL_PLACEMENT_BOTAO"].ToString();
+                        this.ToolTipBotao = dr["TOOTIP_BOTAO"].ToString();
+                        this.IconBotao = dr["ICON_BOTAO"].ToString();
+                        this.CodigoSubMenu = int.Parse(dr["CODIGO_SUBMENU"].ToString());
+                        
+                        _lista.Add(new Menu(this.CodigoMenu, this.DescricaoMenu, this.CodigoSubMenu, this.DescricaoSubMenu, this.IdBotao, this.IconBotao, this.LabelPlacementBotao, this.ToolTipBotao, this.ClickBotao, this.LabelBotao));
+                    }
+
+                }
+                else
+                {
+                    _lista.Add(new Menu(this.CodigoMenu, this.DescricaoMenu, this.CodigoSubMenu, this.DescricaoSubMenu, this.IdBotao, this.IconBotao, this.LabelPlacementBotao, this.ToolTipBotao, this.ClickBotao, this.LabelBotao));
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return _lista;
+        }
+
+        public List<Menu> buscaMenusDisponiveisPorUsuario(Menu _menu)
+        {
+            //OracleConnection cnx = new OracleConnection("Data Source=ADC;Persist Security Info=True;User ID=Web_brasil; PWD=a123; Unicode=True");
+            List<Menu> _lista = new List<Menu>();
+            try
+            {
+                String sqlString = "SELECT M.DESCRICAO_MENU, M.CODIGO_MENU FROM FEI_MENUS M WHERE M.CODIGO_MENU NOT IN (SELECT U.CODIGO_MENU FROM FEI_USUARIOS_MENU U WHERE U.CODIGO_USUARIO =  '" + _menu.CodigoUsuarioFeira + "' AND U.CODIGO_MENU = M.CODIGO_MENU)";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Menu newMenu = new Menu();
+
+                        newMenu.LoginUsuario = _menu.LoginUsuario;
+                        newMenu.CodigoMenu = int.Parse(dr["CODIGO_MENU"].ToString());
+                        newMenu.DescricaoMenu = dr["DESCRICAO_MENU"].ToString();
+
+                        _lista.Add(newMenu);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return _lista;
+        }
+
+        public List<Menu> buscaMenusAutorizadosPorUsuario(Menu _menu)
+        {
+            List<Menu> _lista = new List<Menu>();
+            try
+            {
+                String sqlString = "SELECT M.DESCRICAO_MENU, M.CODIGO_MENU FROM FEI_MENUS M WHERE M.CODIGO_MENU IN (SELECT U.CODIGO_MENU FROM FEI_USUARIOS_MENU U WHERE U.CODIGO_USUARIO =  '" + _menu.CodigoUsuarioFeira + "' AND U.CODIGO_MENU = M.CODIGO_MENU)";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Menu newMenu = new Menu();
+
+                        newMenu.LoginUsuario = _menu.LoginUsuario;
+                        newMenu.CodigoMenu = int.Parse(dr["CODIGO_MENU"].ToString());
+                        newMenu.DescricaoMenu = dr["DESCRICAO_MENU"].ToString();
+
+                        _lista.Add(newMenu);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        public List<Menu> buscaSubMenusDisponiveisPorUsuario(Menu _menu)
+        {
+            List<Menu> _lista = new List<Menu>();
+            try
+            {
+                String sqlString = "SELECT M.DESCRICAO_MENU, M.CODIGO_MENU, S.DESCRICAO_SUBMENU, S.CODIGO_SUBMENU FROM FEI_MENUS M INNER JOIN FEI_SUBMENUS S ON (S.CODIGO_MENU=M.CODIGO_MENU) WHERE S.CODIGO_SUBMENU NOT IN (SELECT SU.CODIGO_SUBMENU FROM FEI_USUARIOS_SUBMENU SU WHERE SU.CODIGO_USUARIO =  '" + _menu.CodigoUsuarioFeira + "' AND SU.CODIGO_SUBMENU = S.CODIGO_SUBMENU)";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Menu newMenu = new Menu();
+
+                        newMenu.LoginUsuario = _menu.LoginUsuario;
+                        newMenu.CodigoMenu = int.Parse(dr["CODIGO_MENU"].ToString());
+                        newMenu.DescricaoMenu = dr["DESCRICAO_MENU"].ToString();
+                        newMenu.CodigoSubMenu = int.Parse(dr["CODIGO_SUBMENU"].ToString());
+                        newMenu.DescricaoSubMenu = dr["DESCRICAO_SUBMENU"].ToString();
+
+                        _lista.Add(newMenu);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+           
+            return _lista;
+        }
+
+        public List<Menu> buscaSubMenusAutorizadosPorUsuario(Menu _menu)
+        {
+            List<Menu> _lista = new List<Menu>();
+            try
+            {
+                String sqlString = "SELECT M.DESCRICAO_MENU, M.CODIGO_MENU, S.DESCRICAO_SUBMENU, S.CODIGO_SUBMENU FROM FEI_MENUS M INNER JOIN FEI_SUBMENUS S ON (S.CODIGO_MENU=M.CODIGO_MENU) WHERE S.CODIGO_SUBMENU IN (SELECT SU.CODIGO_SUBMENU FROM FEI_USUARIOS_SUBMENU SU WHERE SU.CODIGO_USUARIO =  '" + _menu.CodigoUsuarioFeira + "' AND SU.CODIGO_SUBMENU = S.CODIGO_SUBMENU)";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Menu newMenu = new Menu();
+
+                        newMenu.LoginUsuario = _menu.LoginUsuario;
+                        newMenu.CodigoMenu = int.Parse(dr["CODIGO_MENU"].ToString());
+                        newMenu.DescricaoMenu = dr["DESCRICAO_MENU"].ToString();
+                        newMenu.CodigoSubMenu = int.Parse(dr["CODIGO_SUBMENU"].ToString());
+                        newMenu.DescricaoSubMenu = dr["DESCRICAO_SUBMENU"].ToString();
+
+                        _lista.Add(newMenu);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+           
+            return _lista;
+        }
+
+        public Menu insereAutorizacaoMenuParaUsuario(Menu _menu)
+        {
+            try
+            {
+                String sqlString = "INSERT INTO FEI_USUARIOS_MENU (CODIGO_USUARIO, CODIGO_MENU) VALUES ('" + _menu.CodigoUsuarioFeira + "','" + _menu.CodigoMenu + "')";
+
+                int cont = Conexao.ExecutaComando(sqlString,ClasseGlobal.Servidor);
+
+                if (cont > 0)
+                {
+                    _menu.DescricaoStatus = "MENU AUTORIZADO COM SUCESSO!";
+                }
+                else
+                {
+                    _menu.DescricaoStatus = "ERRO AO TENTAR AUTORIZAR O MENU!";
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _menu;
+        }
+
+        public Menu removeAutorizacaoMenuParaUsuario(Menu _menu)
+        {
+            try
+            {
+                String sqlString = "DELETE FROM FEI_USUARIOS_MENU WHERE CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND CODIGO_MENU='" + _menu.CodigoMenu + "'";
+
+                int cont = Conexao.ExecutaComando(sqlString,ClasseGlobal.Servidor);
+
+                if (cont > 0)
+                {
+                    _menu.DescricaoStatus = "AUTORIZAÇÃO DE MENU REMOVIDA COM SUCESSO!";
+                }
+                else
+                {
+                    _menu.DescricaoStatus = "ERRO AO TENTAR REMOVER AUTORIZAÇÃO DE MENU!";
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return _menu;
+        }
+
+        public Menu insereAutorizacaoSubMenuParaUsuario(Menu _menu)
+        {
+            try
+            {
+                Menu insereMenu = new Menu();
+                
+                if (this.verificaMenuAutorizadoPorUsuario(_menu) == false)
+                    insereMenu = this.insereAutorizacaoMenuParaUsuario(_menu);
+
+                if (this.verificaMenuAutorizadoPorUsuario(_menu))
+                {
+                    String sqlString = "INSERT INTO FEI_USUARIOS_SUBMENU (CODIGO_USUARIO, CODIGO_SUBMENU) VALUES ('" + _menu.CodigoUsuarioFeira + "','" + _menu.CodigoSubMenu + "')";
+
+                    int cont = Conexao.ExecutaComando(sqlString,ClasseGlobal.Servidor);
+
+                    if (cont > 0)
+                    {
+                        _menu.DescricaoStatus = "SUBMENU AUTORIZADO COM SUCESSO!";
+                    }
+                    else
+                    {
+                        _menu.DescricaoStatus = "ERRO AO TENTAR AUTORIZAR O SUBMENU!";
+                    }
+                }
+                else
+                {
+                    _menu.DescricaoStatus = "ERRO AO TENTAR AUTORIZAR O MENU RELACIONADO! " + insereMenu.DescricaoStatus;
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _menu;
+        }
+
+        public Menu removeAutorizacaoSubMenuParaUsuario(Menu _menu)
+        {
+            try
+            {
+                String sqlString = "DELETE FROM FEI_USUARIOS_SUBMENU WHERE CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND CODIGO_SUBMENU = '" + _menu.CodigoSubMenu + "'";
+
+                int cont = Conexao.ExecutaComando(sqlString,ClasseGlobal.Servidor);
+
+                if (cont > 0)
+                {
+                    if (this.removeMenuSemSubMenusAutorizados(_menu))
+                        _menu.DescricaoStatus = "AUTORIZAÇÃO DE SUBMENU REMOVIDA COM SUCESSO!";
+                    else
+                        _menu.DescricaoStatus = "AUTORIZAÇÃO DE SUBMENU REMOVIDA, MAS O MENU PRINCIPAL EMBORA VAZIO NÃO PODE SER REMOVIDO!";
+                }
+                else
+                {
+                    _menu.DescricaoStatus = "ERRO AO TENTAR REMOVER AUTORIZAÇÃO DE MENU!";
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _menu;
+        }
+
+        public Boolean verificaMenuAutorizadoPorUsuario(Menu _menu)
+        {
+            Boolean retorno = false;
+            try
+            {
+                String sqlString = "SELECT 'X' FROM FEI_USUARIOS_MENU M WHERE M.CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND M.CODIGO_MENU = '" + _menu.CodigoMenu + "'";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                if (dr.HasRows)
+                {
+                    retorno = true;
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return retorno;
+        }
+
+        public Boolean verificaSubMenuAutorizadoPorUsuario(Menu _menu)
+        {
+            Boolean retorno = false;
+            try
+            {
+                String sqlString = "SELECT 'X' FROM FEI_USUARIOS_SUBMENU S WHERE S.CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND S.CODIGO_SUBMENU = '" + _menu.CodigoSubMenu + "'";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                if (dr.HasRows)
+                {
+                    retorno = true;
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            return retorno;
+        }
+
+        public Boolean removeMenuSemSubMenusAutorizados(Menu _menu)
+        {
+            Boolean retorno = true;
+            try
+            {
+                String sqlString = "SELECT 'X' FROM FEI_USUARIOS_SUBMENU WHERE CODIGO_USUARIO = '" + _menu.CodigoUsuarioFeira + "' AND CODIGO_SUBMENU IN (SELECT CODIGO_SUBMENU FROM FEI_SUBMENUS WHERE CODIGO_MENU = '" + _menu.CodigoMenu + "')";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sqlString,ClasseGlobal.Servidor);
+                if (dr.HasRows == false)
+                {
+                    if (this.verificaMenuAutorizadoPorUsuario(_menu))
+                    {
+                        Menu removeMenu = this.removeAutorizacaoMenuParaUsuario(_menu);
+                        if (removeMenu.DescricaoStatus != "AUTORIZAÇÃO DE MENU REMOVIDA COM SUCESSO!")
+                            retorno = false;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return retorno;
+        }
+    }
+}

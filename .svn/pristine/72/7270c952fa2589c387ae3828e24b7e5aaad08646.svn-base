@@ -1,0 +1,20 @@
+package Funcoes
+{
+	import Funcoes.RemoteConnection;
+	
+	import mx.collections.ArrayCollection;
+   
+	public class Conexao
+	{
+		 private var remoteConnection:RemoteConnection = RemoteConnection.getInstance();
+  
+	    		public function ChamaMetodo(classe:String,method:String,funcao:Function,obj:Object):void
+			{
+				   //essa funcao populariza o array de usuarios:arrayusers
+				   remoteConnection.call(classe,method,funcao,obj);
+		 
+		    }
+   
+    }
+
+}

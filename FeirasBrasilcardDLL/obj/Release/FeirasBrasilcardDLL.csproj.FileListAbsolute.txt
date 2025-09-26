@@ -1,0 +1,13 @@
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FeirasBrasilcardDLL.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FeirasBrasilcardDLL.pdb
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FluorineFx.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FluorineFx.ServiceBrowser.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FrameWorkBrasilCard.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\oracle.dataaccess.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\antlr.runtime.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\log4net.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\ICSharpCode.SharpZipLib.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\MySql.Data.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\bin\Release\FrameWorkBrasilCard.pdb
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Release\FeirasBrasilcardDLL.dll
+D:\ProjetosAsp\FeirasBrasilcard\FeirasBrasilcardDLL\obj\Release\FeirasBrasilcardDLL.pdb

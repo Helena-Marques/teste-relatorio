@@ -1,0 +1,1287 @@
+﻿using System;
+using System.Collections.Generic;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Conveniada : Filial
+    {
+        private int _filialConveniada;
+
+        public int FilialConveniada
+        {
+            get { return _filialConveniada; }
+            set { _filialConveniada = value; }
+        }
+
+        private int _codigoConveniada;
+
+        public int CodigoConveniada
+        {
+            get { return _codigoConveniada; }
+            set { _codigoConveniada = value; }
+        }
+
+        private int _codigoConveniadaFinal;
+
+        public int CodigoConveniadaFinal
+        {
+            get { return _codigoConveniadaFinal; }
+            set { _codigoConveniadaFinal = value; }
+        }
+
+        private string _sequenciaConveniada;
+
+        public string SequenciaConveniada
+        {
+            get { return _sequenciaConveniada; }
+            set { _sequenciaConveniada = value; }
+        }
+
+        private string _terminalConveniada;
+
+        public string TerminalConveniada
+        {
+            get { return _terminalConveniada; }
+            set { _terminalConveniada = value; }
+        }
+
+        private string _razaoSocial;
+
+        public string RazaoSocial
+        {
+            get { return _razaoSocial; }
+            set { _razaoSocial = value; }
+        }
+
+        private string _nomeConveniada;
+
+        public string NomeConveniada
+        {
+            get { return _nomeConveniada; }
+            set { _nomeConveniada = value; }
+        }
+
+        private string _cnpjConveniada;
+
+        public string CnpjConveniada
+        {
+            get { return _cnpjConveniada; }
+            set { _cnpjConveniada = value; }
+        }
+
+        private string _inscricaoEstadual;
+
+        public string InscricaoEstadual
+        {
+            get { return _inscricaoEstadual; }
+            set { _inscricaoEstadual = value; }
+        }
+
+        private double _percComissao;
+
+        public double PercComissao
+        {
+            get { return _percComissao; }
+            set { _percComissao = value; }
+        }
+
+        private double _aluguelMaquina;
+
+        public double AluguelMaquina
+        {
+            get { return _aluguelMaquina; }
+            set { _aluguelMaquina = value; }
+        }
+
+        private string _dataInicioContrato;
+
+        public string DataInicioContrato
+        {
+            get { return _dataInicioContrato; }
+            set { _dataInicioContrato = value; }
+        }
+
+        private string _dataVigenciaContrato;
+
+        public string DataVigenciaContrato
+        {
+            get { return _dataVigenciaContrato; }
+            set { _dataVigenciaContrato = value; }
+        }
+
+        private string _emailConveniada;
+
+        public string EmailConveniada
+        {
+            get { return _emailConveniada; }
+            set { _emailConveniada = value; }
+        }
+
+        private string _telefone;
+
+        public string Telefone
+        {
+            get { return _telefone; }
+            set { _telefone = value; }
+        }
+
+        private string _statusConveniada;
+
+        public string StatusConveniada
+        {
+            get { return _statusConveniada; }
+            set { _statusConveniada = value; }
+        }
+
+        private string _desricaoStatusCnv;
+
+        public string DescricaoStatusCnv
+        {
+            get { return _desricaoStatusCnv; }
+            set { _desricaoStatusCnv = value; }
+        }
+
+        private string _tipoTerminal;
+
+        public string TipoTerminal
+        {
+            get { return _tipoTerminal; }
+            set { _tipoTerminal = value; }
+        }
+
+        private string _descricaoTipoTerminal;
+
+        public string DescricaoTipoTerminal
+        {
+            get { return _descricaoTipoTerminal; }
+            set { _descricaoTipoTerminal = value; }
+        }
+
+        private string _observacao;
+
+        public string Observacao
+        {
+            get { return _observacao; }
+            set { _observacao = value; }
+        }
+
+        private string _permiteEstorno;
+
+        public string PermiteEstorno
+        {
+            get { return _permiteEstorno; }
+            set { _permiteEstorno = value; }
+        }
+
+        private int _maximoParcelas;
+
+        public int MaximoParcela
+        {
+            get { return _maximoParcelas; }
+            set { _maximoParcelas = value; }
+        }
+
+        private int _grupoConveniada;
+
+        public int GrupoConveniada
+        {
+            get { return _grupoConveniada; }
+            set { _grupoConveniada = value; }
+        }
+
+        private string _descricaoGrupoConveniada;
+
+        public string DescricaoGrupoConveniada
+        {
+            get { return _descricaoGrupoConveniada; }
+            set { _descricaoGrupoConveniada = value; }
+        }
+
+        private int _codigoBanco;
+
+        public int CodigoBanco
+        {
+            get { return _codigoBanco; }
+            set { _codigoBanco = value; }
+        }
+
+        private string _descricaobanco;
+
+        public string DescricaoBanco
+        {
+            get { return _descricaobanco; }
+            set { _descricaobanco = value; }
+        }
+        
+        private string _agenciaBancaria;
+
+        public string AgenciaBancaria
+        {
+            get { return _agenciaBancaria; }
+            set { _agenciaBancaria = value; }
+        }
+
+        private string _digitoAgencia;
+
+        public string DigitoAgencia
+        {
+            get { return _digitoAgencia; }
+            set { _digitoAgencia = value; }
+        }
+
+        private string _contaCorrente;
+
+        public string ContaCorrente
+        {
+            get { return _contaCorrente; }
+            set { _contaCorrente = value; }
+        }
+
+        private string _digitoContaCorrente;
+
+        public string DigitoContaCorrente
+        {
+            get { return _digitoContaCorrente; }
+            set { _digitoContaCorrente = value; }
+        }
+
+        private string _tipoConta;
+
+        public string TipoConta
+        {
+            get { return _tipoConta; }
+            set { _tipoConta = value; }
+        }
+
+        private string _nomeCorrentista;
+
+        public string NomeCorrentista
+        {
+            get { return _nomeCorrentista; }
+            set { _nomeCorrentista = value; }
+        }
+
+        private string _cnpjCorrentista;
+
+        public string CnpjCorrentista
+        {
+            get { return _cnpjCorrentista; }
+            set { _cnpjCorrentista = value; }
+        }
+
+        private string _dataAlteracaoCadastro;
+
+        public string DataAlteracaoCadastro
+        {
+            get { return _dataAlteracaoCadastro; }
+            set { _dataAlteracaoCadastro = value; }
+        }
+
+        private string _usuarioAlteracaoConveniada;
+
+        public string UsuarioAlteracaoConveniada
+        {
+            get { return _usuarioAlteracaoConveniada; }
+            set { _usuarioAlteracaoConveniada = value; }
+        }
+
+        private string _validaCnpj;
+
+        public string ValidaCnpj
+        {
+            get { return _validaCnpj; }
+            set { _validaCnpj = value; }
+        }
+
+        private string _validaCnpjCorrentista;
+
+        public string ValidaCnpjCorrentista
+        {
+            get { return _validaCnpjCorrentista; }
+            set { _validaCnpjCorrentista = value; }
+        }
+
+        private string _nomeUsuario;
+
+        public string NomeUsuario
+        {
+            get { return _nomeUsuario; }
+            set { _nomeUsuario = value; }
+        }
+
+        private string _validaEmail;
+
+        public string ValidaEmail
+        {
+            get { return _validaEmail; }
+            set { _validaEmail = value; }
+        }
+
+        private string _validaNomeGrupoConveniada;
+
+        public string ValidaNomeGrupoConveniada
+        {
+            get { return _validaNomeGrupoConveniada; }
+            set { _validaNomeGrupoConveniada = value; }
+        }
+
+        private string _colunaOrdenada;
+
+        public string ColunaOrdenada
+        {
+            get { return _colunaOrdenada; }
+            set { _colunaOrdenada = value; }
+        }
+
+        private string _colunaNome;
+
+        public string ColunaNome
+        {
+            get { return _colunaNome; }
+            set { _colunaNome = value; }
+        }
+
+        private string _nomeProduto;
+
+        public string NomeProduto
+        {
+            get { return _nomeProduto; }
+            set { _nomeProduto = value; }
+        }
+
+        private string _nomeEvento;
+
+        public string NomeEvento
+        {
+            get { return _nomeEvento; }
+            set { _nomeEvento = value; }
+        }
+
+        private string _periodoInicial;
+
+        public string PeriodoInicial
+        {
+            get { return _periodoInicial; }
+            set { _periodoInicial = value; }
+        }
+
+        private string _periodoFinal;
+
+        public string PeriodoFinal
+        {
+            get { return _periodoFinal; }
+            set { _periodoFinal = value; }
+        }
+
+        private string _dataRelatorio;
+
+        public string DataRelatorio
+        {
+            get { return _dataRelatorio; }
+            set { _dataRelatorio = value; }
+        }
+
+        private string _dataPagamentoBoleto;
+
+        public string DataPagamentoBoleto
+        {
+            get { return _dataPagamentoBoleto; }
+            set { _dataPagamentoBoleto = value; }
+        }
+
+        private int _quantidadePos;
+
+        public int QuantidadePos
+        {
+            get { return _quantidadePos; }
+            set { _quantidadePos = value; }
+        }
+
+        private string _ano;
+
+        public string Ano
+        {
+            get { return _ano; }
+            set { _ano = value; }
+        }
+
+        private string _aluguelMaquinaContrato;
+
+        public string AluguelMaquinaContrato
+        {
+            get { return _aluguelMaquinaContrato; }
+            set { _aluguelMaquinaContrato = value; }
+        }
+
+        private string _senhaConveniada;
+
+        public string SenhaConveniada
+        {
+            get { return _senhaConveniada; }
+            set { _senhaConveniada = value; }
+        }
+
+        private int _quantidadeConveniada;
+
+        public int QuantidadeConveniada
+        {
+            get { return _quantidadeConveniada; }
+            set { _quantidadeConveniada = value; }
+        }
+
+        private int _quantidadeTotalPos;
+
+        public int QuantidadeTotalPos
+        {
+            get { return _quantidadeTotalPos; }
+            set { _quantidadeTotalPos = value; }
+        }
+
+        /// <summary>
+        /// Método para Buscar os dados para preencher a tela com os dados os grupos de conveniadas
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public List<Conveniada> buscarGrupoConveniadas(Conveniada _conveniada)
+        {
+            List<Conveniada> _lista = new List<Conveniada>();
+            try
+            {
+                string sql = "SELECT CODIGO, LPAD(CODIGO,4,0) || ' - '|| DESCRICAO DESCRICAO FROM FEI_GRUPOS_CONVENIADAS ORDER BY 2 DESC";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Conveniada conveniada = new Conveniada();
+
+                        conveniada.GrupoConveniada = int.Parse(dr["CODIGO"].ToString());
+                        conveniada.DescricaoGrupoConveniada = dr["DESCRICAO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(conveniada);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Médoto para validar o CNPJ da nova Conveniada
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string verificarValidacaoCNPJConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_CGC('" + _conveniada.CnpjConveniada + "') VALIDA FROM DUAL";
+
+                ValidaCnpj = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+             
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaCnpj;
+        }
+
+        /// <summary>
+        /// Médoto para validar o CNPJ do Correntista da nova Conveniada
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string verificarValidacaoCNPJCorrentista(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_CGC('" + _conveniada.CnpjCorrentista + "') VALIDA FROM DUAL";
+
+                ValidaCnpjCorrentista = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaCnpjCorrentista;
+        }
+
+        /// <summary>
+        /// Método para gerar o código da nova Conveniada a ser inserida
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT NVL(MAX(CODIGO),0)+1 CODIGO FROM FEI_CONVENIADAS WHERE FILIAL = '" + _conveniada.FilialConveniada + "' ";
+                CodigoConveniada = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.CodigoConveniada;
+        }
+
+        /// <summary>
+        /// Método para buscar a filial responsavel
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public int BuscaFilialResponsavel(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT FILIAL_RESPONSAVEL FROM FEI_FILIAIS WHERE CODIGO = '" + _conveniada.FilialConveniada + "' ";
+
+                FilialResponsavel = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return FilialResponsavel;
+        }
+
+        /// <summary>
+        /// Método para gerar o código da sequencia da nova Conveniada a ser inserida
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string buscaSequenciaConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT LPAD(FUN_SEQUENCIA_CNV_FEIRA('" + _conveniada.FilialConveniada + "', '" + buscaProximoCodigoConveniada(_conveniada) + "','0'),2,0) SEQUENCIA_CONVENIADA FROM DUAL ";
+                SequenciaConveniada = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return SequenciaConveniada;
+        }
+
+        /// <summary>
+        /// Método para gerar o código da sequencia da nova Filial Conveniada a ser inserida
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string buscaSequenciFilialConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT LPAD(FUN_SEQ_FILIAL_CNV_FEIRA(FILIAL, CODIGO),2,0) SEQUENCIA_CONVENIADA FROM FEI_CONVENIADAS WHERE FILIAL = '" + _conveniada.FilialConveniada + "' AND CODIGO = '"+ _conveniada.CodigoConveniada +"' ";
+                SequenciaConveniada = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return SequenciaConveniada;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Conveniada
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string InserirCadastroConveniada(Conveniada _conveniada)
+        {
+            int alterados = 0;
+            string mensagem = "Erro ao Cadastrar Conveniada";
+
+            // método para validar o CNPJ da Conveniada
+            this.verificarValidacaoCNPJConveniada(_conveniada);
+
+            // método para validar o CNPJ do Correntista da Conveniada
+            if (_conveniada.CnpjCorrentista != "" && _conveniada.CnpjCorrentista != null)
+            {
+                this.verificarValidacaoCNPJCorrentista(_conveniada);
+            }
+            else
+            {
+                ValidaCnpjCorrentista = "TRUE";   
+            }
+
+            // método para validar o E-mail da Conveniada caso seja digitado
+            if (_conveniada.EmailConveniada != "" && _conveniada.EmailConveniada != null)
+            {
+                this.verificaEmailConveniada(_conveniada);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                if (this.ValidaCnpj != "TRUE")
+                {
+                    mensagem = "O CNPJ da nova Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaCnpjCorrentista != "TRUE"))
+                {
+                    mensagem = "O CNPJ do Correntista da nova Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL da nova Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_CONVENIADAS (FILIAL, CODIGO, SEQUENCIA, CODIGO_TERMINAL, RAZAO_SOCIAL, FILIAL_RESPONSAVEL, ABREVIATURA, CGC_CPF, INSCRICAO_ESTADUAL, PERC_COMISSAO, ALUGUEL_MAQUINA, DATA_INICIO_CONTRATO, EMAIL, CIDADE, BAIRRO, ENDERECO, NUMERO, CEP, UF, TELEFONE, STATUS, SENHA, TIPO_TERMINAL, OBSERVACAO, PERMITE_ESTORNO, MAXIMO_PARCELAS, GRUPO_CONVENIADAS, BANCO, TIPO_CONTA, CONTA_CORRENTE, AGENCIA_BANCARIA, DIGITO_AGENCIA, DIGITO_CONTA_CORRENTE, NOME_CORRENTISTA, CPF_CNPJ_CORRENTISTA, ULTIMA_ATUALIZACAO, USUARIO_CADASTRO, USUARIO, QUANTIDADE_POS) VALUES ('" + _conveniada.FilialConveniada + "', '" + buscaProximoCodigoConveniada(_conveniada) + "', '"+ buscaSequenciaConveniada(_conveniada)+"', LPAD('" + _conveniada.FilialConveniada + "',5,0) || LPAD('" + buscaProximoCodigoConveniada(_conveniada) + "',8,0) || LPAD('"+ buscaSequenciaConveniada(_conveniada) +"',2,0), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.RazaoSocial + "')),0,50)), '" + BuscaFilialResponsavel(_conveniada) + "', TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeConveniada + "')),0,30)), TRIM(LPAD('" + _conveniada.CnpjConveniada + "',14,0)), TRIM(UPPER('" + _conveniada.InscricaoEstadual + "')), TRIM('" + _conveniada.PercComissao + "'), TRIM('" + _conveniada.AluguelMaquina + "'), SYSDATE, TRIM(SUBSTR('" + _conveniada.EmailConveniada + "',0,300)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Cidade + "')),0,50)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Bairro + "')),0,40)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeEndereco + "')),0,100)), TRIM(SUBSTR('" + _conveniada.Numero + "',0,5)), TRIM(SUBSTR('" + _conveniada.Cep + "',0,8)), TRIM(UPPER('" + _conveniada.Estado + "')), TRIM(SUBSTR('" + _conveniada.Telefone + "',0,10)), TRIM('" + _conveniada.StatusConveniada + "'), FUN_ALEATORIO(), TRIM(UPPER('" + _conveniada.TipoTerminal + "')), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Observacao + "')),0,300)), TRIM(UPPER('" + _conveniada.PermiteEstorno + "')), TRIM('" + _conveniada.MaximoParcela + "'), '" + _conveniada.GrupoConveniada + "', TRIM(SUBSTR('" + _conveniada.CodigoBanco + "',0,3)), TRIM(SUBSTR('" + _conveniada.TipoConta + "',0,3)), TRIM(SUBSTR('" + _conveniada.ContaCorrente + "',0,12)), TRIM(SUBSTR('" + _conveniada.AgenciaBancaria + "',0,10)), TRIM(SUBSTR('" + _conveniada.DigitoAgencia + "',0,2)), TRIM(SUBSTR('" + _conveniada.DigitoContaCorrente + "',0,2)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeCorrentista + "')),0,40)), TRIM(LPAD('" + _conveniada.CnpjCorrentista + "',14,0)), SYSDATE, FUN_REMOVE_ACENTOS('" + _conveniada.NomeUsuario + "'), FUN_REMOVE_ACENTOS('" + _conveniada.NomeUsuario + "'), '" + _conveniada.QuantidadePos + "' )";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Conveniada Cadastrada com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// Metodo Para Buscar as Conveniadas na tela de Consulta Conveniadas
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public List<Conveniada> BuscaConveniadas(Conveniada _conveniada)
+        {
+            List<Conveniada> _lista = new List<Conveniada>();
+
+            string sql = "SELECT FILIAL, CODIGO, SEQUENCIA, LPAD(FILIAL,5,0) || '-' || LPAD(CODIGO,8,0) || '-' || LPAD(SEQUENCIA,2,0) TERMINAL, RAZAO_SOCIAL, ABREVIATURA, DECODE(LENGTH(CGC_CPF),11,SUBSTR(CGC_CPF,1,3)||'.'||SUBSTR(CGC_CPF,4,3)||'.'||SUBSTR(CGC_CPF,7,3)||'-'||SUBSTR(CGC_CPF,10,2),14,SUBSTR(CGC_CPF,1,2)||'.'||SUBSTR(CGC_CPF,3,3)||'.'||SUBSTR(CGC_CPF,6,3)||'/'||SUBSTR(CGC_CPF,9,4)||'-'||SUBSTR(CGC_CPF,13,2)) CNPJ, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CNV, OBSERVACAO, ALUGUEL_MAQUINA, EMAIL, NVL(QUANTIDADE_POS,0) QUANTIDADE_POS FROM FEI_CONVENIADAS WHERE FILIAL = LPAD('" + _conveniada.FilialConveniada + "',5,0) ";
+
+            #region ifs
+
+            if (_conveniada.CodigoConveniada != 0)
+            {
+                sql = sql + " AND CODIGO = LPAD('" + _conveniada.CodigoConveniada + "',8,0) ";
+            }
+
+            if (_conveniada.SequenciaConveniada != "" && _conveniada.SequenciaConveniada != null)
+            {
+                sql = sql + " AND SEQUENCIA = LPAD('" + _conveniada.SequenciaConveniada + "',2,0) ";
+            }
+
+            if (_conveniada.RazaoSocial != "" && _conveniada.RazaoSocial != null)
+            {
+                sql = sql + " AND RAZAO_SOCIAL LIKE UPPER('" + _conveniada.RazaoSocial + '%' + "')";
+            }
+
+            if (_conveniada.NomeConveniada != "" && _conveniada.NomeConveniada != null)
+            {
+                sql = sql + " AND ABREVIATURA LIKE UPPER('" + _conveniada.NomeConveniada + '%' + "')";
+            }
+
+            if (_conveniada.CnpjConveniada != "" && _conveniada.CnpjConveniada != null)
+            {
+                sql = sql + " AND CGC_CPF = '" + _conveniada.CnpjConveniada + "'";
+            }
+
+            if (_conveniada.StatusConveniada != "T")
+            {
+                sql = sql + " AND STATUS = '" + _conveniada._statusConveniada + "'";
+            }
+
+            if (_conveniada.GrupoConveniada != 0)
+            {
+                sql = sql + " AND GRUPO_CONVENIADAS = '" + _conveniada.GrupoConveniada + "' ";
+            }
+
+            sql = sql + " ORDER BY FILIAL, CODIGO, SEQUENCIA, ABREVIATURA";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    int cont = 0;
+                    int totalPos = 0;
+                    while (dr.Read())
+                    {
+                        Conveniada conveniada = new Conveniada();
+
+                        conveniada.FilialConveniada = int.Parse(dr["FILIAL"].ToString());
+                        conveniada.CodigoConveniada = int.Parse(dr["CODIGO"].ToString());
+                        conveniada.SequenciaConveniada = dr["SEQUENCIA"].ToString();
+                        conveniada.TerminalConveniada = dr["TERMINAL"].ToString();
+                        conveniada.RazaoSocial = dr["RAZAO_SOCIAL"].ToString();
+                        conveniada.NomeConveniada = dr["ABREVIATURA"].ToString();
+                        conveniada.CnpjConveniada = dr["CNPJ"].ToString();
+                        conveniada.DescricaoStatusCnv = dr["DESCRICAO_STATUS"].ToString();
+                        conveniada.StatusConveniada = dr["STATUS_CNV"].ToString();
+                        conveniada.Observacao = dr["OBSERVACAO"].ToString();
+                        conveniada.AluguelMaquina = double.Parse(dr["ALUGUEL_MAQUINA"].ToString());
+                        conveniada.EmailConveniada = dr["EMAIL"].ToString();
+                        conveniada.QuantidadePos = int.Parse(dr["QUANTIDADE_POS"].ToString());
+                        totalPos += conveniada.QuantidadePos;
+
+                        cont++;
+
+                        conveniada.QuantidadeConveniada = cont;
+                        conveniada.QuantidadeTotalPos = totalPos;
+                        
+                        _lista.Add(conveniada);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para consulta os dados da Conveniada
+        /// </summary>
+        /// <param name="retorno"></param>
+        /// <returns></returns>
+        public Conveniada ConsultaCodigoConveniada(Conveniada retorno)
+        {
+            try
+            {
+                string sql =
+                    "SELECT FILIAL, CODIGO, SEQUENCIA, LPAD(CODIGO_TERMINAL,15,0) TERMINAL, RAZAO_SOCIAL, ABREVIATURA, LPAD(CGC_CPF,14,0) CNPJ, INSCRICAO_ESTADUAL, TELEFONE, EMAIL, PERC_COMISSAO, TIPO_TERMINAL, OBSERVACAO, ALUGUEL_MAQUINA, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CNV, NVL(GRUPO_CONVENIADAS,0) GRUPO_CONVENIADAS, PERMITE_ESTORNO, NVL(BANCO,0) BANCO, AGENCIA_BANCARIA, DIGITO_AGENCIA, CONTA_CORRENTE, DIGITO_CONTA_CORRENTE, NOME_CORRENTISTA, LPAD(CPF_CNPJ_CORRENTISTA,14,0) CNPJ_CORRENTISTA,   TIPO_CONTA, ENDERECO, NUMERO, BAIRRO, CEP, CIDADE, UF, DATA_INICIO_CONTRATO, ULTIMA_ATUALIZACAO, USUARIO_CADASTRO, USUARIO, SENHA, NVL(QUANTIDADE_POS,0) QUANTIDADE_POS FROM FEI_CONVENIADAS WHERE FILIAL = LPAD('" + retorno.FilialConveniada + "',5,0) AND CODIGO = LPAD('" + retorno.CodigoConveniada + "',8,0) AND SEQUENCIA = LPAD('" + retorno.SequenciaConveniada + "',2,0) ";
+
+                sql = sql + " ORDER BY ABREVIATURA";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        retorno.FilialConveniada = int.Parse(dr["FILIAL"].ToString());
+                        retorno.CodigoConveniada = int.Parse(dr["CODIGO"].ToString());
+                        retorno.SequenciaConveniada = dr["SEQUENCIA"].ToString();
+                        retorno.TerminalConveniada = dr["TERMINAL"].ToString();
+                        retorno.RazaoSocial = dr["RAZAO_SOCIAL"].ToString();
+                        retorno.NomeConveniada = dr["ABREVIATURA"].ToString();
+                        retorno.CnpjConveniada = dr["CNPJ"].ToString();
+                        retorno.InscricaoEstadual = dr["INSCRICAO_ESTADUAL"].ToString();
+                        retorno.Telefone = dr["TELEFONE"].ToString();
+                        retorno.EmailConveniada = dr["EMAIL"].ToString();
+                        retorno.PercComissao = double.Parse(dr["PERC_COMISSAO"].ToString());
+                        retorno.TipoTerminal = dr["TIPO_TERMINAL"].ToString();
+                        retorno.Observacao = dr["OBSERVACAO"].ToString();
+                        retorno.AluguelMaquina = double.Parse(dr["ALUGUEL_MAQUINA"].ToString());
+                        retorno.DescricaoStatusCnv = dr["DESCRICAO_STATUS"].ToString();
+                        retorno.StatusConveniada = dr["STATUS_CNV"].ToString();
+                        retorno.GrupoConveniada = int.Parse(dr["GRUPO_CONVENIADAS"].ToString());
+                        retorno.PermiteEstorno = dr["PERMITE_ESTORNO"].ToString();
+                        retorno.CodigoBanco = int.Parse(dr["BANCO"].ToString());
+                        retorno.AgenciaBancaria = dr["AGENCIA_BANCARIA"].ToString();
+                        retorno.DigitoAgencia = dr["DIGITO_AGENCIA"].ToString();
+                        retorno.ContaCorrente = dr["CONTA_CORRENTE"].ToString();
+                        retorno.DigitoContaCorrente = dr["DIGITO_CONTA_CORRENTE"].ToString();
+                        retorno.NomeCorrentista = dr["NOME_CORRENTISTA"].ToString();
+                        retorno.CnpjCorrentista = dr["CNPJ_CORRENTISTA"].ToString();
+                        retorno.TipoConta = dr["TIPO_CONTA"].ToString();
+                        retorno.NomeEndereco = dr["ENDERECO"].ToString();
+                        retorno.Numero = dr["NUMERO"].ToString();
+                        retorno.Bairro = dr["BAIRRO"].ToString();
+                        retorno.Cep = dr["CEP"].ToString();
+                        retorno.Cidade = dr["CIDADE"].ToString();
+                        retorno.Estado = dr["UF"].ToString();
+                        retorno.DataInicioContrato = dr["DATA_INICIO_CONTRATO"].ToString();
+                        retorno.DataAlteracaoCadastro = dr["ULTIMA_ATUALIZACAO"].ToString();
+                        retorno.NomeUsuario = dr["USUARIO_CADASTRO"].ToString();
+                        retorno.UsuarioAlteracaoConveniada = dr["USUARIO"].ToString();
+                        retorno.SenhaConveniada = dr["SENHA"].ToString();
+                        retorno.QuantidadePos = int.Parse(dr["QUANTIDADE_POS"].ToString());
+                    }
+                }
+                else
+                {
+                    retorno.CodigoConveniada = 0;
+                    // se nao encontrar o cliente retorna 0
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Método para Alterar o cadastro da Conveniada escolhido na tela de consultas no Flex
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string AlterarCadastroConveniada(Conveniada _conveniada)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            // método para validar o CNPJ da Conveniada
+            this.verificarValidacaoCNPJConveniada(_conveniada);
+
+            // método para validar o CNPJ do Correntista da Conveniada
+            if (_conveniada.CnpjCorrentista != "" && _conveniada.CnpjCorrentista != null)
+            {
+                this.verificarValidacaoCNPJCorrentista(_conveniada);
+            }
+            else
+            {
+                ValidaCnpjCorrentista = "TRUE";   
+            }
+
+            // método para validar o E-mail da Conveniada caso seja digitado
+            if (_conveniada.EmailConveniada != "" && _conveniada.EmailConveniada != null)
+            {
+                this.verificaEmailConveniada(_conveniada);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                if (this.ValidaCnpj != "TRUE")
+                {
+                    mensagem = "O CNPJ da Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaCnpjCorrentista != "TRUE"))
+                {
+                    mensagem = "O CNPJ do Correntista da Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL da Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "UPDATE FEI_CONVENIADAS SET RAZAO_SOCIAL = FUN_REMOVE_ACENTOS('" + _conveniada.RazaoSocial + "'), ABREVIATURA = FUN_REMOVE_ACENTOS('" + _conveniada.NomeConveniada + "'), CGC_CPF = '" + _conveniada.CnpjConveniada.PadLeft(14, '0') + "', INSCRICAO_ESTADUAL = '" + _conveniada.InscricaoEstadual + "', TELEFONE = '" + _conveniada.Telefone + "', EMAIL = '" + _conveniada.EmailConveniada + "', PERC_COMISSAO = '" + _conveniada.PercComissao + "', TIPO_TERMINAL = '" + _conveniada.TipoTerminal + "', ALUGUEL_MAQUINA = '" + _conveniada.AluguelMaquina + "', OBSERVACAO = '" + _conveniada.Observacao + "', STATUS = '" + _conveniada.StatusConveniada + "', GRUPO_CONVENIADAS = '" + _conveniada.GrupoConveniada + "', PERMITE_ESTORNO = '" + _conveniada.PermiteEstorno + "', BANCO = '" + _conveniada.CodigoBanco + "', AGENCIA_BANCARIA = '" + _conveniada.AgenciaBancaria + "', DIGITO_AGENCIA = '" + _conveniada.DigitoAgencia + "', CONTA_CORRENTE = '" + _conveniada.ContaCorrente + "', DIGITO_CONTA_CORRENTE = '" + _conveniada.DigitoContaCorrente + "', NOME_CORRENTISTA = FUN_REMOVE_ACENTOS('" + _conveniada.NomeCorrentista + "'), CPF_CNPJ_CORRENTISTA = LPAD('" + _conveniada.CnpjCorrentista + "',14,0), TIPO_CONTA = '" + _conveniada.TipoConta + "', ENDERECO = FUN_REMOVE_ACENTOS('" + _conveniada.NomeEndereco + "'), NUMERO = '" + _conveniada.Numero + "', BAIRRO = FUN_REMOVE_ACENTOS('" + _conveniada.Bairro + "'), CEP = '" + _conveniada.Cep + "', CIDADE = FUN_REMOVE_ACENTOS('" + _conveniada.Cidade + "'), UF = '" + _conveniada.Estado + "', USUARIO = '" + _conveniada.NomeUsuario + "', ULTIMA_ATUALIZACAO = SYSDATE, SENHA = '" + _conveniada.SenhaConveniada + "', QUANTIDADE_POS = '"+ _conveniada.QuantidadePos +"' WHERE FILIAL = LPAD('" + _conveniada.FilialConveniada + "',5,0) AND CODIGO = LPAD('" + _conveniada.CodigoConveniada + "',8,0) AND SEQUENCIA = LPAD('" + _conveniada.SequenciaConveniada + "',2,0) ";
+
+                    cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                mensagem = "Cadastro da Conveniada Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Filial Conveniada
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string InserirCadastroFilialConveniada(Conveniada _conveniada)
+        {
+            int alterados = 0;
+            string mensagem = "Erro ao Cadastrar Filial Conveniada";
+
+            // método para validar o CNPJ da Conveniada
+            this.verificarValidacaoCNPJConveniada(_conveniada);
+
+            // método para validar o CNPJ do Correntista da Conveniada
+            if (_conveniada.CnpjCorrentista != "" && _conveniada.CnpjCorrentista != null)
+            {
+                this.verificarValidacaoCNPJCorrentista(_conveniada);
+            }
+            else
+            {
+                ValidaCnpjCorrentista = "TRUE";
+            }
+
+            try
+            {
+                if (this.ValidaCnpj != "TRUE")
+                {
+                    mensagem = "O CNPJ da nova Filial Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaCnpjCorrentista != "TRUE"))
+                {
+                    mensagem = "O CNPJ do Correntista da nova Filial Conveniada é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_CONVENIADAS (FILIAL, CODIGO, SEQUENCIA, CODIGO_TERMINAL, FILIAL_MATRIZ, MATRIZ, SEQUENCIA_MATRIZ, RAZAO_SOCIAL, FILIAL_RESPONSAVEL, ABREVIATURA, CGC_CPF, INSCRICAO_ESTADUAL, PERC_COMISSAO, ALUGUEL_MAQUINA, DATA_INICIO_CONTRATO, EMAIL, CIDADE, BAIRRO, ENDERECO, NUMERO, CEP, UF, TELEFONE, STATUS, SENHA, TIPO_TERMINAL, OBSERVACAO, PERMITE_ESTORNO, MAXIMO_PARCELAS, GRUPO_CONVENIADAS, BANCO, TIPO_CONTA, CONTA_CORRENTE, AGENCIA_BANCARIA, DIGITO_AGENCIA, DIGITO_CONTA_CORRENTE, NOME_CORRENTISTA, CPF_CNPJ_CORRENTISTA, ULTIMA_ATUALIZACAO, USUARIO_CADASTRO, USUARIO, QUANTIDADE_POS) VALUES ('" + _conveniada.FilialConveniada + "', '" + _conveniada.CodigoConveniada + "', '" + buscaSequenciFilialConveniada(_conveniada) + "', LPAD('" + _conveniada.FilialConveniada + "',5,0) || LPAD('" + _conveniada.CodigoConveniada + "',8,0) || LPAD('" + buscaSequenciFilialConveniada(_conveniada) + "',2,0), LPAD('" + _conveniada.FilialConveniada + "',5,0), LPAD('" + _conveniada.CodigoConveniada + "',8,0), LPAD('" + _conveniada.SequenciaConveniada + "',2,0), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.RazaoSocial + "')),0,50)), '" + BuscaFilialResponsavel(_conveniada) + "', TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeConveniada + "')),0,30)), TRIM('" + _conveniada.CnpjConveniada.PadLeft(14, '0') + "'), TRIM(UPPER('" + _conveniada.InscricaoEstadual + "')), TRIM('" + _conveniada.PercComissao + "'), TRIM('" + _conveniada.AluguelMaquina + "'), SYSDATE, TRIM(SUBSTR('" + _conveniada.EmailConveniada + "',0,300)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Cidade + "')),0,50)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Bairro + "')),0,40)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeEndereco + "')),0,100)), TRIM(SUBSTR('" + _conveniada.Numero + "',0,5)), TRIM(SUBSTR('" + _conveniada.Cep + "',0,8)), TRIM(UPPER('" + _conveniada.Estado + "')), TRIM(SUBSTR('" + _conveniada.Telefone + "',0,10)), TRIM('" + _conveniada.StatusConveniada + "'), FUN_ALEATORIO(), TRIM(UPPER('" + _conveniada.TipoTerminal + "')), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.Observacao + "')),0,300)), TRIM('" + _conveniada.PermiteEstorno + "'), TRIM('" + _conveniada.MaximoParcela + "'), '" + _conveniada.GrupoConveniada + "', TRIM(SUBSTR('" + _conveniada.CodigoBanco + "',0,3)), TRIM(SUBSTR('" + _conveniada.TipoConta + "',0,3)), TRIM(SUBSTR('" + _conveniada.ContaCorrente + "',0,12)), TRIM(SUBSTR('" + _conveniada.AgenciaBancaria + "',0,10)), TRIM(SUBSTR('" + _conveniada.DigitoAgencia + "',0,2)), TRIM(SUBSTR('" + _conveniada.DigitoContaCorrente + "',0,2)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _conveniada.NomeCorrentista + "')),0,40)), TRIM(LPAD('" + _conveniada.CnpjCorrentista + "',14,0)), SYSDATE, FUN_REMOVE_ACENTOS('" + _conveniada.NomeUsuario + "'), FUN_REMOVE_ACENTOS('" + _conveniada.NomeUsuario + "'), '" + _conveniada.QuantidadePos + "' )";
+                     
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Filial Conveniada Cadastrada com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para consulta os dados da Conveniada
+        /// </summary>
+        /// <param name="retorno"></param>
+        /// <returns></returns>
+        public Conveniada ConsultaCodigoConveniadaMatriz(Conveniada retorno)
+        {
+            try
+            {
+                string sql =
+                    "SELECT FILIAL, CODIGO, SEQUENCIA, LPAD(CODIGO_TERMINAL,15,0) TERMINAL, RAZAO_SOCIAL, ABREVIATURA, LPAD(CGC_CPF,14,0) CNPJ, INSCRICAO_ESTADUAL, TELEFONE, EMAIL, PERC_COMISSAO, TIPO_TERMINAL, OBSERVACAO, ALUGUEL_MAQUINA, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CNV, NVL(GRUPO_CONVENIADAS,0) GRUPO_CONVENIADAS, PERMITE_ESTORNO, NVL(BANCO,0) BANCO, AGENCIA_BANCARIA, DIGITO_AGENCIA, CONTA_CORRENTE, DIGITO_CONTA_CORRENTE, NOME_CORRENTISTA, LPAD(CPF_CNPJ_CORRENTISTA,14,0) CNPJ_CORRENTISTA,   TIPO_CONTA, ENDERECO, NUMERO, BAIRRO, CEP, CIDADE, UF, DATA_INICIO_CONTRATO, ULTIMA_ATUALIZACAO, USUARIO_CADASTRO, USUARIO, NVL(QUANTIDADE_POS,0) QUANTIDADE_POS FROM FEI_CONVENIADAS WHERE FILIAL = LPAD('" + retorno.FilialConveniada + "',5,0) AND CODIGO = LPAD('" + retorno.CodigoConveniada + "',8,0) AND SUBSTR(SEQUENCIA,0,1) = '0' ";
+
+                sql = sql + " ORDER BY ABREVIATURA";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        retorno.FilialConveniada = int.Parse(dr["FILIAL"].ToString());
+                        retorno.CodigoConveniada = int.Parse(dr["CODIGO"].ToString());
+                        retorno.SequenciaConveniada = dr["SEQUENCIA"].ToString();
+                        retorno.TerminalConveniada = dr["TERMINAL"].ToString();
+                        retorno.RazaoSocial = dr["RAZAO_SOCIAL"].ToString();
+                        retorno.NomeConveniada = dr["ABREVIATURA"].ToString();
+                        retorno.CnpjConveniada = dr["CNPJ"].ToString();
+                        retorno.InscricaoEstadual = dr["INSCRICAO_ESTADUAL"].ToString();
+                        retorno.Telefone = dr["TELEFONE"].ToString();
+                        retorno.EmailConveniada = dr["EMAIL"].ToString();
+                        retorno.PercComissao = double.Parse(dr["PERC_COMISSAO"].ToString());
+                        retorno.TipoTerminal = dr["TIPO_TERMINAL"].ToString();
+                        retorno.Observacao = dr["OBSERVACAO"].ToString();
+                        retorno.AluguelMaquina = double.Parse(dr["ALUGUEL_MAQUINA"].ToString());
+                        retorno.DescricaoStatusCnv = dr["DESCRICAO_STATUS"].ToString();
+                        retorno.StatusConveniada = dr["STATUS_CNV"].ToString();
+                        retorno.GrupoConveniada = int.Parse(dr["GRUPO_CONVENIADAS"].ToString());
+                        retorno.PermiteEstorno = dr["PERMITE_ESTORNO"].ToString();
+                        retorno.CodigoBanco = int.Parse(dr["BANCO"].ToString());
+                        retorno.AgenciaBancaria = dr["AGENCIA_BANCARIA"].ToString();
+                        retorno.DigitoAgencia = dr["DIGITO_AGENCIA"].ToString();
+                        retorno.ContaCorrente = dr["CONTA_CORRENTE"].ToString();
+                        retorno.DigitoContaCorrente = dr["DIGITO_CONTA_CORRENTE"].ToString();
+                        retorno.NomeCorrentista = dr["NOME_CORRENTISTA"].ToString();
+                        retorno.CnpjCorrentista = dr["CNPJ_CORRENTISTA"].ToString();
+                        retorno.TipoConta = dr["TIPO_CONTA"].ToString();
+                        retorno.NomeEndereco = dr["ENDERECO"].ToString();
+                        retorno.Numero = dr["NUMERO"].ToString();
+                        retorno.Bairro = dr["BAIRRO"].ToString();
+                        retorno.Cep = dr["CEP"].ToString();
+                        retorno.Cidade = dr["CIDADE"].ToString();
+                        retorno.Estado = dr["UF"].ToString();
+                        retorno.DataInicioContrato = dr["DATA_INICIO_CONTRATO"].ToString();
+                        retorno.DataAlteracaoCadastro = dr["ULTIMA_ATUALIZACAO"].ToString();
+                        retorno.NomeUsuario = dr["USUARIO_CADASTRO"].ToString();
+                        retorno.UsuarioAlteracaoConveniada = dr["USUARIO"].ToString();
+                        retorno.QuantidadePos = int.Parse(dr["QUANTIDADE_POS"].ToString());
+                    }
+                }
+                else
+                {
+                    retorno.CodigoConveniada = 0;
+                    // se nao encontrar o cliente retorna 0
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Método para validar o e-mail digitado
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string verificaEmailConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_E_MAIL('" + _conveniada.EmailConveniada + "') FROM DUAL ";
+
+                ValidaEmail = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaEmail;
+        }
+
+        /// <summary>
+        /// Médoto para validar o nome do grupo de CONVENIADA
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string verificarNomeGrupoConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT DESCRICAO FROM FEI_GRUPOS_CONVENIADAS WHERE DESCRICAO = '" + _conveniada.DescricaoGrupoConveniada + "' ";
+
+                ValidaNomeGrupoConveniada = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaNomeGrupoConveniada;
+        }
+
+        /// <summary>
+        /// Método para gerar o código do novo GRUPO DE CONVENIADA a ser inserido
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoGrupoConveniada(Conveniada _conveniada)
+        {
+            try
+            {
+                string sql = "SELECT NVL(MAX(CODIGO),0)+1 CODIGO FROM FEI_GRUPOS_CONVENIADAS ";
+
+                GrupoConveniada = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.GrupoConveniada;
+        }
+
+        /// <summary>
+        /// Método para cadastrar o grupo de conveniada
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public string InserirGrupoConveniada(Conveniada _conveniada)
+        {
+            string mensagem = "";
+            int alterados = 0;
+
+            // método para validar o nome do Grupo de conveniada
+            this.verificarNomeGrupoConveniada(_conveniada);
+
+            try
+            {
+                if (this.ValidaNomeGrupoConveniada != "")
+                {
+                    mensagem = "Nome do Grupo de Conveniada já Cadastrado. Por favor, verifique para prosseguir com o Cadastro";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_GRUPOS_CONVENIADAS (CODIGO, DESCRICAO, ULTIMA_ATUALIZACAO, USUARIO) VALUES ('" + this.buscaProximoCodigoGrupoConveniada(_conveniada) + "', FUN_REMOVE_ACENTOS('" + _conveniada.DescricaoGrupoConveniada + "'), SYSDATE, FUN_REMOVE_ACENTOS('" + _conveniada.NomeUsuario + "') )";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (alterados > 0)
+            {
+                mensagem = "Grupo de Conveniada Cadastrado com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// Metodo Para Buscar as Conveniadas para gerar os contratos de Prestação
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public List<Conveniada> BuscaConveniadasContratoPrestacao(Conveniada _conveniada)
+        {
+            List<Conveniada> _lista = new List<Conveniada>();
+
+            string sql = "SELECT FILIAL, CODIGO, SEQUENCIA, LPAD(FILIAL,5,0) || '-' || LPAD(CODIGO,8,0) || '-' || LPAD(SEQUENCIA,2,0) TERMINAL, RAZAO_SOCIAL, ABREVIATURA, DECODE(LENGTH(CGC_CPF),11,SUBSTR(CGC_CPF,1,3)||'.'||SUBSTR(CGC_CPF,4,3)||'.'||SUBSTR(CGC_CPF,7,3)||'-'||SUBSTR(CGC_CPF,10,2),14,SUBSTR(CGC_CPF,1,2)||'.'||SUBSTR(CGC_CPF,3,3)||'.'||SUBSTR(CGC_CPF,6,3)||'/'||SUBSTR(CGC_CPF,9,4)||'-'||SUBSTR(CGC_CPF,13,2)) CNPJ, DECODE(STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','E','EM ANÁLISE', STATUS) DESCRICAO_STATUS, STATUS STATUS_CNV, OBSERVACAO, TRIM(TO_CHAR(ALUGUEL_MAQUINA,'999999999D99')) ALUGUEL_MAQUINA, EMAIL, NVL(QUANTIDADE_POS,0) QUANTIDADE_POS, TO_CHAR(SYSDATE,'YYYY') ANO, (SELECT '" + _conveniada.NomeProduto + "' FROM DUAL) NOME_PRODUTO, (SELECT '" + _conveniada.NomeEvento + "' FROM DUAL) NOME_EVENTO, (SELECT '" + _conveniada.PeriodoInicial + "' FROM DUAL) PERIODO_INICIAL, (SELECT '" + _conveniada.PeriodoFinal + "' FROM DUAL) PERIODO_FINAL, (SELECT '" + _conveniada.DataRelatorio + "' FROM DUAL) DATA_RELATORIO, (SELECT '" + _conveniada.DataPagamentoBoleto + "' FROM DUAL) DATA_PAGAMENTO_BOLETO, (SELECT '" + _conveniada.PercComissao + "' FROM DUAL) PERCENTUAL_BOLETO, (SELECT '" + _conveniada.Cidade + "' FROM DUAL) CIDADE, (SELECT '" + _conveniada.Estado + "' FROM DUAL) ESTADO FROM FEI_CONVENIADAS WHERE FILIAL = LPAD('" + _conveniada.FilialConveniada + "',5,0) ";
+
+            #region ifs
+
+            if (_conveniada.CodigoConveniada != 0 && _conveniada.CodigoConveniadaFinal != 0)
+            {
+                sql = sql + " AND CODIGO BETWEEN LPAD('" + _conveniada.CodigoConveniada + "',8,0) AND LPAD('" + _conveniada.CodigoConveniadaFinal + "',8,0)";
+            }
+
+            if (_conveniada.FilialConveniada != 0 && _conveniada.CodigoConveniada != 0 && _conveniada.SequenciaConveniada != null && _conveniada.SequenciaConveniada != "")
+            {
+                sql = sql + " AND FILIAL = LPAD('" + _conveniada.FilialConveniada + "',5,0) AND CODIGO = '" + _conveniada.CodigoConveniada + "' AND SEQUENCIA = '" + _conveniada.SequenciaConveniada + "'";
+            }
+
+            if (_conveniada.GrupoConveniada != 0)
+            {
+                sql = sql + " AND GRUPO_CONVENIADAS = '" + _conveniada.GrupoConveniada + "' ";
+            }
+
+            sql = sql + " ORDER BY FILIAL, CODIGO, SEQUENCIA, ABREVIATURA";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql, ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Conveniada conveniada = new Conveniada();
+
+                        conveniada.FilialConveniada = int.Parse(dr["FILIAL"].ToString());
+                        conveniada.CodigoConveniada = int.Parse(dr["CODIGO"].ToString());
+                        conveniada.SequenciaConveniada = dr["SEQUENCIA"].ToString();
+                        conveniada.TerminalConveniada = dr["TERMINAL"].ToString();
+                        conveniada.RazaoSocial = dr["RAZAO_SOCIAL"].ToString();
+                        conveniada.NomeConveniada = dr["ABREVIATURA"].ToString();
+                        conveniada.CnpjConveniada = dr["CNPJ"].ToString();
+                        conveniada.DescricaoStatusCnv = dr["DESCRICAO_STATUS"].ToString();
+                        conveniada.StatusConveniada = dr["STATUS_CNV"].ToString();
+                        conveniada.Observacao = dr["OBSERVACAO"].ToString();
+                        conveniada.AluguelMaquinaContrato = dr["ALUGUEL_MAQUINA"].ToString();
+                        conveniada.EmailConveniada = dr["EMAIL"].ToString();
+                        conveniada.QuantidadePos = int.Parse(dr["QUANTIDADE_POS"].ToString());
+                        conveniada.Ano = dr["ANO"].ToString();
+                        conveniada.NomeProduto = dr["NOME_PRODUTO"].ToString();
+                        conveniada.NomeEvento = dr["NOME_EVENTO"].ToString();
+                        conveniada.PeriodoInicial = dr["PERIODO_INICIAL"].ToString();
+                        conveniada.PeriodoFinal = dr["PERIODO_FINAL"].ToString();
+                        conveniada.DataRelatorio = dr["DATA_RELATORIO"].ToString();
+                        conveniada.DataPagamentoBoleto = dr["DATA_PAGAMENTO_BOLETO"].ToString();
+                        conveniada.PercComissao = double.Parse(dr["PERCENTUAL_BOLETO"].ToString());
+                        conveniada.Cidade = dr["CIDADE"].ToString();
+                        conveniada.Estado = dr["ESTADO"].ToString();
+
+                        _lista.Add(conveniada);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Médoto para gerar a senha aleatória do cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public Conveniada GerarSenhaConveniadaAleatoria(Conveniada retorno)
+        {
+            try
+            {
+                string sql = "SELECT FUN_ALEATORIO() SENHA FROM DUAL";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sql, ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    if (dr.Read())
+                    {
+                        retorno.SenhaConveniada = dr["SENHA"].ToString();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        // <summary>
+        /// Método para Buscar os bancos para preencher a tela com os dados
+        /// </summary>
+        /// <param name="_conveniada"></param>
+        /// <returns></returns>
+        public List<Conveniada> BuscarBancos(Conveniada _conveniada)
+        {
+            List<Conveniada> _lista = new List<Conveniada>();
+            try
+            {
+                string sql = ("SELECT CODIGO, ABREVIATURA_BANCO FROM FEI_BANCOS ORDER BY 2");
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql, ClasseGlobal.Servidor);
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Conveniada conveniada = new Conveniada();
+
+                        conveniada.CodigoBanco = int.Parse(dr["CODIGO"].ToString());
+                        conveniada.DescricaoBanco = dr["ABREVIATURA_BANCO"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(conveniada);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+    }
+}

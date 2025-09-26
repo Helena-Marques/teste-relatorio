@@ -1,0 +1,282 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Usuario")]
+	public class Usuario extends Cliente
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Usuario";
+					
+		public var _cartao:String;
+		public function get Cartao():String { return this._cartao }		
+		public function set Cartao(valor:String):void { this._cartao = valor; }
+		
+		public var _codigoUsuario:Number;		
+		public function get CodigoUsuario():Number { return this._codigoUsuario }	
+		public function set CodigoUsuario(valor:Number):void { this._codigoUsuario = valor; }
+		
+		public var _codigoUsuarioFinal:Number;		
+		public function get CodigoUsuarioFinal():Number { return this._codigoUsuarioFinal }	
+		public function set CodigoUsuarioFinal(valor:Number):void { this._codigoUsuarioFinal = valor; }
+		
+		public var _sequenciaUsuario:String;		
+		public function get SequenciaUsuario():String { return this._sequenciaUsuario }		
+		public function set SequenciaUsuario(valor:String):void { this._sequenciaUsuario = valor; }
+		
+		public var _digitoUsuario:String;		
+		public function get DigitoUsuario():String { return this._digitoUsuario }		
+		public function set DigitoUsuario(valor:String):void { this._digitoUsuario = valor; }
+		
+		public var _numeroVia:String;		
+		public function get NumeroVia():String { return this._numeroVia }		
+		public function set NumeroVia(valor:String):void { this._numeroVia = valor; }
+		
+		public var _viaAtiva:String;
+		public function get ViaAtiva():String { return this._viaAtiva }		
+		public function set ViaAtiva(valor:String):void { this._viaAtiva = valor; }
+		
+		public var _nomeCompleto:String;		
+		public function get NomeCompleto():String { return this._nomeCompleto }		
+		public function set NomeCompleto(valor:String):void { this._nomeCompleto = valor; }
+		
+		public var _nomeCartao:String;		
+		public function get NomeCartao():String { return this._nomeCartao }		
+		public function set NomeCartao(valor:String):void { this._nomeCartao = valor; }
+		
+		public var _matricula:String;
+		public function get Matricula():String { return this._matricula }		
+		public function set Matricula(valor:String):void { this._matricula = valor; }
+		
+		public var _cpf:String;		
+		public function get Cpf():String { return this._cpf }		
+		public function set Cpf(valor:String):void { this._cpf = valor; }
+		
+		public var _descricaoStatusUsuario:String;		
+		public function get DescricaoStatusUsuario():String { return this._descricaoStatusUsuario }		
+		public function set DescricaoStatusUsuario(valor:String):void { this._descricaoStatusUsuario = valor; }
+		
+		public var _statusUsuario:String;		
+		public function get StatusUsuario():String { return this._statusUsuario }		
+		public function set StatusUsuario(valor:String):void { this._statusUsuario = valor; }
+		
+		public var _dataCancelamentoCartao:String;
+		public function get DataCancelamentoCartao():String { return this._dataCancelamentoCartao }
+		public function set DataCancelamentoCartao(valor:String):void { this._dataCancelamentoCartao = valor; }
+		
+		public var _valorGastos:Number;
+		public function get ValorGastos():Number { return this._valorGastos }
+		public function set ValorGastos(valor:Number):void { this._valorGastos = valor; }
+		
+		public var _limiteCredito:Number;
+		public function get LimiteCredito():Number { return this._limiteCredito }
+		public function set LimiteCredito(valor:Number):void { this._limiteCredito = valor; }
+		
+		public var _rg:String;
+		public function get Rg():String { return this._rg }		
+		public function set Rg(valor:String):void { this._rg = valor; }
+		
+		public var _orgaoExp:String;
+		public function get OrgaoExp():String { return this._orgaoExp }
+		public function set OrgaoExp(valor:String):void { this._orgaoExp = valor; }
+		
+		public var _foneContato:String;
+		public function get FoneContato():String { return this._foneContato }
+		public function set FoneContato(valor:String):void { this._foneContato = valor; }
+		
+		public var _emailUsuario:String;
+		public function get EmailUsuario():String { return this._emailUsuario }		
+		public function set EmailUsuario(valor:String):void { this._emailUsuario = valor; }
+		
+		public var _saldoAtual:Number;
+		public function get SaldoAtual():Number { return this._saldoAtual }		
+		public function set SaldoAtual(valor:Number):void { this._saldoAtual = valor; }
+	
+		public var _saldoParcelado:Number;
+		public function get SaldoParcelado():Number { return this._saldoParcelado }		
+		public function set SaldoParcelado(valor:Number):void { this._saldoParcelado = valor; }
+		
+		public var _limiteCreditoFormatado:String;
+		public function get LimiteCreditoFormatado():String { return this._limiteCreditoFormatado }		
+		public function set LimiteCreditoFormatado(valor:String):void { this._limiteCreditoFormatado = valor; }
+		
+		public var _dataNascimento:String;
+		public function get DataNascimento():String { return this._dataNascimento }		
+		public function set DataNascimento(valor:String):void { this._dataNascimento = valor; }
+		
+		public var _estadoCivil:String;
+		public function get EstadoCivil():String { return this._estadoCivil }		
+		public function set EstadoCivil(valor:String):void { this._estadoCivil = valor; }
+		
+		public var _qtdUsuarios:Number;
+		public function get QtdUsuarios():Number { return this._qtdUsuarios }
+		public function set QtdUsuarios(valor:Number):void { this._qtdUsuarios = valor; }
+		
+		public var _nomeResponsavel1:String;
+		public function get NomeResponsavel1():String { return this._nomeResponsavel1 }		
+		public function set NomeResponsavel1(valor:String):void { this._nomeResponsavel1 = valor; }
+		
+		public var _nomeResponsavel2:String;		
+		public function get NomeResponsavel2():String { return this._nomeResponsavel2 }		
+		public function set NomeResponsavel2(valor:String):void { this._nomeResponsavel2 = valor; }
+		
+		public var _nomeResponsavel3:String;		
+		public function get NomeResponsavel3():String { return this._nomeResponsavel3 }		
+		public function set NomeResponsavel3(valor:String):void { this._nomeResponsavel3 = valor; }
+		
+		public var _nomeResponsavel4:String;		
+		public function get NomeResponsavel4():String { return this._nomeResponsavel4 }		
+		public function set NomeResponsavel4(valor:String):void { this._nomeResponsavel4 = valor; }
+		
+		public var _matriculaResponsavel1:String;
+		public function get MatriculaResponsavel1():String { return this._matriculaResponsavel1 }		
+		public function set MatriculaResponsavel1(valor:String):void { this._matriculaResponsavel1 = valor; }
+		
+		public var _matriculaResponsavel2:String;
+		public function get MatriculaResponsavel2():String { return this._matriculaResponsavel2 }		
+		public function set MatriculaResponsavel2(valor:String):void { this._matriculaResponsavel2 = valor; }
+		
+		public var _matriculaResponsavel3:String;
+		public function get MatriculaResponsavel3():String { return this._matriculaResponsavel3 }		
+		public function set MatriculaResponsavel3(valor:String):void { this._matriculaResponsavel3 = valor; }
+		
+		public var _matriculaResponsavel4:String;
+		public function get MatriculaResponsavel4():String { return this._matriculaResponsavel4 }		
+		public function set MatriculaResponsavel4(valor:String):void { this._matriculaResponsavel4 = valor; }
+		
+		public var _cpfResponsavel1:String;		
+		public function get CpfResponsavel1():String { return this._cpfResponsavel1 }		
+		public function set CpfResponsavel1(valor:String):void { this._cpfResponsavel1 = valor; }
+		
+		public var _cpfResponsavel2:String;		
+		public function get CpfResponsavel2():String { return this._cpfResponsavel2 }		
+		public function set CpfResponsavel2(valor:String):void { this._cpfResponsavel2 = valor; }
+		
+		public var _cpfResponsavel3:String;		
+		public function get CpfResponsavel3():String { return this._cpfResponsavel3 }		
+		public function set CpfResponsavel3(valor:String):void { this._cpfResponsavel3 = valor; }
+		
+		public var _cpfResponsavel4:String;		
+		public function get CpfResponsavel4():String { return this._cpfResponsavel4 }		
+		public function set CpfResponsavel4(valor:String):void { this._cpfResponsavel4 = valor; }
+		
+		public var _observacaoResponsavel1:String;
+		public function get ObservacaoResponsavel1():String { return this._observacaoResponsavel1 }		
+		public function set ObservacaoResponsavel1(valor:String):void { this._observacaoResponsavel1 = valor; }
+		
+		public var _observacaoResponsavel2:String;
+		public function get ObservacaoResponsavel2():String { return this._observacaoResponsavel2 }		
+		public function set ObservacaoResponsavel2(valor:String):void { this._observacaoResponsavel2 = valor; }
+		
+		public var _observacaoResponsavel3:String;
+		public function get ObservacaoResponsavel3():String { return this._observacaoResponsavel3 }		
+		public function set ObservacaoResponsavel3(valor:String):void { this._observacaoResponsavel3 = valor; }
+		
+		public var _observacaoResponsavel4:String;
+		public function get ObservacaoResponsavel4():String { return this._observacaoResponsavel4}		
+		public function set ObservacaoResponsavel4(valor:String):void { this._observacaoResponsavel4 = valor; }
+		
+		public var _codigoLogistica:String;
+		public function get CodigoLogistica():String { return this._codigoLogistica}		
+		public function set CodigoLogistica(valor:String):void { this._codigoLogistica = valor; }
+		
+		public var _codigoLotacao1:Number;
+		public function get CodigoLotacao1():Number { return this._codigoLotacao1 }
+		public function set CodigoLotacao1(valor:Number):void { this._codigoLotacao1 = valor; }
+		
+		public var _codigoLotacao2:Number;
+		public function get CodigoLotacao2():Number { return this._codigoLotacao2 }
+		public function set CodigoLotacao2(valor:Number):void { this._codigoLotacao2 = valor; }
+		
+		public var _codigoLotacao3:Number;
+		public function get CodigoLotacao3():Number { return this._codigoLotacao3 }
+		public function set CodigoLotacao3(valor:Number):void { this._codigoLotacao3 = valor; }
+		
+		public var _nomeLotacao1:String;
+		public function get NomeLotacao1():String { return this._nomeLotacao1 }		
+		public function set NomeLotacao1(valor:String):void { this._nomeLotacao1 = valor; }
+		
+		public var _nomeLotacao2:String;
+		public function get NomeLotacao2():String { return this._nomeLotacao2 }		
+		public function set NomeLotacao2(valor:String):void { this._nomeLotacao2 = valor; }
+		
+		public var _nomeLotacao3:String;
+		public function get NomeLotacao3():String { return this._nomeLotacao3 }
+		public function set NomeLotacao3(valor:String):void { this._nomeLotacao3 = valor; }
+		
+		public var _dataGeracaoCartao:String;
+		public function get DataGeracaoCartao():String { return this._dataGeracaoCartao }
+		public function set DataGeracaoCartao(valor:String):void { this._dataGeracaoCartao = valor; }
+		
+		public var _dataAtivacaoCartao:String;
+		public function get DataAtivacaoCartao():String { return this._dataAtivacaoCartao }
+		public function set DataAtivacaoCartao(valor:String):void { this._dataAtivacaoCartao = valor; }
+		
+		public var _usuarioCadastroCartao:String;
+		public function get UsuarioCadastroCartao():String { return this._usuarioCadastroCartao }
+		public function set UsuarioCadastroCartao(valor:String):void { this._usuarioCadastroCartao = valor; }
+		
+		public var _usuarioAlteracaoCartao:String;
+		public function get UsuarioAlteracaoCartao():String { return this._usuarioAlteracaoCartao }
+		public function set UsuarioAlteracaoCartao(valor:String):void { this._usuarioAlteracaoCartao = valor; }
+		
+		public var _dataUltimaAtualizacaoCartao:String;
+		public function get DataUltimaAtualizacaoCartao():String { return this._dataUltimaAtualizacaoCartao }
+		public function set DataUltimaAtualizacaoCartao(valor:String):void { this._dataUltimaAtualizacaoCartao = valor; }
+		
+		public var _senhaCartao:String;
+		public function get SenhaCartao():String { return this._senhaCartao }
+		public function set SenhaCartao(valor:String):void { this._senhaCartao = valor; }
+		
+		public var _controleLogistica:String;
+		public function get ControleLogistica():String { return this._controleLogistica }		
+		public function set ControleLogistica(valor:String):void { this._controleLogistica = valor; }
+		
+		public var _dataInicialPlano:String;
+		public function get DataInicialPlano():String { return this._dataInicialPlano }		
+		public function set DataInicialPlano(valor:String):void { this._dataInicialPlano = valor; }
+		
+		public var _dataFinalPlano:String;
+		public function get DataFinalPlano():String { return this._dataFinalPlano }		
+		public function set DataFinalPlano(valor:String):void { this._dataFinalPlano = valor; }
+		
+		public var _valorTransacoes:Number;		
+		public function get ValorTransacoes():Number { return this._valorTransacoes }		
+		public function set ValorTransacoes(valor:Number):void { this._valorTransacoes = valor; }
+		
+		private var _percentualUso:Number;		
+		public function get PercentualUso():Number { return this._percentualUso; }		
+		public function set PercentualUso(valor:Number):void { this._percentualUso = valor; }
+		
+		private var _valorTotalLimite:Number;		
+		public function get ValorTotalLimite():Number { return this._valorTotalLimite; }		
+		public function set ValorTotalLimite(valor:Number):void { this._valorTotalLimite = valor; }
+		
+		private var _valorTotalSaldo:Number;		
+		public function get ValorTotalSaldo():Number { return this._valorTotalSaldo; }		
+		public function set ValorTotalSaldo(valor:Number):void { this._valorTotalSaldo = valor; }
+		
+		private var _valorTotalPercentualUso:Number;		
+		public function get ValorTotalPercentualUso():Number { return this._valorTotalPercentualUso; }		
+		public function set ValorTotalPercentualUso(valor:Number):void { this._valorTotalPercentualUso = valor; }
+		
+		public function Usuario()
+		{
+			super();
+			
+			CodigoUsuario = 0;
+			CodigoUsuarioFinal = 0;
+			SaldoAtual = 0;
+			SaldoParcelado = 0;
+			LimiteCredito = 0;
+			ValorGastos = 0;
+			QtdUsuarios = 0;
+			CodigoLotacao1 = 0;
+			CodigoLotacao2 = 0;
+			CodigoLotacao3 = 0;
+			ValorTransacoes = 0;
+			PercentualUso = 0;
+			ValorGastos = 0;
+			ValorTotalLimite = 0;
+			ValorTotalPercentualUso = 0;
+			ValorTotalSaldo = 0;
+		}
+	}
+}

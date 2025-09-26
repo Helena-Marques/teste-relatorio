@@ -1,0 +1,121 @@
+import Consultas.ConsultaCartoes;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.events.KeyboardEvent;
+
+import mx.collections.ArrayCollection;
+import mx.managers.PopUpManager;
+import mx.rpc.events.ResultEvent;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+public var consultaCartoes:ConsultaCartoes;
+public var cadastroCartoes:CadastroCartoes;
+
+private function inicializa():void
+{
+	inputNomeCliente.setFocus();
+}
+
+private function formataFilial():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaGruposClientes():void
+{	
+	var grupo:Cliente 	= new Cliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","buscarGrupoClientes",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoCliente.dataProvider = arrayGrupo;
+		}
+	},grupo);
+}
+
+private function BuscaClientes():void
+{	
+	//Executa o método no asp.net			
+	var cliente:Cliente      	= new Cliente;
+	cliente.FilialCliente    	= Number(inputFilial.text);
+	cliente.NomeCliente			= inputNomeCliente.text;
+	cliente.CnpjCliente        	= inputCnpj.text;
+	if (dropGrupoCliente.selectedIndex > -1)
+		cliente.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+	cliente.StatusCliente		= "T";
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","BuscaClientes",function(evt:ResultEvent):void
+	{
+		var arrayCliente:ArrayCollection = new ArrayCollection();							  
+		arrayCliente = (evt.result as ArrayCollection);
+		
+		if (arrayCliente.length > 0)
+		{
+			dataGridConsultaCliente.dataProvider = arrayCliente;
+			dataGridConsultaCliente.setFocus();
+		}
+		else
+		{
+			dataGridConsultaCliente.dataProvider = null;
+		}
+		Fechapopup();
+	},cliente);
+}
+
+private function limparCampos():void
+{
+	BuscaGruposClientes();
+	inputCnpj.text = "";
+	inputNomeCliente.text = "";
+	dataGridConsultaCliente.dataProvider = null;
+	
+	inputNomeCliente.setFocus();
+}
+
+private function RetornaInformacoesCodigoCliente(event:KeyboardEvent):void
+{
+	if ((event.keyCode == 13)) 
+	{
+		RetornaCodigoCliente();										
+	}										
+}
+
+/*******************************************************************************************************************************/
+private function RetornaCodigoCliente():void
+{
+	var codigoCli:Cliente = (dataGridConsultaCliente.selectedItem as Cliente);
+	
+	if (codigoCli != null)
+	{
+		if (codigoCli.CodigoCliente > 0)
+		{
+			if (consultaCartoes != null)
+				consultaCartoes.setCodClienteToForm(codigoCli);
+			
+			if (cadastroCartoes != null)
+				cadastroCartoes.setCodClienteToForm(codigoCli);
+				
+			fechaTela();
+		}
+	}
+}

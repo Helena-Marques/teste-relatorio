@@ -1,0 +1,524 @@
+// ActionScript file
+
+import Autenticacao.telaLogin;
+
+import Clientes.Cadastros.CadastroClientes;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Endereco;
+import Mapeamento.Usuario;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+import spark.components.DropDownList;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+public var detalhesCliente:Cliente = new Cliente();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputRazaoSocial.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function TitleCadastroCliente(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataFilial():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+}
+
+private function validaBtnCadastrar():void
+{
+	if (razaoSocialIsValid && nomeFantasiaIsValid && cpf1IsValid && cpf2IsValid && cpf3IsValid && cpf4IsValid && cpf5IsValid)
+	{
+		formIsValid = true;
+	}
+	else
+	{
+		formIsValid = false;
+	}
+}
+
+private function limparCampos():void
+{
+	accCadastroCliente.selectedIndex = 0;
+	
+	inputRazaoSocial.text = "";
+	inputNomeFantasia.text = "";
+	inputCpf1.text = "";
+	inputCpf2.text = "";
+	inputCpf3.text = "";
+	inputCpf4.text = "";
+	inputCpf5.text = "";
+	inputInsEstadual.text = "";
+	dropEstado.selectedItem = 0;
+	inputTelefone1.text = "";
+	inputTelefone2.text = "";
+	inputTelefone3.text = "";
+	inputEmail.text = "";
+	inputNomeResponsavel.text = "";
+	inputObs.text = "";
+	comboStatus.selectedIndex = 3;
+	dropGrupoCliente.selectedItem = 0;
+	
+	inputEndereco.text = "";
+	inputComplemento.text = "";
+	inputNumero.text = "";
+	inputBairro.text = "";
+	inputCidade.text = "";
+	dropEstado.selectedItem = 0;
+	inputCep1.text = "";
+	inputCep2.text = "";
+	inputCep3.text = "";	
+	
+	razaoSocialIsValid = true;
+	nomeFantasiaIsValid = true;
+	cpf1IsValid = true;
+	cpf2IsValid = true;
+	cpf3IsValid = true;
+	cpf4IsValid = true;
+	cpf5IsValid = true;
+	emailIsValid = true;
+	
+	inputRazaoSocial.setFocus();
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS PLANOS DE FECHAMENTOS  ****/
+private function BuscaPlanoClientes():void
+{	
+	var planoCli:Cliente 	= new Cliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","buscarPlanoFechamento",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayPlanoCli:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropPlanoCliente.dataProvider = arrayPlanoCli;
+			
+			for each (var grupo:Cliente in arrayPlanoCli)
+			{
+				if (grupo.PlanoCliente == detalhesCliente.PlanoCliente)
+				{
+					dropPlanoCliente.selectedItem = grupo;
+					return;
+				}
+			}
+		}
+	},planoCli);
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaGruposClientes():void
+{	
+	var grupo:Cliente 	= new Cliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","buscarGrupoClientes",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoCliente.dataProvider = arrayGrupo;
+			
+			for each (var grupo:Cliente in arrayGrupo)
+			{
+				if (grupo.GrupoCliente == detalhesCliente.GrupoCliente)
+				{
+					dropGrupoCliente.selectedItem = grupo;
+					return;
+				}
+			}
+		}
+	},grupo);
+}
+
+/*************** METODO PARA FAZER CADASTRAR CLIENTE ***************/
+public function insereCadastroCliente():void
+{		
+	// Condição para que o cliente somente vá faça a alteração quando ele tiver o plano de fechamento		
+	if (dropPlanoCliente.selectedIndex == -1)
+	{
+		Alert.show("Selecione um Plano de Fechamento para o novo Cliente!","Alerta",4,null,null,IconAlert);
+		accCadastroCliente.selectedIndex = 0;
+		dropPlanoCliente.setFocus();
+	}
+	else
+	{
+		var cliente:Cliente = getDetalhesClienteFromForm();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","InserirCadastroCliente",function(evt:ResultEvent):void
+		{
+			if (evt.result != null)
+			{	
+				if (evt.result.toString() == "Cliente Cadastrado com Sucesso")
+				{	
+					Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,AbreCadastrarCliente,IconOk);
+				}
+				else
+				{
+					Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+					inputRazaoSocial.setFocus();
+					accCadastroCliente.selectedIndex = 0;
+				}
+			}
+		},cliente);
+	}
+}
+
+private function getDetalhesClienteFromForm():Cliente
+{	
+	detalhesCliente.FilialCliente    		= Number(inputFilial.text);
+	detalhesCliente.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	detalhesCliente.RazaoSocial				= inputRazaoSocial.text;
+	detalhesCliente.NomeCliente				= inputNomeFantasia.text;
+	detalhesCliente.CnpjCliente				= inputCpf1.text + inputCpf2.text + inputCpf3.text + inputCpf4.text + inputCpf5.text
+	detalhesCliente.InscricaoEstadual		= inputInsEstadual.text;
+	
+	if (dropPlanoCliente.selectedIndex > -1)
+		detalhesCliente.PlanoCliente		= (dropPlanoCliente.selectedItem as Cliente).PlanoCliente;
+	
+	detalhesCliente.Telefone				= inputTelefone1.text + inputTelefone2.text + inputTelefone3.text;
+	detalhesCliente.EmailCliente		 	= inputEmail.text;
+	detalhesCliente.ResponsavelCliente		= inputNomeResponsavel.text;
+	detalhesCliente.Observacao				= inputObs.text.replace("\n","");
+	detalhesCliente.StatusCliente			= comboStatus.selectedItem.data;
+	
+	if (dropGrupoCliente.selectedIndex > -1)
+		detalhesCliente.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+	
+	detalhesCliente.NomeEndereco			= inputEndereco.text;
+	detalhesCliente.Complemento				= inputComplemento.text;
+	detalhesCliente.Numero					= inputNumero.text;
+	detalhesCliente.Bairro					= inputBairro.text;
+	detalhesCliente.Cep						= inputCep1.text + inputCep2.text + inputCep3.text;
+	detalhesCliente.Cidade					= inputCidade.text;
+	
+	if (dropEstado.selectedIndex > -1)
+		detalhesCliente.Estado				= dropEstado.selectedItem.data;
+	
+	return detalhesCliente;
+}
+/**************************************************************************/
+
+private function getDetalhesClienteFromAlterar():Cliente
+{	
+	detalhesCliente.FilialCliente    		= Number(inputFilial.text);
+	detalhesCliente.CodigoCliente			= Number(inputCliente.text);
+	detalhesCliente.NomeUsuario				= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	detalhesCliente.RazaoSocial				= inputRazaoSocial.text;
+	detalhesCliente.NomeCliente				= inputNomeFantasia.text;
+	detalhesCliente.CnpjCliente				= inputCpf1.text + inputCpf2.text + inputCpf3.text + inputCpf4.text + inputCpf5.text
+	detalhesCliente.InscricaoEstadual		= inputInsEstadual.text;
+	
+	if (dropPlanoCliente.selectedIndex > -1)
+		detalhesCliente.PlanoCliente		= (dropPlanoCliente.selectedItem as Cliente).PlanoCliente;
+	
+	detalhesCliente.Telefone				= inputTelefone1.text + inputTelefone2.text + inputTelefone3.text;	
+	detalhesCliente.EmailCliente		 	= inputEmail.text;
+	detalhesCliente.ResponsavelCliente		= inputNomeResponsavel.text;
+	detalhesCliente.Observacao				= inputObs.text.replace("\n","");
+	detalhesCliente.StatusCliente			= comboStatus.selectedItem.data;
+	
+	if (dropGrupoCliente.selectedIndex > -1)
+		detalhesCliente.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+	
+	detalhesCliente.NomeEndereco			= inputEndereco.text;
+	detalhesCliente.Complemento				= inputComplemento.text;
+	detalhesCliente.Numero					= inputNumero.text;
+	detalhesCliente.Bairro					= inputBairro.text;
+	detalhesCliente.Cep						= inputCep1.text + inputCep2.text + inputCep3.text;
+	detalhesCliente.Cidade					= inputCidade.text;
+	
+	if (dropEstado.selectedIndex > -1)
+		detalhesCliente.Estado				= dropEstado.selectedItem.data;
+	
+	return detalhesCliente;
+}
+/**************************************************************************/
+
+private function AbreCadastrarCliente(event:CloseEvent):void
+{	
+	chamaTelaCadastrarCliente();
+}
+
+private function chamaTelaCadastrarCliente():void
+{	
+	var popupCadastrarCliente:CadastroClientes = new CadastroClientes();
+	
+	PopUpManager.addPopUp(popupCadastrarCliente,this,true);
+	PopUpManager.centerPopUp(popupCadastrarCliente);
+	
+	PopUpManager.removePopUp(this);
+}
+
+//**************************************************************************************************************************************************/////
+public function carregarCliente(cliente: Cliente):void
+{	
+	detalhesCliente = cliente;
+	
+	this.currentState = "editStateCliente";
+	
+	consultaCodigoCliente();
+}
+
+/****************** METODO PARA ENVIAR O CODIGO DO CLIENTE E TRAZER OS DADOS DO MESMO ****/
+public function consultaCodigoCliente():void
+{	
+	var cliente:Cliente      	= new Cliente();
+	cliente.FilialCliente    	= detalhesCliente.FilialCliente;
+	cliente.CodigoCliente    	= detalhesCliente.CodigoCliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","ConsultaCodigoCliente",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{		
+			detalhesCliente = (evt.result as Cliente);
+			
+			///************************* DADOS CLIENTE ********************************/
+			
+			inputFilial.text	= Number(detalhesCliente.FilialCliente).toString();
+			inputCliente.text	= Number(detalhesCliente.CodigoCliente).toString();
+			
+			inputFilial.text = lPad(inputFilial.text,"0",6);
+			inputCliente.text = lPad(inputCliente.text,"0",6);
+			inputFilial.enabled = false;
+			inputCliente.enabled = false;
+			
+			accCadastroCliente.selectedIndex = 0;
+			inputRazaoSocial.setFocus();
+			
+			///***************************************************************************/
+			
+			inputRazaoSocial.text	 	   	= detalhesCliente.RazaoSocial;
+			inputNomeFantasia.text			= detalhesCliente.NomeCliente;
+			inputCpf1.text 					= detalhesCliente.CnpjCliente.substr(0,2);
+			inputCpf2.text					= detalhesCliente.CnpjCliente.substr(2,3);
+			inputCpf3.text 					= detalhesCliente.CnpjCliente.substr(5,3);
+			inputCpf4.text 					= detalhesCliente.CnpjCliente.substr(8,4);
+			inputCpf5.text 					= detalhesCliente.CnpjCliente.substr(12,2);
+			inputInsEstadual.text			= detalhesCliente.InscricaoEstadual;
+			atribuirPlano(detalhesCliente.PlanoCliente);
+			inputTelefone1.text				= detalhesCliente.Telefone.substr(0,2);
+			inputTelefone2.text				= detalhesCliente.Telefone.substr(2,4);
+			inputTelefone3.text				= detalhesCliente.Telefone.substr(6,4);
+			inputEmail.text			 	   	= detalhesCliente.EmailCliente.toString();
+			inputNomeResponsavel.text		= detalhesCliente.ResponsavelCliente;
+			inputObs.text					= detalhesCliente.Observacao;
+			atribuirStatus(detalhesCliente.StatusCliente);
+			atribuirGrupo(detalhesCliente.GrupoCliente);
+			inputDataCadastro.text			= detalhesCliente.DataCadastroCli;
+			inputUsuarioCadastro.text		= detalhesCliente.NomeUsuario;
+			inputUsuarioAlteracao.text		= detalhesCliente.UsuarioAlteracaoCliente;
+			inputEndereco.text				= detalhesCliente.NomeEndereco;
+			inputComplemento.text			= detalhesCliente.Complemento;
+			inputNumero.text				= detalhesCliente.Numero;
+			inputBairro.text				= detalhesCliente.Bairro;
+			inputCep1.text					= detalhesCliente.Cep.substr(0,2);
+			inputCep2.text					= detalhesCliente.Cep.substr(2,3);
+			inputCep3.text					= detalhesCliente.Cep.substr(5,3);
+			inputCidade.text				= detalhesCliente.Cidade;
+			atribuirEstado(detalhesCliente.Estado);
+			
+			razaoSocialIsValid = nomeFantasiaIsValid = cpf1IsValid = cpf2IsValid = cpf3IsValid = cpf4IsValid = cpf5IsValid = detalhesCliente.CodigoCliente > 0;
+			validaBtnCadastrar();
+		}
+	},cliente);
+}
+
+private function atribuirPlano(planoCli: String):void
+{
+	var arrayPlano: ArrayCollection = (dropPlanoCliente.dataProvider as ArrayCollection);
+	
+	for each(var objPlano: Object in arrayPlano)
+	{
+		if(objPlano.data == planoCli)
+		{
+			dropPlanoCliente.selectedItem = objPlano;
+			return;
+		}
+	}
+}
+
+private function atribuirStatus(statusCliente: String):void
+{
+	var arrayStatus: ArrayCollection = (comboStatus.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayStatus)
+	{
+		if(obj.data == statusCliente)
+		{
+			comboStatus.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+private function atribuirGrupo(grupoCli: Number):void
+{
+	var arrayGrupoCliente: ArrayCollection = (dropGrupoCliente.dataProvider as ArrayCollection);
+	
+	for each(var objGrupoCliente: Object in arrayGrupoCliente)
+	{
+		if(objGrupoCliente.data == grupoCli)
+		{
+			dropGrupoCliente.selectedItem = objGrupoCliente;
+			return;
+		}
+	}
+}
+
+private function atribuirEstado(estadoCli: String):void
+{
+	var arrayEstado: ArrayCollection = (dropEstado.dataProvider as ArrayCollection);
+	
+	for each(var obj: Object in arrayEstado)
+	{
+		if(obj.data == estadoCli)
+		{
+			dropEstado.selectedItem = obj;
+			return;
+		}
+	}
+}
+
+/*************** METODO PARA FAZER UPDATE NO CADASTRO DO CLIENTE ***************/
+public function alteraCadastroCliente():void
+{		
+	// Condição para que o cliente somente vá faça a alteração quando ele tiver o plano de fechamento		
+	if (dropPlanoCliente.selectedIndex == -1)
+	{
+		Alert.show("Selecione um Plano de Fechamento para o Cliente!","Alerta",4,null,null,IconAlert);
+	}
+	else
+	{	
+		var cliente : Cliente = getDetalhesClienteFromAlterar();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","AlterarCadastroCliente",function(evt:ResultEvent):void
+		{
+			if (evt.result.toString() == "Cadastro do Cliente Alterado com sucesso")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,TitleCadastroCliente,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			}
+		},cliente);
+	}
+}
+
+/********************* VALIDA A ATIVAÇÃO DOS CARTÕES DO CLIENTE *********************************************/
+private function validaAtivacaoCartoes():void
+{
+	Alert.yesLabel = "Sim";
+	Alert.noLabel = "Não";				
+	
+	Alert.show("Esta operação ATIVA todos os Cartões do Cliente que estejam com o Status Em Análise. Deseja Prosseguir?","Alerta",
+		Alert.YES|Alert.NO,this,trataAtivarCartoes,IconAlert);
+}
+
+private function trataAtivarCartoes(event:CloseEvent):void
+{
+	if(event.detail == Alert.YES)
+	{
+		ativarCartoes();
+	}
+}
+
+/*************** METODO PARA FAZER UPDATE NO STATUS DE TODOS OS CARTÕES QUE ESTÃO EM ANÁLISE ***************/
+public function ativarCartoes():void
+{		
+	var cliente:Cliente      	= new Cliente();
+	cliente.FilialCliente    	= detalhesCliente.FilialCliente;
+	cliente.CodigoCliente    	= detalhesCliente.CodigoCliente;
+	cliente.NomeUsuario			= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+		
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","AtivarCartoes",function(evt:ResultEvent):void
+	{
+		if (evt.result.toString() == "Cartões Ativados com sucesso")
+		{	
+			Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,null,IconOk);
+		}
+		else
+		{
+			Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+		}
+	},cliente);
+}
+
+/********************* VALIDA A ATUALIZAÇÃO DOS SALDOS DOS CARTÕES DO CLIENTE *********************************************/
+private function validaAtualizacaoSaldoCartoes():void
+{
+	Alert.yesLabel = "Sim";
+	Alert.noLabel = "Não";				
+	
+	Alert.show("Esta operação ATUALIZA todos os SALDOS dos Cartões do Cliente. Deseja Prosseguir?","Alerta",
+		Alert.YES|Alert.NO,this,trataAtualizacaoSaldorCartoes,IconAlert);
+}
+
+private function trataAtualizacaoSaldorCartoes(event:CloseEvent):void
+{
+	if (event.detail == Alert.YES)
+	{
+		atualizaSaldoCartoes();
+	}
+}
+
+/*************** METODO PARA FAZER UPDATE NO SALDOS DOS CARTÕES DO CLIENTE ***************/
+public function atualizaSaldoCartoes():void
+{		
+	var usuario:Usuario      	= new Usuario();
+	usuario.FilialCliente    	= detalhesCliente.FilialCliente;
+	usuario.CodigoCliente    	= detalhesCliente.CodigoCliente;
+	usuario.NomeUsuario			= FlexGlobals.topLevelApplication.Logado.NomeUsuario;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","AtualizarSaldoCliente",function(evt:ResultEvent):void
+	{
+		if (evt.result.toString() == "Saldo dos Cartões do Cliente Atualizado com sucesso")
+		{	
+			Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,null,IconOk);
+		}
+		else
+		{
+			Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+		}
+	},usuario);
+}

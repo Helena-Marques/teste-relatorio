@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="525"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="fechaTela()" title="CADASTRAR PLANOS DE FECHAMENTO"
+						 cornerRadius="10">
+	
+	<fx:Script source="ASCadastroPlanosFechamento.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<Skins:states>
+		<s:State name="State1"/>
+		<s:State name="editStatePlano"/>
+	</Skins:states>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<fx:Boolean id="planolIsValid"/>
+		<fx:Boolean id="descricaoIsValid"/>
+		<fx:Boolean id="formIsValid"/>
+		
+		<mx:StringValidator source="{inputPlano}" id="stringValidatorPlano" property="text" requiredFieldError="O Campo Plano é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputDescricaoPlano}" id="stringValidatorDescricao" property="text" requiredFieldError="O Campo Descricao é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<s:ArrayCollection id="arrayrLancMes">
+			<fx:Object label="NÃO" data="N"/>
+			<fx:Object label="SIM" data="S"/>			
+		</s:ArrayCollection>
+		
+		<s:ArrayCollection id="arrayrTipoDiaPagamento">
+			<fx:Object label="P - PLANOS" data="P"/>
+			<fx:Object label="C - CONVENIADAS" data="C"/>			
+		</s:ArrayCollection>
+		
+		<s:ArrayCollection id="arrayrDia">
+			<fx:Object label="01" data="1"/>
+			<fx:Object label="02" data="2"/>
+			<fx:Object label="03" data="3"/>
+			<fx:Object label="04" data="4"/>
+			<fx:Object label="05" data="5"/>
+			<fx:Object label="06" data="6"/>
+			<fx:Object label="07" data="7"/>
+			<fx:Object label="08" data="8"/>
+			<fx:Object label="09" data="9"/>
+			<fx:Object label="10" data="10"/>
+			<fx:Object label="11" data="11"/>
+			<fx:Object label="12" data="12"/>
+			<fx:Object label="13" data="13"/>
+			<fx:Object label="14" data="14"/>
+			<fx:Object label="15" data="15"/>
+			<fx:Object label="16" data="16"/>
+			<fx:Object label="17" data="17"/>
+			<fx:Object label="18" data="18"/>
+			<fx:Object label="19" data="19"/>
+			<fx:Object label="20" data="20"/>
+			<fx:Object label="21" data="21"/>
+			<fx:Object label="22" data="22"/>
+			<fx:Object label="23" data="23"/>
+			<fx:Object label="24" data="24"/>
+			<fx:Object label="25" data="25"/>
+			<fx:Object label="26" data="26"/>
+			<fx:Object label="27" data="27"/>
+			<fx:Object label="28" data="28"/>
+			<fx:Object label="29" data="29"/>
+			<fx:Object label="30" data="30"/>
+		</s:ArrayCollection>
+		
+	</fx:Declarations>
+	
+	<mx:Accordion id="accCadastroPlano" x="10" y="10" width="978" height="424">
+		<s:NavigatorContent width="100%" height="100%" label="Dados Plano Fechamento" icon="@Embed(source='../../Icones/dataEntrega.png')">
+			
+			<s:BorderContainer left="10" right="10" top="9" height="97" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+				
+				<mx:Label x="169" y="6" text="Plano:"/>
+				<s:TextInput id="inputPlano" x="222" y="4.55" width="41"
+							 change="planolIsValid=stringValidatorPlano.validate().type == 'valid', converteUpper(inputPlano)" keyDown="enterNextFocus(event)"
+							 maxChars="2" tabIndex="2" editable.editStatePlano="false"/>
+				
+				<mx:Label x="141" y="34" text="Descrição:"/>
+				<s:TextInput id="inputDescricaoPlano" x="222" y="32.55" width="195"
+							 change="descricaoIsValid=stringValidatorDescricao.validate().type == 'valid',converteUpper(inputDescricaoPlano)"
+							 keyDown="enterNextFocus(event)" maxChars="10" tabIndex="4"
+							 editable.editStatePlano="false"/>
+				
+				<mx:Label x="100" y="64" text="Dia Fechamento:"/>
+				<s:DropDownList id="dropDowDiaFechamento" x="222" y="62.4" width="124"
+								dataProvider="{arrayrDia}" keyDown="enterNextFocus(event)" tabIndex="8"/>
+				<mx:Label includeIn="editStatePlano" x="489" y="64" text="Período:"/>
+				<s:TextInput id="inputPeriodo" includeIn="editStatePlano" x="554" y="62.55" width="77"
+							 editable.editStatePlano="false"/>
+			
+			</s:BorderContainer>
+			<s:Label x="10" y="127" text="Pagamento:"/>
+			
+			<s:BorderContainer left="10" right="10" top="144" height="125" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+				<mx:Label x="107" y="15" text="Dia Pagamento:"/>
+				<s:DropDownList id="dropDowDiaPagamento" x="222" y="13.45" width="124"
+								dataProvider="{arrayrDia}" keyDown="enterNextFocus(event)" tabIndex="12"/>
+				
+				<mx:Label x="97" y="44" text="Lançamento Mês:"/>
+				<s:DropDownList id="dropDowLancMes" x="222" y="42.45" width="124"
+								dataProvider="{arrayrLancMes}" keyDown="enterNextFocus(event)"
+								selectedIndex="0" tabIndex="15"/>
+				
+				<mx:Label x="41" y="82" text="Tipo Dia para Pagamento:"/>
+				<s:DropDownList id="dropDowTipoDiaPagamento" x="222" y="80.45" width="124"
+								dataProvider="{arrayrTipoDiaPagamento}" keyDown="enterNextFocus(event)"
+								selectedIndex="0" tabIndex="20"/>
+				
+				<mx:Label includeIn="editStatePlano" x="442" y="16" text="Data Alteração:"/>
+				<s:TextInput id="inputDataAlteracao" includeIn="editStatePlano" x="554" y="13.55"
+							 width="160" editable.editStatePlano="false"/>
+				
+				<mx:Label includeIn="editStatePlano" x="422" y="45" text="Usuário Alteração:"/>
+				<s:TextInput id="inputUsuarioAlteracao" includeIn="editStatePlano" x="554" y="42.55"
+							 width="338" editable.editStatePlano="false"/>
+				
+			</s:BorderContainer>
+
+			<s:Label x="10" y="288" text="Recebimento"/>
+			
+			<s:BorderContainer left="10" right="10" top="307" height="80" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+				
+				<mx:Label x="134" y="9" text="Dia Padrão:"/>
+				<s:DropDownList id="dropDowDiaPadrao" x="222" y="7.45" width="124"
+								dataProvider="{arrayrDia}" keyDown="enterNextFocus(event)" tabIndex="24"/>
+				
+				<mx:Label x="97" y="38" text="Lançamento Mês:"/>
+				<s:DropDownList id="dropDowLancMesRecebto" x="222" y="36.45" width="124"
+								dataProvider="{arrayrLancMes}" keyDown="enterNextFocus(event)"
+								selectedIndex="0" tabIndex="30"/>			
+			</s:BorderContainer>
+			
+		</s:NavigatorContent>
+	</mx:Accordion>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnAccordion" includeIn="State1" height="26" label="Cadastrar"
+				  click="insereCadastroPlanoFechamento()" enabled="{formIsValid}"
+				  icon="@Embed('../../Icones/cadastrarNovo.png')" tabIndex="200"/>				
+		
+		<s:Button id="btnLimpar" includeIn="State1" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"/>
+		
+		<s:Button id="btnAlterar" includeIn="editStatePlano" height="26" label="Alterar"
+				  click="alteraCadastroPlano()" enabled="{formIsValid}"
+				  icon="@Embed('../../Icones/alterarVerde.png')" tabIndex="320"/>
+		
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

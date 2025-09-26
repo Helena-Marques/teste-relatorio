@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="FechaTela(event)" title="RELATÓRIO RELAÇÃO DE LIMITES" cornerRadius="10">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:ArrayCollection id="ARStatusUsuario">
+			<fx:Object label="TODOS" data="T"/>
+			<fx:Object label="ATIVO" data="A"/>
+			<fx:Object label="BLOQUEADO" data="B"/>
+			<fx:Object label="CANCELADO" data="C"/>
+			<fx:Object label="EM ANÁLISE" data="E"/>
+			<fx:Object label="INATIVO" data="I"/>
+		</mx:ArrayCollection>
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASRelacaoLimites.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="44" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="5" y="15.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="50" y="9.85" width="58" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="2"
+					 text="000303" textAlign="right" focusOut="formataCliente()"/>
+		<s:Label x="116" y="15.9" text="Cliente:"/>
+		<s:TextInput id="inputCliente" x="173" y="9.85" width="58" focusOut="formataCliente()"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o código do Cliente Inicial"/>
+		<s:Label x="240" y="15.9" text="Data Inicial:"/>
+		<Skins1:Calendario id="dateFieldDataInicial" x="321" y="9.3" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="17"/>
+		<s:Label x="445" y="15.9" text="Data Final:"/>
+		<Skins1:Calendario id="dateFieldDataFinal" x="517" y="9.3" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="20"/>
+		<s:Label x="645" y="15.9" text="Status:&#xd;" fontWeight="bold"/>
+		<s:DropDownList x="698" y="9.75" id="comboStatus" dataProvider="{ARStatusUsuario}" tabIndex="23" 
+						keyUp="enterNextFocus(event)" width="152"/>
+		<s:Button id="buttonConsultar" x="865" y="6.75" label="Consultar" click="buscaRelacaoLimites()"
+				  focusColor="#30BD62" icon="@Embed('../../Icones/procura.png')" tabIndex="25"
+				  keyDown="validaEnterCartao(event)"/>
+	
+	</s:BorderContainer>
+	
+	<mx:DataGrid x="10" y="58" width="978" id="dataGridRelacaoLimites" height="345" headerRelease="{colOrdenada(event)}"
+				 dropShadowVisible="true" borderVisible="true" itemClick="chamaTelaDestino()" headerStyleName="headerStyle" styleName="dataGridRowStyle"
+				 toolTip="Clique sobre o Cartão desejado para ter acesso ao Extrato">
+		<mx:columns>
+			<mx:DataGridColumn headerText="Cartão" dataField="Cartao" editable="false" width="82" textAlign="center"/>
+			<mx:DataGridColumn headerText="Nome Completo" dataField="NomeCompleto" editable="false" width="140" textAlign="left"/>
+			<mx:DataGridColumn headerText="CPF" dataField="Cpf" editable="false" width="65" textAlign="center"/>
+			<mx:DataGridColumn headerText="Status" dataField="DescricaoStatusUsuario" editable="false" width="55" textAlign="center"/>
+			<mx:DataGridColumn headerText="Limite Crédito" dataField="LimiteCredito" textAlign="right" width="60" labelFunction="labelFunctionFormataValorLimite"/>
+			<mx:DataGridColumn headerText="Gastos" dataField="ValorGastos" textAlign="right" width="60" labelFunction="labelFunctionFormataValorGastos"/>
+			<mx:DataGridColumn headerText="% Uso" dataField="PercentualUso" textAlign="right" width="35" labelFunction="labelFunctionFormataValorUso"/>
+			<mx:DataGridColumn headerText="Saldo Atual" dataField="SaldoAtual" width="50" textAlign="right" labelFunction="labelFunctionFormataValorSaldo"/>
+		</mx:columns>
+	</mx:DataGrid>
+	
+	<s:BorderContainer left="10" right="10" top="411" height="59" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label id="lblTotalGasto" x="222" y="34" width="380" text="Valor Total Utilizado:"
+				 textAlign="right"/>
+		<s:Label id="lblTotalLimite" x="201" y="12" width="401" text="Valor Total Limite de Crédito:" textAlign="right"/>
+		<s:Label id="lblTotalUso" x="636" y="12" width="332" text="Total %Uso:" textAlign="right"/>
+		<s:Label id="lblTotalSaldo" x="625" y="34" width="343" text="Total Saldo Atual:" textAlign="right"/>
+		<s:Label id="lblTotalCartoes" x="10" y="12" width="193" text="Total Cartões:"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"/>
+		
+		<s:Button id="buttonGerarRelatorio" x="10" y="7" width="162" height="26"
+				  label="Gerar Relatório" click="GeraPdfRelacaoLimites()" focusColor="#30BD62"
+				  icon="@Embed('Icones/pdfIconVerde.png')" tabIndex="30"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

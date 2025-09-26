@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<s:Application xmlns:fx="http://ns.adobe.com/mxml/2009" 
+			   xmlns:s="library://ns.adobe.com/flex/spark" 
+			   xmlns:mx="library://ns.adobe.com/flex/mx" 
+			   width="419" height="422">
+	
+	<fx:Script source="ASAutenticaUsuarios.as"/>
+	<fx:Script source="../Menu/Menu.as"/>
+	<fx:Script source="../Funcoes/ASFuncoesBasicas.as"/>
+	<fx:Script source="../Icones/Icones.as"/>
+
+	<fx:Script>
+		<![CDATA[
+			public var contador:int = 0;
+		]]>
+	</fx:Script>
+	
+	<s:BorderContainer x="0" y="0" width="419" height="422" borderWeight="5" borderColor="#004600">
+		
+		<s:Image x="0" y="0" width="409" height="100%" scaleMode="stretch" smooth="true" id="ImagenPlanoFundo"
+				 source="Imagens/telaLoginFeiraNovo.png"/>
+	
+	<mx:Label x="88" y="146" text="Login:"/>
+	<s:TextInput id="inputLogin" x="136" y="144.55" width="147" keyUp="enterNextFocus(event)"/>				
+	<mx:Label x="83" y="176" text="Senha:"/>
+	<s:TextInput id="inputSenha" x="136" y="174.55" width="147" displayAsPassword="true"
+				 keyUp="enterNextFocus(event)"/>		
+		
+	<mx:Image x="319" y="135" source="@Embed('../Imagens/chave_login.png')"/>
+	
+	<s:Button x="164" y="210" height="26" label="Entrar" id="btnAutenticar"
+			  click="Autenticar(inputLogin.text, inputSenha.text)"
+			  icon="@Embed('../Icones/setaEntrar.png')">
+		<s:keyDown>
+			<![CDATA[
+			if (event.keyCode == 13 && contador==0) Autenticar(inputLogin.text, inputSenha.text);contador++
+			]]>
+		</s:keyDown>
+			
+	</s:Button>
+		
+	</s:BorderContainer>
+	
+</s:Application>

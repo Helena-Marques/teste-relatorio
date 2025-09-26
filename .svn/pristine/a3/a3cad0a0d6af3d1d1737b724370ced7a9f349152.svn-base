@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+			   xmlns:s="library://ns.adobe.com/flex/spark"
+			   xmlns:mx="library://ns.adobe.com/flex/mx"
+			   xmlns:ns="Funcoes.*" xmlns:Skins="Componentes.*"
+			   width="1000" height="555" close="TitleAlterarCadastroUsuario(event)"
+			   creationComplete="inicializa()" skinClass="spark.skins.spark.TitleWindowSkin"
+			   textAlign="left" xmlns:Skins1="Componentes.Skins.*"
+			   title.State1="CADASTRAR USUÁRIO PORTAL"
+			   title.editState="ALTERAR CADASTRO DE USUÁRIO PORTAL"
+			   cornerRadius="10">
+	
+	<fx:Script source="ASCadastroUsuariosPortal.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<Skins:states>
+		<s:State name="State1"/>
+		<s:State name="editState"/>
+	</Skins:states>
+	
+	<fx:Declarations>		
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:ArrayCollection id="ARStatusUsuario">
+			<fx:Object label="TODOS" data="T"/>
+			<fx:Object label="ATIVO" data="A"/>
+			<fx:Object label="BLOQUEADO" data="B"/>
+			<fx:Object label="CANCELADO" data="C"/>
+		</mx:ArrayCollection>
+		
+		<fx:Boolean id="nomeUsuarioIsValid"/>
+		<fx:Boolean id="loginIsValid"/>
+		<fx:Boolean id="emailIsValid"/>
+		<fx:Boolean id="senhaIsValid"/>
+		<fx:Boolean id="validadorEmailIsValid"/>
+		<fx:Boolean id="isvalidaCodigo"/>
+		<fx:Boolean id="formIsValid"/>
+		
+		<mx:StringValidator source="{inputNome}" id="stringValidatorNomeUsuario" property="text" requiredFieldError="O Campo Nome Completo é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputLogin}" id="stringValidatorLogin" property="text" requiredFieldError="O Campo Login é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:EmailValidator source="{inputEmail}"  property="text" requiredFieldError="Campo E-mail Obrigatório" id="emailValidador"
+						   missingAtSignError="O Campo E-mail deve conter @" missingPeriodInDomainError="Falta o final do seu E-mail. Ex: .com.br, .com, etc." />
+		
+		<mx:StringValidator source="{inputEmail}" id="stringValidatorEmail" property="text" requiredFieldError="O Campo E-mail é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputSenha}" id="stringValidatorSenha" property="text" requiredFieldError="O Campo Senha é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()" />
+
+	</fx:Declarations>
+	
+	<mx:Accordion id="acDadosUsuario" x="9.7" y="10.35" width="978" height="460">
+		
+		<s:NavigatorContent label="Dados Pessoais" width="100%" height="100%" icon="@Embed(source='Icones/dadosPessoaisAcesso.png')">
+			
+			<mx:Label x="48" y="11" text="Nome Completo:"/>
+			<s:TextInput id="inputNome" x="169" y="9.55" width="370"
+						 enabled="true" keyUp="enterNextFocus(event)" tabIndex="5"
+						 maxChars="30" change="nomeUsuarioIsValid=stringValidatorNomeUsuario.validate().type == 'valid', converteUpper(inputNome)"/>
+			
+			<mx:Label x="61" y="46" text="Login Usuário:"/>
+			<s:TextInput id="inputLogin" x="169" y="44.55" width="269" editable.editState="false"
+						 change="loginIsValid=stringValidatorLogin.validate().type == 'valid'"
+						 enabled="true" keyUp="enterNextFocus(event)" maxChars="30" tabIndex="8"
+						 enabled.editState="true"/>
+			
+			<mx:Label x="110" y="82" text="Senha:"/>
+			<s:TextInput id="inputSenha" x="169" y="80.55" tabIndex="10" maxChars="12"
+						 keyUp="enterNextFocus(event)"
+						 change="senhaIsValid=stringValidatorSenha.validate().type == 'valid'" />
+			
+			<mx:Label x="54" y="116" width="105" text="E-mail:" textAlign="right"/>
+			<s:TextInput id="inputEmail" x="169" y="114.55" width="370"
+						 enabled="true" keyUp="enterNextFocus(event)" tabIndex="12"
+						 maxChars="60" change="emailIsValid=emailValidador.validate().type == 'valid'"/>
+			
+			<mx:Label x="109" y="150" text="Status:"/>
+			<s:DropDownList id="comboStatus" x="169" y="148.45" width="183"
+							dataProvider="{ARStatusUsuario}" enabled="false"
+							keyUp="enterNextFocus(event)" tabIndex="13"
+							enabled.editState="true"
+							selectedIndex.State1="1"/>
+			
+			<mx:Label x="32" y="190" text="Filial Responsável:"/>
+			<s:DropDownList id="dropDowFilial" x="169" y="188.45" width="307"
+							creationComplete="BuscaFilialResponsavelGeracao()"
+							keyUp="enterNextTab(event,acDadosUsuario,gridSubMenusDisponiveis)" labelField="DescricaoFilial"
+							tabIndex="15"/>
+			
+		</s:NavigatorContent>
+		
+		<s:NavigatorContent width="100%" height="100%" enabled="{isvalidaCodigo}"
+							label="Permissões de Menus e SubMenus" icon="@Embed(source='Icones/acessoMenu.png')">
+		
+			<s:Panel x="10" y="10" width="248" height="190" title="Menus Disponíveis">
+
+				<mx:AdvancedDataGrid id="gridMenusDisponiveis" x="6" y="8" width="230" height="140"
+									 designViewDataType="tree">
+					<mx:columns>
+						<mx:AdvancedDataGridColumn dataField="DescricaoMenu" headerText="Menu"/>
+					</mx:columns>
+				</mx:AdvancedDataGrid>
+
+			</s:Panel>
+
+			<s:Panel x="10" y="206.95" width="248" height="190" title="Menus Autorizados">
+
+				<mx:AdvancedDataGrid id="gridMenusAutorizados" x="6" y="8" width="230" height="140"
+									 designViewDataType="tree">
+					<mx:columns>
+						<mx:AdvancedDataGridColumn dataField="DescricaoMenu" headerText="Menu"/>
+					</mx:columns>
+				</mx:AdvancedDataGrid>
+
+			</s:Panel>
+			
+			<s:Panel x="272" y="10" width="694" height="190" title="SubMenus Disponíveis">
+
+				<mx:AdvancedDataGrid id="gridSubMenusDisponiveis" x="6" y="8" width="675" height="140" designViewDataType="tree"
+									 allowMultipleSelection="true" dragEnabled="true" dropEnabled="true"
+									 dragDrop="dragDropDepRemoverSubMenu(event)" 
+									 toolTip="Arraste um ou mais SubMenus para dentro dos SubMenus Autorizados para inserir as autorizações.">
+					<mx:columns>
+						<mx:AdvancedDataGridColumn dataField="DescricaoMenu" headerText="Menu" width="175"/>
+						<mx:AdvancedDataGridColumn dataField="DescricaoSubMenu" headerText="SubMenu" width="500"/>
+					</mx:columns>
+				</mx:AdvancedDataGrid>
+
+			</s:Panel>
+			<s:Panel x="270" y="206.95" width="696" height="190" title="SubMenus Autorizados">
+
+				<mx:AdvancedDataGrid id="gridSubMenusAutorizados" x="6" y="8" width="675" height="140" designViewDataType="tree"
+									 allowMultipleSelection="true" dragEnabled="true" dropEnabled="true"
+									 dragDrop="dragDropDepAutorizarSubMenu(event)" 
+									 toolTip="Arraste um ou mais SubMenus para dentro dos SubMenus Disponíveis para remover as autorizações.">
+					<mx:columns>
+						<mx:AdvancedDataGridColumn dataField="DescricaoMenu" headerText="Menu" width="175"/>
+						<mx:AdvancedDataGridColumn dataField="DescricaoSubMenu" headerText="SubMenu" width="500"/>
+					</mx:columns>
+				</mx:AdvancedDataGrid>
+
+			</s:Panel>
+		
+		</s:NavigatorContent>
+		
+	</mx:Accordion>	
+	
+	<Skins:controlBarContent>
+		
+		<s:Button id="buttonCadastrar" includeIn="State1" height="26" label="Cadastar"
+				  click="validaCadastroUsuarioPortal()" enabled="{formIsValid}"
+				  icon="@Embed('Icones/cadastrarNovo.png')"/>
+		
+		<s:Button id="buttonLimpar" includeIn="State1" height="26" label="Limpar"
+				  click="limparCampos()" icon="@Embed('Icones/limparNovo.png')"/>
+		
+		<s:Button id="buttonAlterar" includeIn="editState" height="26" label="Alterar"
+				  click="validaEditarUsuarioPortal()" icon="@Embed('Icones/alterarVerde.png')"/>
+		
+	</Skins:controlBarContent>
+
+</Skins:PersonTitleWindow>

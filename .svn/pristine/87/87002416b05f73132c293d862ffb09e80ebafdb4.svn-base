@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009" 
+						 xmlns:s="library://ns.adobe.com/flex/spark" 
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin"
+						 close="FechaTela(event)" creationComplete="inicializa()"
+						 cornerRadius="10" title="REIMPRESSÃO CUPOM VENDA">
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<fx:Script source="ASReimpressaoVenda.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="47" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="5" y="17.9" text="Data Venda:"/>
+		<Skins1:Calendario id="dateFieldDataInicial" x="92" y="11.25" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="2"/>
+		<s:Label x="215" y="17.9" text="Número POS:"/>
+		<s:TextInput id="inputBina" x="307" y="11.85" width="162" keyDown="enterNextFocus(event)"
+					 maxChars="25" tabIndex="4" textAlign="right"/>
+		<s:Label x="476" y="17.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="518" y="11.85" width="51" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="6"
+					 text="00303" textAlign="right" focusOut="formataConveniada()"/>
+		<s:Label x="577" y="17.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="661" y="11.85" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="8"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		<s:Label x="743" y="17.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="822" y="11.85" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="10"  maxChars="2" restrict="0-9" focusOut="formataConveniada()"/>
+		<s:Button id="buttonConsultar" x="868" y="7.7" label="Consultar" click="validaConsulta()" keyDown="validaEnterVenda(event)"
+				  focusColor="#30BD62" icon="@Embed('../../Icones/procura.png')" tabIndex="30"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:DataGridColorido id="dataGridExtrato" x="10" y="61" width="978" height="403" dropShadowVisible="true" 
+							borderVisible="true" itemClick="chamaTelaReimprimeCupomVenda()" toolTip="Clique na Venda para Reimprimir o Cupom"
+							headerStyleName="headerStyle" styleName="dataGridRowStyle">
+		<Skins:columns>
+			<mx:DataGridColumn headerText="Data Lançamento" dataField="DataLancamento" editable="false" width="150" textAlign="center" resizable="true"/>
+			<mx:DataGridColumn headerText="Cartão" dataField="Cartao" editable="false" width="145" resizable="true" textAlign="center"/>
+			<mx:DataGridColumn headerText="Histórico" dataField="DescricaoHistorico" editable="false" width="80" resizable="true"/>
+			<mx:DataGridColumn headerText="Conveniada" dataField="NomeConveniada" editable="false" width="175" resizable="true" />
+			<mx:DataGridColumn headerText="Terminal" dataField="TerminalConveniada" editable="false" width="145" resizable="true" textAlign="center" />
+			<mx:DataGridColumn headerText="POS" dataField="NumeroDocumento" editable="false" width="100" resizable="true" textAlign="center" />
+			<mx:DataGridColumn headerText="Autorização" dataField="CodigoAutorizacao" editable="false" width="88" resizable="true" textAlign="center"/>			
+			<mx:DataGridColumn headerText="Valor" labelFunction="labelFunctionFormataValor" dataField="ValorLancamento" editable="false" width="90" textAlign="right"
+							   resizable="true"/>
+		</Skins:columns>			
+	</Skins:DataGridColorido>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"/>
+	</Skins:controlBarContent>
+</Skins:PersonTitleWindow>

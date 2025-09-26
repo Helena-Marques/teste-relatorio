@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009" 
+							   xmlns:s="library://ns.adobe.com/flex/spark" 
+							   xmlns:mx="library://ns.adobe.com/flex/mx" xmlns:Skins="Componentes.*" width="1000" height="556" 
+							   close="fechaTela()" creationComplete="inicializa();" title="CONSULTAR CÓDIGO CLIENTE"
+							   cornerRadius="10" skinClass="spark.skins.spark.TitleWindowSkin">
+	
+	<fx:Script source="ASFormConsultaCodigoCliente.as"/>
+	<fx:Script source="../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<mx:Accordion id="accConsultaCodigoCliente" x="10" y="10" width="978" height="459">
+		<s:NavigatorContent width="100%" height="100%" label="Consulta Código Cliente" icon="@Embed(source='Icones/dadosComplementares.png')">
+			
+			<s:Label x="10" y="13.95" text="Filial:"/>
+			<s:TextInput id="inputFilial" x="51" y="7.9" width="58" keyUp="enterNextFocus(event)"
+						 maxChars="6" restrict="0-9" tabIndex="2" text="000303" textAlign="right"
+						 toolTip="Digite o número da Filial" focusOut="formataFilial()"/>
+			
+			<s:Label x="117" y="13.9" text="Grupo Cliente:"/>
+			<s:DropDownList id="dropGrupoCliente" x="216" y="7.75" width="315"
+							creationComplete="BuscaGruposClientes()" keyDown="enterNextFocus(event)"
+							labelField="DescricaoGrupoCliente" tabIndex="6"/>
+			
+			<s:Label x="7" y="55" text="Nome Fantasia:"  fontWeight="bold"/>
+			<s:TextInput id="inputNomeCliente" x="116" y="48.988865" width="282" keyUp="enterNextFocus(event)"
+						 maxChars="15" tabIndex="13" change="converteUpper(inputNomeCliente)"/>
+			
+			<s:Label x="577" y="15" text="CNPJ:" fontWeight="bold"/>
+			<s:TextInput id="inputCnpj" x="620" y="7.95" width="151" keyUp="enterNextFocus(event)"
+						 maxChars="14" restrict="0-9" tabIndex="15"/>
+			
+			<s:Button id="buttonConsultar" click="BuscaClientes()" x="418" y="45.849987" label="Consultar" icon="@Embed('Icones/procura.png')"/>
+			
+			<mx:DataGrid x="10" y="78" width="956" id="dataGridConsultaCliente" height="348" itemClick="RetornaCodigoCliente()" keyDown="RetornaInformacoesCodigoCliente(event)"
+						 toolTip="Clique sobre o Cliente desejado para selecionar" styleName="DefaultModel" dropShadowVisible="true" borderVisible="true">
+				<mx:columns>
+					<mx:DataGridColumn headerText="Código" dataField="TerminalCliente" editable="false" width="40" textAlign="center"/>
+					<mx:DataGridColumn headerText="Razão Social" dataField="RazaoSocial" editable="false" width="155" textAlign="left"/>
+					<mx:DataGridColumn headerText="Nome Fantasia" dataField="NomeCliente" editable="false" width="125"/>
+					<mx:DataGridColumn headerText="CNPJ" dataField="CnpjCliente" editable="false" width="70" textAlign="center"/>
+					<mx:DataGridColumn headerText="Plano" dataField="PlanoCliente" editable="false" width="30" textAlign="center"/>
+					<mx:DataGridColumn headerText="Status" dataField="DescricaoStatusCli" editable="false" width="50" textAlign="center"/>
+				</mx:columns>
+			</mx:DataGrid>							
+			
+		</s:NavigatorContent>
+	</mx:Accordion>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../Icones/limparNovo.png')" tabIndex="300"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

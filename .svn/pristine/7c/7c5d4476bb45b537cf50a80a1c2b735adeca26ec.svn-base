@@ -1,0 +1,27 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Filial")]
+	
+	public class Filial extends Endereco
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Filial";
+		
+		private var _filialResponsavel:Number;
+		public function get FilialResponsavel():Number { return this. _filialResponsavel }		
+		public function set FilialResponsavel(valor:Number):void { this._filialResponsavel = valor; }
+		
+		private var _codigoFilial:Number;
+		public function get CodigoFilial():Number { return this. _codigoFilial }		
+		public function set CodigoFilial(valor:Number):void { this._codigoFilial = valor; }
+		
+		private var _descricaoFilial:String;
+		public function get DescricaoFilial():String { return this. _descricaoFilial }		
+		public function set DescricaoFilial(valor:String):void { this._descricaoFilial = valor; }
+
+		public function Filial()
+		{
+			FilialResponsavel = 0;
+			CodigoFilial = 0;
+		}
+	}
+}

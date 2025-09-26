@@ -1,0 +1,147 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Filial;
+import Mapeamento.Usuario;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.preloaders.DownloadProgressBar;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputFilialInicial.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+protected function fechaGeracaoCartao(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataGeracao():void
+{
+	if (inputFilialInicial.text.length > 0)
+	{
+		inputFilialInicial.text = lPad(inputFilialInicial.text,"0",6);
+	}
+	
+	if (inputFilialFinal.text.length > 0)
+	{
+		inputFilialFinal.text = lPad(inputFilialFinal.text,"0",6);
+	}
+	
+	if (inputClienteInicial.text.length > 0)
+	{
+		inputClienteInicial.text = lPad(inputClienteInicial.text,"0",6);
+	}
+	
+	if (inputClienteFinal.text.length > 0)
+	{
+		inputClienteFinal.text = lPad(inputClienteFinal.text,"0",6);
+	}
+	
+	if (inputCartaoInicial.text.length > 0)
+	{
+		inputCartaoInicial.text = lPad(inputCartaoInicial.text,"0",8);
+	}
+	
+	if (inputCartaoFinal.text.length > 0)
+	{
+		inputCartaoFinal.text = lPad(inputCartaoFinal.text,"0",8);
+	}
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaFilialResponsavelGeracao():void
+{	
+	var geracao:Filial 	= new Filial;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Filial","buscaFilialRensponsavelGeracao",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGeracao:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropDowFilial.dataProvider = arrayGeracao;
+			
+			for each (var geracao:Filial in arrayGeracao)
+			{
+				if (geracao.FilialResponsavel == detalhesUsuario.FilialResponsavel)
+				{
+					dropDowFilial.selectedItem = geracao;
+					return;
+				}
+			}
+		}
+	},geracao);
+}
+
+/*************** METODO PARA GERAR OS ARQUIVOS DE CARTÕES ***************/
+public function gerarArquivoCartoes():void
+{		
+	// condição para que todos os campos estejam preenchidos
+	if (dropDowFilial.selectedIndex > -1 && inputFilialInicial.text.length > 0 
+		&& inputFilialFinal.text.length > 0 && inputClienteInicial.text.length > 0 && inputClienteFinal.text.length > 0
+		&& inputCartaoInicial.text.length > 0 && inputCartaoFinal.text.length > 0)
+	{
+		var usuario:Usuario = getDetalhesUsuarioFromForm();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","gerarArquivosCartoes",function(evt:ResultEvent):void
+		{
+			if (evt.result != null)
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,null,IconOk);
+			}
+		},usuario);
+	}
+	else
+	{
+		Alert.show("Existem campos não preenchidos. Por favor, verifique para prosseguir com a Geração de Cartões","Alerta",4,null,null,IconAlert);
+	}
+}
+
+private function getDetalhesUsuarioFromForm():Usuario
+{	
+	detalhesUsuario.FilialResponsavel		= (dropDowFilial.selectedItem as Filial).FilialResponsavel;
+	detalhesUsuario.FilialCliente    		= Number(inputFilialInicial.text);
+	detalhesUsuario.FilialClienteFinal 		= Number(inputFilialFinal.text);
+	detalhesUsuario.CodigoCliente			= Number(inputClienteInicial.text);
+	detalhesUsuario.CodigoClienteFinal		= Number(inputClienteFinal.text);
+	detalhesUsuario.CodigoUsuario			= Number(inputCartaoInicial.text);
+	detalhesUsuario.CodigoUsuarioFinal		= Number(inputCartaoFinal.text);
+	
+	return detalhesUsuario;
+}
+/**************************************************************************/

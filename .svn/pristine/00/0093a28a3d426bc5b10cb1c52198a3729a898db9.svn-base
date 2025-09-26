@@ -1,0 +1,26 @@
+//parei criando o componente alert
+
+package Componentes
+{
+	import Componentes.Skins.PersonAlertSkin;
+	
+	import mx.controls.Alert;
+	import mx.events.FlexEvent;
+	import mx.utils.OnDemandEventDispatcher;
+	
+	[Style(name="image",type="*")]
+	
+	public class PersonAlert extends Alert
+	{		
+		public function PersonAlert()
+		{
+			this.addEventListener(FlexEvent.CREATION_COMPLETE, onComplete); 
+			super();
+		}
+		
+		private function onComplete(event:FlexEvent):void
+		{
+			this.setStyle("skinClass",Class(PersonAlertSkin);
+		}
+	}
+}

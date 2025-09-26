@@ -1,0 +1,1531 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Usuario : Cliente
+    {
+        private string _cartao;
+
+        public string Cartao
+        {
+            get { return _cartao; }
+            set { _cartao = value; }
+        }
+
+        private int _codigoUsuario;
+
+        public int CodigoUsuario
+        {
+            get { return _codigoUsuario; }
+            set { _codigoUsuario = value; }
+        }
+
+        private int _codigoUsuarioFinal;
+
+        public int CodigoUsuarioFinal
+        {
+            get { return _codigoUsuarioFinal; }
+            set { _codigoUsuarioFinal = value; }
+        }
+
+        private string _sequenciaUsuario;
+
+        public string SequenciaUsuario
+        {
+            get { return _sequenciaUsuario; }
+            set { _sequenciaUsuario = value; }
+        }
+
+        private string _digitoUsuario;
+
+        public string DigitoUsuario
+        {
+            get { return _digitoUsuario; }
+            set { _digitoUsuario = value; }
+        }
+
+        private int _numeroVia;
+
+        public int NumeroVia
+        {
+            get { return _numeroVia; }
+            set { _numeroVia = value; }
+        }
+
+        private string _viaAtiva;
+
+        public string ViaAtiva
+        {
+            get { return _viaAtiva; }
+            set { _viaAtiva = value; }
+        }
+
+        private string _nomeCompleto;
+
+        public string NomeCompleto
+        {
+            get { return _nomeCompleto; }
+            set { _nomeCompleto = value; }
+        }
+
+        private string _nomeCartao;
+
+        public string NomeCartao
+        {
+            get { return _nomeCartao; }
+            set { _nomeCartao = value; }
+        }
+
+        private string _matricula;
+
+        public string Matricula
+        {
+            get { return _matricula; }
+            set { _matricula = value; }
+        }
+
+        private string _cpf;
+
+        public string Cpf
+        {
+            get { return _cpf; }
+            set { _cpf = value; }
+        }
+
+        private string _descricaoStatusUsuario;
+
+        public string DescricaoStatusUsuario
+        {
+            get { return _descricaoStatusUsuario; }
+            set { _descricaoStatusUsuario = value; }
+        }
+
+        private string _statusUsuario;
+
+        public string StatusUsuario
+        {
+            get { return _statusUsuario; }
+            set { _statusUsuario = value; }
+        }
+
+        private string _dataCancelamentoCartao;
+
+        public string DataCancelamentoCartao
+        {
+            get { return _dataCancelamentoCartao; }
+            set { _dataCancelamentoCartao = value; }
+        }
+
+        private double _valorGastos;
+
+        public double ValorGastos
+        {
+            get { return _valorGastos; }
+            set { _valorGastos = value; }
+        }
+
+        private double _limiteCredito;
+
+        public double LimiteCredito
+        {
+            get { return _limiteCredito; }
+            set { _limiteCredito = value; }
+        }
+
+        private string _rg;
+
+        public string Rg
+        {
+            get { return _rg; }
+            set { _rg = value; }
+        }
+
+        private string _orgaoExp;
+
+        public string OrgaoExp
+        {
+            get { return _orgaoExp; }
+            set { _orgaoExp = value; }
+        }
+
+        private string _foneContato;
+
+        public string FoneContato
+        {
+            get { return _foneContato; }
+            set { _foneContato = value; }
+        }
+
+        private string _emailUsuario;
+
+        public string EmailUsuario
+        {
+            get { return _emailUsuario; }
+            set { _emailUsuario = value; }
+        }
+
+        private double _saldoAtual;
+
+        public double SaldoAtual
+        {
+            get { return _saldoAtual; }
+            set { _saldoAtual = value; }
+        }
+
+        private string _saldoParcelado;
+
+        public string SaldoParcelado
+        {
+            get { return _saldoParcelado; }
+            set { _saldoParcelado = value; }
+        }
+
+        private string _limiteCreditoFormatado;
+
+        public string LimiteCreditoFormatado
+        {
+            get { return _limiteCreditoFormatado; }
+            set { _limiteCreditoFormatado = value; }
+        }
+
+        private string _centroCusto;
+
+        public string CentroCusto
+        {
+            get { return _centroCusto; }
+            set { _centroCusto = value; }
+        }
+
+        private string _descricaoCentroCusto;
+
+        public string DescricaoCentroCusto
+        {
+            get { return _descricaoCentroCusto; }
+            set { _descricaoCentroCusto = value; }
+        }
+
+        private string _dataNascimento;
+
+        public string DataNascimento
+        {
+            get { return _dataNascimento; }
+            set { _dataNascimento = value; }
+        }
+
+        private string _estadoCivil;
+
+        public string EstadoCivil
+        {
+            get { return _estadoCivil; }
+            set { _estadoCivil = value; }
+        }
+
+        private int _qtdUsuarios;
+
+        public int QtdUsuarios
+        {
+            get { return _qtdUsuarios; }
+            set { _qtdUsuarios = value; }
+        }
+
+        private string _nomeResponsavel1;
+
+        public string NomeResponsavel1
+        {
+            get { return _nomeResponsavel1; }
+            set { _nomeResponsavel1 = value; }
+        }
+
+        private string _nomeResponsavel2;
+
+        public string NomeResponsavel2
+        {
+            get { return _nomeResponsavel2; }
+            set { _nomeResponsavel2 = value; }
+        }
+
+        private string _nomeResponsavel3;
+
+        public string NomeResponsavel3
+        {
+            get { return _nomeResponsavel3; }
+            set { _nomeResponsavel3 = value; }
+        }
+
+        private string _nomeResponsavel4;
+
+        public string NomeResponsavel4
+        {
+            get { return _nomeResponsavel4; }
+            set { _nomeResponsavel4 = value; }
+        }
+
+        private string _matriculaResponsavel1;
+
+        public string MatriculaResponsavel1
+        {
+            get { return _matriculaResponsavel1; }
+            set { _matriculaResponsavel1 = value; }
+        }
+
+        private string _matriculaResponsavel2;
+
+        public string MatriculaResponsavel2
+        {
+            get { return _matriculaResponsavel2; }
+            set { _matriculaResponsavel2 = value; }
+        }
+
+        private string _matriculaResponsavel3;
+
+        public string MatriculaResponsavel3
+        {
+            get { return _matriculaResponsavel3; }
+            set { _matriculaResponsavel3 = value; }
+        }
+
+        private string _matriculaResponsavel4;
+
+        public string MatriculaResponsavel4
+        {
+            get { return _matriculaResponsavel4; }
+            set { _matriculaResponsavel4 = value; }
+        }
+
+        private string _cpfResponsavel1;
+
+        public string CpfResponsavel1
+        {
+            get { return _cpfResponsavel1; }
+            set { _cpfResponsavel1 = value; }
+        }
+
+        private string _cpfResponsavel2;
+
+        public string CpfResponsavel2
+        {
+            get { return _cpfResponsavel2; }
+            set { _cpfResponsavel2 = value; }
+        }
+
+        private string _cpfResponsavel3;
+
+        public string CpfResponsavel3
+        {
+            get { return _cpfResponsavel3; }
+            set { _cpfResponsavel3 = value; }
+        }
+
+        private string _cpfResponsavel4;
+
+        public string CpfResponsavel4
+        {
+            get { return _cpfResponsavel4; }
+            set { _cpfResponsavel4 = value; }
+        }
+
+        private string _observacaoResponsavel1;
+
+        public string ObservacaoResponsavel1
+        {
+            get { return _observacaoResponsavel1; }
+            set { _observacaoResponsavel1 = value; }
+        }
+
+        private string _observacaoResponsavel2;
+
+        public string ObservacaoResponsavel2
+        {
+            get { return _observacaoResponsavel2; }
+            set { _observacaoResponsavel2 = value; }
+        }
+
+        private string _observacaoResponsavel3;
+
+        public string ObservacaoResponsavel3
+        {
+            get { return _observacaoResponsavel3; }
+            set { _observacaoResponsavel3 = value; }
+        }
+
+        private string _observacaoResponsavel4;
+
+        public string ObservacaoResponsavel4
+        {
+            get { return _observacaoResponsavel4; }
+            set { _observacaoResponsavel4 = value; }
+        }
+
+        private string _codigoLogistica;
+
+        public string CodigoLogistica
+        {
+            get { return _codigoLogistica; }
+            set { _codigoLogistica = value; }
+        }
+
+        private Int64 _codigoLotacao1;
+
+        public Int64 CodigoLotacao1
+        {
+            get { return _codigoLotacao1; }
+            set { _codigoLotacao1 = value; }
+        }
+
+        private Int64 _codigoLotacao2;
+
+        public Int64 CodigoLotacao2
+        {
+            get { return _codigoLotacao2; }
+            set { _codigoLotacao2 = value; }
+        }
+
+        private Int64 _codigoLotacao3;
+
+        public Int64 CodigoLotacao3
+        {
+            get { return _codigoLotacao3; }
+            set { _codigoLotacao3= value; }
+        }
+
+        private string _nomeLotacao1;
+
+        public string NomeLotacao1
+        {
+            get { return _nomeLotacao1; }
+            set { _nomeLotacao1 = value; }
+        }
+
+        private string _nomeLotacao2;
+
+        public string NomeLotacao2
+        {
+            get { return _nomeLotacao2; }
+            set { _nomeLotacao2 = value; }
+        }
+
+        private string _nomeLotacao3;
+
+        public string NomeLotacao3
+        {
+            get { return _nomeLotacao3; }
+            set { _nomeLotacao3 = value; }
+        }
+
+        private string _validaCpf;
+
+        public string ValidaCpf
+        {
+            get { return _validaCpf; }
+            set { _validaCpf = value; }
+        }
+
+        private string _tipoUnidade;
+
+        public string TipoUnidade
+        {
+            get { return _tipoUnidade; }
+            set { _tipoUnidade = value; }
+        }
+
+        private string _dataGeracaoCartao;
+
+        public string DataGeracaoCartao
+        {
+            get { return _dataGeracaoCartao; }
+            set { _dataGeracaoCartao = value; }
+        }
+
+        private string _dataAtivacaoCartao;
+
+        public string DataAtivacaoCartao
+        {
+            get { return _dataAtivacaoCartao; }
+            set { _dataAtivacaoCartao = value; }
+        }
+
+        private string _usuarioCadastroCartao;
+
+        public string UsuarioCadastroCartao
+        {
+            get { return _usuarioCadastroCartao; }
+            set { _usuarioCadastroCartao = value; }
+        }
+
+        private string _usuarioAlteracaoCartao;
+
+        public string UsuarioAlteracaoCartao
+        {
+            get { return _usuarioAlteracaoCartao; }
+            set { _usuarioAlteracaoCartao = value; }
+        }
+
+        private string _dataUltimaAtualizacaoCartao;
+
+        public string DataUltimaAtualizacaoCartao
+        {
+            get { return _dataUltimaAtualizacaoCartao; }
+            set { _dataUltimaAtualizacaoCartao = value; }
+        }
+
+        private string _senhaCartao;
+
+        public string SenhaCartao
+        {
+            get { return _senhaCartao; }
+            set { _senhaCartao = value; }
+        }
+
+        private string _controleLogistica;
+
+        public string ControleLogistica
+        {
+            get { return _controleLogistica; }
+            set { _controleLogistica = value; }
+        }
+
+        private string _validaCartao;
+
+        public string ValidaCartao
+        {
+            get { return _validaCartao; }
+            set { _validaCartao = value; }
+        }
+
+        public string _dataInicialPlano;
+
+        public string DataInicialPlano
+        {
+            get { return _dataInicialPlano; }
+            set { _dataInicialPlano = value; }
+        }
+
+        private string _dataFinalPlano;
+
+        public string DataFinalPlano
+        {
+            get { return _dataFinalPlano; }
+            set { _dataFinalPlano = value; }
+        }
+
+        private double _percentualUso;
+
+        public double PercentualUso
+        {
+            get { return _percentualUso; }
+            set { _percentualUso = value; }
+        }
+
+        private double _valorTransacoes;
+
+        public double ValorTransacoes
+        {
+            get { return _valorTransacoes; }
+            set { _valorTransacoes = value; }
+        }
+
+        private double _valorTotalLimite;
+
+        public double ValorTotalLimite
+        {
+            get { return _valorTotalLimite; }
+            set { _valorTotalLimite = value; }
+        }
+
+        private double _valorTotalSaldo;
+
+        public double ValorTotalSaldo
+        {
+            get { return _valorTotalSaldo; }
+            set { _valorTotalSaldo = value; }
+        }
+
+        private double _valorTotalPercentualUso;
+
+        public double ValorTotalPercentualUso
+        {
+            get { return _valorTotalPercentualUso; }
+            set { _valorTotalPercentualUso = value; }
+        }
+
+        /// <summary>
+        /// Médoto para validar o CPF do novo cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string verificarValidacaoCpf(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_CPF('" + _usuario.Cpf + "') VALIDA FROM DUAL";
+
+                ValidaCpf = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaCpf;
+        }
+
+        /// <summary>
+        /// Método para validar o e-mail digitado
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string verificaEmail(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_E_MAIL('" + _usuario.EmailUsuario + "') FROM DUAL ";
+
+                ValidaEmail = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaEmail;
+        }
+
+        /// <summary>
+        /// Método para gerar o código do novo cartão a ser inserido
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoCartao(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT FUN_PROXIMO_CODIGO_CRT CODIGO FROM FEI_USUARIOS ";
+                
+                CodigoUsuario = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+           
+            return this.CodigoUsuario;
+        }
+
+        /// <summary>
+        /// Método para buscar a filial responsavel
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public int BuscaFilialResponsavel(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT FILIAL_RESPONSAVEL FROM FEI_FILIAIS WHERE CODIGO = '" + _usuario.FilialCliente + "' ";
+
+                FilialResponsavel = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return FilialResponsavel;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Cartao
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string InserirCadastroCartao(Usuario _usuario)
+        {
+            int alterados = 0;
+            string mensagem = "Erro ao Cadastrar Cartão";
+
+            // método para validar o CPF do usuário
+            this.verificarValidacaoCpf(_usuario);
+
+            // método para validar o E-mail do Usuário do cartão caso seja digitado
+            if (_usuario.EmailUsuario != "" && _usuario.EmailUsuario != null)
+            {
+                this.verificaEmail(_usuario);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                if (this.ValidaCpf != "TRUE")
+                {
+                    mensagem = "O CPF do Usuário do novo Cartão é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL do Usuário do novo Cartão é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else
+                {
+                    string sql = "INSERT INTO FEI_USUARIOS (CODIGO, FILIAL_USUARIO, CLIENTE, SEQUENCIA, FILIAL_RESPONSAVEL, FILIAL_RECEITA, CLIENTE_RESPONSAVEL, SEQUENCIA_RESPONSAVEL, NOME_COMPLETO, NOME_CARTAO, SENHA, MATRICULA, CPF, RG, ORGAO_EXPEDIDOR, SEXO, ESTADO_CIVIL, DATA_NASCIMENTO, EMAIL, CODIGO_LOTACAO1, NOME_LOTACAO1, CODIGO_LOTACAO2, NOME_LOTACAO2, CODIGO_LOTACAO3, NOME_LOTACAO3, CODIGO_LOGISTICA, LIMITE_CREDITO, ULTIMA_ATUALIZACAO, USUARIO, SALDO_ATUAL, STATUS, NUMERO_VIA, VIA_ATIVA, OBSERVACAO, NOME_RESPONSAVEL1, CPF_RESPONSAVEL1, MAT_RESPONSAVEL1, OBS_RESPONSAVEL1, NOME_RESPONSAVEL2, CPF_RESPONSAVEL2, MAT_RESPONSAVEL2, OBS_RESPONSAVEL2, NOME_RESPONSAVEL3, CPF_RESPONSAVEL3, MAT_RESPONSAVEL3, OBS_RESPONSAVEL3, NOME_RESPONSAVEL4, CPF_RESPONSAVEL4, MAT_RESPONSAVEL4, OBS_RESPONSAVEL4, USUARIO_CADASTRO) VALUES ('" + this.buscaProximoCodigoCartao(_usuario) + "', '" + _usuario.FilialCliente + "', '" + _usuario.CodigoCliente + "', 0, '" + this.BuscaFilialResponsavel(_usuario) + "', '" + this.BuscaFilialResponsavel(_usuario) + "', '" + _usuario.CodigoCliente + "', 0, TRIM(SUBSTR(FUN_REMOVE_ACENTOS(UPPER('" + _usuario.NomeCompleto + "')),0,50)), TRIM(SUBSTR(FUN_REMOVE_ACENTOS(FUN_NOME_CARTAO_FEIRA('" + _usuario.NomeCompleto + "')),0,40)), FUN_ALEATORIO(), TRIM(SUBSTR('" + _usuario.Matricula + "',0,20)), TRIM(LPAD('" + _usuario.Cpf + "',11,0)), TRIM(SUBSTR('" + _usuario.Rg + "',0,20)), TRIM(SUBSTR('" + _usuario.OrgaoExp + "',0,6)), 'M', 'S', TRIM(TO_DATE('" + _usuario.DataNascimento + "','DD/MM/RRRR')), TRIM(SUBSTR('" + _usuario.EmailUsuario + "',0,300)), TRIM(SUBSTR('" + _usuario.CodigoLotacao1 + "',0,11)), TRIM(UPPER(SUBSTR(FUN_REMOVE_ACENTOS('" +_usuario.NomeLotacao1 + "'),0,50))), TRIM(SUBSTR('" + _usuario.CodigoLotacao2 + "',0,11)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao2 +"')),0,50)), TRIM(SUBSTR('" + _usuario.CodigoLotacao3 + "',0,11)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao3 + "')),0,50)), TRIM(SUBSTR('" +_usuario.CodigoLogistica + "',0,50)), TRIM('" + _usuario.LimiteCredito + "'), SYSDATE, FUN_REMOVE_ACENTOS('" +_usuario.NomeUsuario + "'), 0, 'E', 1, 'S', TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.Observacao + "')),0,300)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel1 + "')),0,50)), TRIM(LPAD('" + _usuario.CpfResponsavel1 + "',11,0)), TRIM(SUBSTR('" + _usuario.MatriculaResponsavel1 + "',0,20)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel1 + "')),0,200)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" +_usuario.NomeResponsavel2 + "')),0,50)), TRIM(LPAD('" + _usuario.CpfResponsavel2 + "',11,0)), TRIM(SUBSTR('" + _usuario.MatriculaResponsavel2 + "',0,20)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel2 + "')),0,200)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel3 + "')),0,50)), TRIM(LPAD('" + _usuario.CpfResponsavel3 + "',11,0)), TRIM(SUBSTR('" +_usuario.MatriculaResponsavel3 + "',0,20)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel3 + "')),0,200)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" +_usuario.NomeResponsavel4 + "')),0,50)), TRIM(LPAD('" + _usuario.CpfResponsavel4 + "',11,0)), TRIM(SUBSTR('" +_usuario.MatriculaResponsavel4 + "',0,20)), TRIM(SUBSTR(UPPER(FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel4 + "')),0,200)), FUN_REMOVE_ACENTOS('" +_usuario.NomeUsuario + "') )";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+            
+            if (alterados > 0)
+            {
+                mensagem = "Cartão Cadastrado com Sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// Metodo Para Buscar os Cartões na tela de Consulta Cartões
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns>List Usuario</Usuario></returns>
+        public List<Usuario> BuscaCartoes(Usuario _usuario)
+        {
+            List<Usuario> _lista = new List<Usuario>();
+
+            string sql = "SELECT USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, '3603 28'||SUBSTR(LPAD(USU.CODIGO,8,0),1,2)||' '||SUBSTR(LPAD(USU.CODIGO,8,0),3,4)||' '|| SUBSTR(LPAD(USU.CODIGO,8,0),7,2)|| USU.SEQUENCIA||USU.DIGITO CARTAO, USU.NOME_COMPLETO, USU.NOME_CARTAO, USU.MATRICULA, SUBSTR(USU.CPF,1,3)||'.'||SUBSTR(USU.CPF,4,3)||'.'||SUBSTR(USU.CPF,7,3)||'-'||SUBSTR(USU.CPF,10,2) CPF, DECODE(USU.STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','S','SINISTRO','E','EM ANÁLISE','D','DESISTÊNCIA') DESCRICAO_STATUS, USU.SEQUENCIA, USU.DIGITO, USU.NUMERO_VIA, USU.VIA_ATIVA, USU.STATUS STATUS_USU, TRUNC(USU.DATA_GERACAO_CARTAO) DATA_GERACAO_CARTAO, NVL(USU.LIMITE_CREDITO,0) LIMITE_CREDITO, NVL(DECODE(USU.STATUS,'C',0,USU.SALDO_ATUAL),0) SALDO_ATUAL, FUN_NOME_CLIENTE_FEIRA(USU.FILIAL_USUARIO, USU.CLIENTE) NOME_CLIENTE FROM FEI_USUARIOS USU WHERE USU.FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) ";
+
+            #region ifs
+
+            if (_usuario.CodigoCliente != 0)
+            {
+                sql = sql + " AND USU.CLIENTE = LPAD('" + _usuario.CodigoCliente + "',6,0) ";
+            }
+
+            if (_usuario.CodigoUsuario != 0)
+            {
+                sql = sql + " AND USU.CODIGO = LPAD('" + _usuario.CodigoUsuario + "',8,0) ";
+            }
+
+            if (_usuario.SequenciaUsuario != "" && _usuario.SequenciaUsuario != null)
+            {
+                sql = sql + " AND USU.SEQUENCIA = '" + _usuario.SequenciaUsuario + "' ";
+            }
+
+            if (_usuario.DigitoUsuario != null)
+            {
+                sql = sql + " AND USU.DIGITO = '" + _usuario.DigitoUsuario + "' ";
+            }
+
+            if (_usuario.NomeCompleto != "" && _usuario.NomeCompleto != null)
+            {
+                sql = sql + " AND USU.NOME_COMPLETO LIKE UPPER('" + _usuario.NomeCompleto + '%' + "')";
+            }
+
+            if (_usuario.Matricula != "" && _usuario.Matricula != null)
+            {
+                sql = sql + " AND USU.MATRICULA = '" + _usuario.Matricula + "'";
+            }
+
+            if (_usuario.Cpf != "" && _usuario.Cpf != null)
+            {
+                sql = sql + " AND USU.CPF = '" + _usuario.Cpf + "'";
+            }
+
+            if (_usuario.StatusUsuario != "T")
+            {
+                sql = sql + " AND USU.STATUS = '" + _usuario.StatusUsuario + "'";
+            }
+
+            sql = sql + " ORDER BY USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.NOME_COMPLETO";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+                
+                if (dr.HasRows)
+                {
+                    int cont = 0;
+                    while (dr.Read())
+                    {
+                        Usuario newUsuario = new Usuario();
+
+                        newUsuario.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                        newUsuario.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                        newUsuario.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                        newUsuario.Cartao = dr["CARTAO"].ToString();
+                        newUsuario.NomeCompleto = dr["NOME_COMPLETO"].ToString();
+                        newUsuario.Matricula = dr["MATRICULA"].ToString();
+                        newUsuario.Cpf = dr["CPF"].ToString();
+                        newUsuario.DescricaoStatusUsuario = dr["DESCRICAO_STATUS"].ToString();
+                        newUsuario.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                        newUsuario.NumeroVia = int.Parse(dr["NUMERO_VIA"].ToString());
+                        newUsuario.DigitoUsuario = dr["DIGITO"].ToString();
+                        newUsuario.ViaAtiva = dr["VIA_ATIVA"].ToString();
+                        newUsuario.StatusUsuario = dr["STATUS_USU"].ToString();
+                        newUsuario.DataGeracaoCartao = dr["DATA_GERACAO_CARTAO"].ToString();
+                        newUsuario.LimiteCredito = double.Parse(dr["LIMITE_CREDITO"].ToString());
+                        newUsuario.SaldoAtual = double.Parse(dr["SALDO_ATUAL"].ToString());
+                        newUsuario.NomeCliente = dr["NOME_CLIENTE"].ToString();
+
+                        cont++;
+
+                        newUsuario.QtdUsuarios = cont;
+
+                        _lista.Add(newUsuario);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para consulta os dados do cartão
+        /// </summary>
+        /// <param name="retorno"></param>
+        /// <returns></returns>
+        public Usuario ConsultaCodigoCartao(Usuario retorno)
+        {
+            try
+            {
+                string sql =
+                    "SELECT USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.SEQUENCIA, USU.DIGITO, USU.NUMERO_VIA, USU.VIA_ATIVA, '3603 28'||SUBSTR(LPAD(USU.CODIGO,8,0),1,2)||' '||SUBSTR(LPAD(USU.CODIGO,8,0),3,4)||' '|| SUBSTR(LPAD(USU.CODIGO,8,0),7,2)|| USU.SEQUENCIA||USU.DIGITO CARTAO, USU.NOME_COMPLETO, USU.NOME_CARTAO, LPAD(USU.CPF,11,0) CPF, USU.MATRICULA, TO_CHAR(USU.DATA_NASCIMENTO,'DD/MM/YYYY') DATA_NASCIMENTO, USU.RG, USU.ORGAO_EXPEDIDOR, USU.EMAIL, USU.OBSERVACAO, NVL(USU.LIMITE_CREDITO,0) LIMITE_CREDITO, USU.STATUS, DECODE(USU.STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','S','SINISTRO','E','EM ANÁLISE','D','DESISTÊNCIA') DESCRICAO_STATUS, USU.NOME_RESPONSAVEL1, USU.NOME_RESPONSAVEL2 , USU.NOME_RESPONSAVEL3, USU.NOME_RESPONSAVEL4, USU.CPF_RESPONSAVEL1, USU.CPF_RESPONSAVEL2, USU.CPF_RESPONSAVEL3, USU.CPF_RESPONSAVEL4, USU.MAT_RESPONSAVEL1, USU.MAT_RESPONSAVEL2, USU.MAT_RESPONSAVEL3, USU.MAT_RESPONSAVEL4, USU.OBS_RESPONSAVEL1, USU.OBS_RESPONSAVEL2, USU.OBS_RESPONSAVEL3, USU.OBS_RESPONSAVEL4, USU.CODIGO_LOGISTICA, NVL(USU.CODIGO_LOTACAO1,0) CODIGO_LOTACAO1, NVL(USU.CODIGO_LOTACAO2,0) CODIGO_LOTACAO2, NVL(USU.CODIGO_LOTACAO3,0) CODIGO_LOTACAO3, USU.NOME_LOTACAO1, USU.NOME_LOTACAO2, USU.NOME_LOTACAO3, CLI.NOME, CLI.NOME_FANTASIA, DECODE(LENGTH(CLI.CGC_CPF),11,SUBSTR(CLI.CGC_CPF,1,3)||'.'||SUBSTR(CLI.CGC_CPF,4,3)||'.'||SUBSTR(CLI.CGC_CPF,7,3)||'-'||SUBSTR(CLI.CGC_CPF,10,2),14,SUBSTR(CLI.CGC_CPF,1,2)||'.'||SUBSTR(CLI.CGC_CPF,3,3)||'.'||SUBSTR(CLI.CGC_CPF,6,3)||'/'||SUBSTR(CLI.CGC_CPF,9,4)||'-'||SUBSTR(CLI.CGC_CPF,13,2)) CNPJ, CLI.PLANO_FECHAMENTO, USU.DATA_GERACAO_CARTAO DATA_GERACAO_CARTAO, USU.DATA_ATIVACAO_CARTAO DATA_ATIVACAO_CARTAO, USU.USUARIO_CADASTRO, USU.USUARIO USUARIO_ALTERACAO, USU.ULTIMA_ATUALIZACAO ULTIMA_ATUALIZACAO, USU.SENHA, NVL(DECODE(USU.STATUS,'C',0,USU.SALDO_ATUAL),0) SALDO_ATUAL FROM FEI_USUARIOS USU, FEI_CLIENTES CLI WHERE USU.FILIAL_USUARIO = CLI.FILIAL AND USU.CLIENTE = CLI.CODIGO AND USU.FILIAL_USUARIO = LPAD('" + retorno.FilialCliente + "',6,0) AND USU.CLIENTE = LPAD('" + retorno.CodigoCliente + "',6,0) AND USU.CODIGO = LPAD('" + retorno.CodigoUsuario + "',8,0) AND USU.SEQUENCIA = '" + retorno.SequenciaUsuario + "'";
+
+                sql = sql + " ORDER BY USU.NOME_COMPLETO";
+                
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        retorno.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                        retorno.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                        retorno.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                        retorno.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                        retorno.DigitoUsuario = dr["DIGITO"].ToString();
+                        retorno.NumeroVia = int.Parse(dr["NUMERO_VIA"].ToString());
+                        retorno.ViaAtiva = dr["VIA_ATIVA"].ToString();
+                        retorno.Cartao = dr["CARTAO"].ToString();
+                        retorno.NomeCompleto = dr["NOME_COMPLETO"].ToString();
+                        retorno.NomeCartao = dr["NOME_CARTAO"].ToString();
+                        retorno.Cpf = dr["CPF"].ToString();
+                        retorno.Matricula = dr["MATRICULA"].ToString();
+                        retorno.DataNascimento = dr["DATA_NASCIMENTO"].ToString();
+                        retorno.Rg = dr["RG"].ToString();
+                        retorno.OrgaoExp = dr["ORGAO_EXPEDIDOR"].ToString();
+                        retorno.EmailUsuario = dr["EMAIL"].ToString();
+                        retorno.Observacao = dr["OBSERVACAO"].ToString();
+                        retorno.LimiteCredito = double.Parse(dr["LIMITE_CREDITO"].ToString());
+                        retorno.DescricaoStatusUsuario = dr["DESCRICAO_STATUS"].ToString();
+                        retorno.StatusUsuario = dr["STATUS"].ToString();
+                        retorno.NomeResponsavel1 = dr["NOME_RESPONSAVEL1"].ToString();
+                        retorno.NomeResponsavel2 = dr["NOME_RESPONSAVEL2"].ToString();
+                        retorno.NomeResponsavel3 = dr["NOME_RESPONSAVEL3"].ToString();
+                        retorno.NomeResponsavel4 = dr["NOME_RESPONSAVEL4"].ToString();
+                        retorno.CpfResponsavel1 = dr["CPF_RESPONSAVEL1"].ToString();
+                        retorno.CpfResponsavel2 = dr["CPF_RESPONSAVEL2"].ToString();
+                        retorno.CpfResponsavel3 = dr["CPF_RESPONSAVEL3"].ToString();
+                        retorno.CpfResponsavel4 = dr["CPF_RESPONSAVEL4"].ToString();
+                        retorno.MatriculaResponsavel1 = dr["MAT_RESPONSAVEL1"].ToString();
+                        retorno.MatriculaResponsavel2 = dr["MAT_RESPONSAVEL2"].ToString();
+                        retorno.MatriculaResponsavel3 = dr["MAT_RESPONSAVEL3"].ToString();
+                        retorno.MatriculaResponsavel4 = dr["MAT_RESPONSAVEL4"].ToString();
+                        retorno.ObservacaoResponsavel1 = dr["OBS_RESPONSAVEL1"].ToString();
+                        retorno.ObservacaoResponsavel2 = dr["OBS_RESPONSAVEL2"].ToString();
+                        retorno.ObservacaoResponsavel3 = dr["OBS_RESPONSAVEL3"].ToString();
+                        retorno.ObservacaoResponsavel4 = dr["OBS_RESPONSAVEL4"].ToString();
+                        retorno.CodigoLogistica = dr["CODIGO_LOGISTICA"].ToString();
+                        retorno.CodigoLotacao1 = Int64.Parse(dr["CODIGO_LOTACAO1"].ToString());
+                        retorno.CodigoLotacao2 = Int64.Parse(dr["CODIGO_LOTACAO2"].ToString());
+                        retorno.CodigoLotacao3 = Int64.Parse(dr["CODIGO_LOTACAO3"].ToString());
+                        retorno.NomeLotacao1 = dr["NOME_LOTACAO1"].ToString();
+                        retorno.NomeLotacao2 = dr["NOME_LOTACAO2"].ToString();
+                        retorno.NomeLotacao3 = dr["NOME_LOTACAO3"].ToString();
+                        retorno.RazaoSocial = dr["NOME"].ToString();
+                        retorno.NomeCliente = dr["NOME_FANTASIA"].ToString();
+                        retorno.CnpjCliente = dr["CNPJ"].ToString();
+                        retorno.PlanoCliente = dr["PLANO_FECHAMENTO"].ToString();
+                        retorno.DataGeracaoCartao = dr["DATA_GERACAO_CARTAO"].ToString();
+                        retorno.DataAtivacaoCartao = dr["DATA_ATIVACAO_CARTAO"].ToString();
+                        retorno.UsuarioCadastroCartao = dr["USUARIO_CADASTRO"].ToString();
+                        retorno.UsuarioAlteracaoCartao = dr["USUARIO_ALTERACAO"].ToString();
+                        retorno.DataUltimaAtualizacaoCartao = dr["ULTIMA_ATUALIZACAO"].ToString();
+                        retorno.SenhaCartao = dr["SENHA"].ToString();
+                        retorno.SaldoAtual = double.Parse(dr["SALDO_ATUAL"].ToString());
+                    }
+                }
+                else
+                {
+                    retorno.CodigoUsuario = 0;
+                    // se nao encontrar o usuario retorna 0
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Médoto para verificar a data de ativacao do cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string verificarDataAtivacaoCartao(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT DATA_ATIVACAO_CARTAO DATA FROM FEI_USUARIOS WHERE FILIAL_USUARIO = '"+ _usuario.FilialCliente +"' AND CLIENTE = '"+ _usuario.CodigoCliente+"' AND CODIGO = '"+ _usuario.CodigoUsuario +"' AND SEQUENCIA = '"+ _usuario.SequenciaUsuario+"' ";
+
+                DataAtivacaoCartao = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.DataAtivacaoCartao;
+        }
+
+        /// <summary>
+        /// Método para Alterar o cadastro de Usuário escolhido na tela de consultas no Flex
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string AlterarCadastroCartao(Usuario _usuario)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            // método para validar o CPF do usuário
+            this.verificarValidacaoCpf(_usuario);
+
+            // método para validar o E-mail do Usuário do cartão caso seja digitado
+            if (_usuario.EmailUsuario != "" && _usuario.EmailUsuario != null)
+            {
+                this.verificaEmail(_usuario);
+            }
+            else
+            {
+                ValidaEmail = "SIM";
+            }
+
+            try
+            {
+                // método para validade o cpf
+                if (this.ValidaCpf != "TRUE")
+                {
+                    mensagem = "O CPF do Usuário do Cartão é Inválido. Por favor, verifique para prosseguir com a Alteração no Cadastro!";
+                }
+                else if ((this.ValidaEmail != "SIM"))
+                {
+                    mensagem = "O E-MAIL do Usuário do Cartão é Inválido. Por favor, verifique para prosseguir com o Cadastro!";
+                }
+                else if (_usuario.StatusUsuario == "A" && (this.verificarDataAtivacaoCartao(_usuario) == "" || this.verificarDataAtivacaoCartao(_usuario) == null))
+                {
+                    string sql = "UPDATE FEI_USUARIOS SET NOME_COMPLETO = FUN_REMOVE_ACENTOS('" + _usuario.NomeCompleto + "'), NOME_CARTAO = FUN_REMOVE_ACENTOS(FUN_NOME_CARTAO_FEIRA('" + _usuario.NomeCompleto + "')), CPF = '" + _usuario.Cpf.PadLeft(11, '0') + "', MATRICULA = '" + _usuario.Matricula + "', DATA_NASCIMENTO = TO_DATE('" + _usuario.DataNascimento + "','DD/MM/RRRR HH24:MI:SS'), RG = '" + _usuario.Rg + "', ORGAO_EXPEDIDOR = '" + _usuario.OrgaoExp + "', EMAIL = '" + _usuario.EmailUsuario + "', OBSERVACAO = FUN_REMOVE_ACENTOS('" + _usuario.Observacao + "'), LIMITE_CREDITO = '" + _usuario.LimiteCredito + "',    USUARIO = FUN_REMOVE_ACENTOS('" + _usuario.NomeUsuario + "'), ULTIMA_ATUALIZACAO = SYSDATE, STATUS = '" + _usuario.StatusUsuario + "', NOME_RESPONSAVEL1 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel1 + "'), NOME_RESPONSAVEL2 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel2 + "'), NOME_RESPONSAVEL3 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel3 + "'), NOME_RESPONSAVEL4 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel4 + "'), CPF_RESPONSAVEL1 = '" + _usuario.CpfResponsavel1 + "', CPF_RESPONSAVEL2 = '" + _usuario.CpfResponsavel2 + "', CPF_RESPONSAVEL3 = '" + _usuario.CpfResponsavel3 + "', CPF_RESPONSAVEL4 = '" + _usuario.CpfResponsavel4 + "', MAT_RESPONSAVEL1 = '" + _usuario.MatriculaResponsavel1 + "', MAT_RESPONSAVEL2 = '" + _usuario.MatriculaResponsavel2 + "', MAT_RESPONSAVEL3 = '" + _usuario.MatriculaResponsavel3 + "', MAT_RESPONSAVEL4 = '" + _usuario.MatriculaResponsavel4 + "', OBS_RESPONSAVEL1 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel1 + "'), OBS_RESPONSAVEL2 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel2 + "'), OBS_RESPONSAVEL3 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel3 + "'), OBS_RESPONSAVEL4 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel4 + "'), CODIGO_LOGISTICA = '" + _usuario.CodigoLogistica + "', CODIGO_LOTACAO1 = '" + _usuario.CodigoLotacao1 + "', CODIGO_LOTACAO2 = '" + _usuario.CodigoLotacao2 + "', CODIGO_LOTACAO3 = '" + _usuario.CodigoLotacao3 + "', NOME_LOTACAO1 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao1 + "'), NOME_LOTACAO2 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao2 + "'), NOME_LOTACAO3 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao3 + "'), DATA_ATIVACAO_CARTAO = SYSDATE, SENHA = '" + _usuario.SenhaCartao + "' WHERE FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) AND CLIENTE = LPAD('" + _usuario.CodigoCliente + "',6,0) AND CODIGO = LPAD('" + _usuario.CodigoUsuario + "',8,0) AND SEQUENCIA = '" + _usuario.SequenciaUsuario + "' ";
+
+                    cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+                else
+                {
+                    string sql = "UPDATE FEI_USUARIOS SET NOME_COMPLETO = FUN_REMOVE_ACENTOS('" + _usuario.NomeCompleto + "'), NOME_CARTAO = FUN_REMOVE_ACENTOS(FUN_NOME_CARTAO_FEIRA('" + _usuario.NomeCompleto + "')), CPF = '" + _usuario.Cpf.PadLeft(11, '0') + "', MATRICULA = '" + _usuario.Matricula + "', DATA_NASCIMENTO = TO_DATE('" + _usuario.DataNascimento + "','DD/MM/RRRR HH24:MI:SS'), RG = '" + _usuario.Rg + "', ORGAO_EXPEDIDOR = '" + _usuario.OrgaoExp + "', EMAIL = '" + _usuario.EmailUsuario + "', OBSERVACAO = FUN_REMOVE_ACENTOS('" + _usuario.Observacao + "'), LIMITE_CREDITO = '" + _usuario.LimiteCredito + "',    USUARIO = FUN_REMOVE_ACENTOS('" + _usuario.NomeUsuario + "'), ULTIMA_ATUALIZACAO = SYSDATE, STATUS = '" + _usuario.StatusUsuario + "', NOME_RESPONSAVEL1 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel1 + "'), NOME_RESPONSAVEL2 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel2 + "'), NOME_RESPONSAVEL3 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel3 + "'), NOME_RESPONSAVEL4 = FUN_REMOVE_ACENTOS('" + _usuario.NomeResponsavel4 + "'), CPF_RESPONSAVEL1 = '" + _usuario.CpfResponsavel1 + "', CPF_RESPONSAVEL2 = '" + _usuario.CpfResponsavel2 + "', CPF_RESPONSAVEL3 = '" + _usuario.CpfResponsavel3 + "', CPF_RESPONSAVEL4 = '" + _usuario.CpfResponsavel4 + "', MAT_RESPONSAVEL1 = '" + _usuario.MatriculaResponsavel1 + "', MAT_RESPONSAVEL2 = '" + _usuario.MatriculaResponsavel2 + "', MAT_RESPONSAVEL3 = '" + _usuario.MatriculaResponsavel3 + "', MAT_RESPONSAVEL4 = '" + _usuario.MatriculaResponsavel4 + "', OBS_RESPONSAVEL1 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel1 + "'), OBS_RESPONSAVEL2 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel2 + "'), OBS_RESPONSAVEL3 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel3 + "'), OBS_RESPONSAVEL4 = FUN_REMOVE_ACENTOS('" + _usuario.ObservacaoResponsavel4 + "'), CODIGO_LOGISTICA = '" + _usuario.CodigoLogistica + "', CODIGO_LOTACAO1 = '" + _usuario.CodigoLotacao1 + "', CODIGO_LOTACAO2 = '" + _usuario.CodigoLotacao2 + "', CODIGO_LOTACAO3 = '" + _usuario.CodigoLotacao3 + "', NOME_LOTACAO1 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao1 + "'), NOME_LOTACAO2 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao2 + "'), NOME_LOTACAO3 = FUN_REMOVE_ACENTOS('" + _usuario.NomeLotacao3 + "'), SENHA = '" + _usuario.SenhaCartao + "' WHERE FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) AND CLIENTE = LPAD('" + _usuario.CodigoCliente + "',6,0) AND CODIGO = LPAD('" + _usuario.CodigoUsuario + "',8,0) AND SEQUENCIA = '" + _usuario.SequenciaUsuario + "' ";
+
+                    cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                this.AtualizaSaldoCartao(_usuario);
+                mensagem = "Cadastro do Cartão Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para Atualizar o Saldo do Cartao
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string AtualizaSaldoCartao(Usuario _usuario)
+        {
+            string mensagem = "";
+            try
+            {
+                string sql = "PRO_ACERTA_SALDO_CARTAO_FEIRA";
+                List<OracleParameter> op = new List<OracleParameter>();
+
+                #region PARAMETROS DE ENTRADA DA PROCEDURE
+                OracleParameter PFilial = new OracleParameter("P_FILIAL", _usuario.FilialCliente);
+                OracleParameter PCliente = new OracleParameter("P_CLIENTE", _usuario.CodigoCliente);
+                OracleParameter PCodigoUsuario = new OracleParameter("P_USUARIO", _usuario.CodigoUsuario);
+
+                op.Add(PFilial);
+                op.Add(PCliente);
+                op.Add(PCodigoUsuario);
+                
+                #endregion
+
+                Conexao.ExecutaStoredProcedure(sql, op,ClasseGlobal.Servidor);
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+            }
+            
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para Gerar os arquivos de Cartões
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string gerarArquivosCartoes(Usuario _usuario)
+        {
+            string mensagem = "";
+            try
+            {
+                string sql = "PRO_GERA_CARTAO_FEIRA";
+                List<OracleParameter> op = new List<OracleParameter>();
+
+                #region PARAMETROS DE ENTRADA DA PROCEDURE
+                OracleParameter PFilialInicial = new OracleParameter("P_FILIAL_INICIAL", _usuario.FilialCliente);
+                OracleParameter PFilialFinal = new OracleParameter("P_FILIAL_FINAL", _usuario.FilialClienteFinal);
+                OracleParameter PClienteInicial = new OracleParameter("P_CLIENTE_INICIAL", _usuario.CodigoCliente);
+                OracleParameter PClienteFinal = new OracleParameter("P_CLIENTE_FINAL", _usuario.CodigoClienteFinal);
+                OracleParameter PCodigoUsuarioInicial = new OracleParameter("P_USUARIO_INICIAL", _usuario.CodigoUsuario);
+                OracleParameter PCodigoUsuarioFinal = new OracleParameter("P_USUARIO_FINAL", _usuario.CodigoUsuarioFinal);
+                OracleParameter PMensagemRetorno = new OracleParameter("P_MENSAGEM_RETORNO", mensagem);
+                PMensagemRetorno.Direction = ParameterDirection.Output;
+                PMensagemRetorno.Size = 2000;
+                OracleParameter PFilialResponsavel = new OracleParameter("P_FILIAL_RESPONSAVEL", _usuario.FilialResponsavel);
+
+                op.Add(PFilialInicial);
+                op.Add(PFilialFinal);
+                op.Add(PClienteInicial);
+                op.Add(PClienteFinal);
+                op.Add(PCodigoUsuarioInicial);
+                op.Add(PCodigoUsuarioFinal);
+                op.Add(PMensagemRetorno);
+                op.Add(PFilialResponsavel);
+
+                #endregion
+
+                Conexao.ExecutaStoredProcedure(sql, op,ClasseGlobal.Servidor);
+                mensagem = PMensagemRetorno.Value.ToString();
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Médoto para gerar a senha aleatória do cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public Usuario GerarSenhaCartaoAleatoria(Usuario retorno)
+        {
+            try
+            {
+                string sql = "SELECT FUN_ALEATORIO() SENHA FROM DUAL";
+
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    if (dr.Read())
+                    {
+                        retorno.SenhaCartao = dr["SENHA"].ToString();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// Metodo Para Buscar os Cartões para emissao de protocolo de entrega de cartao
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns>List Usuario</Usuario></returns>
+        public List<Usuario> BuscaEmissaoProtocolo(Usuario _usuario)
+        {
+            List<Usuario> _lista = new List<Usuario>();
+
+            string sql = "SELECT USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.SEQUENCIA, LPAD(USU.FILIAL_USUARIO,6,0) || '-' || LPAD(USU.CLIENTE,6,0) CLIENTE, '3603 28'||SUBSTR(LPAD(USU.CODIGO,8,0),1,2)||' '||SUBSTR(LPAD(USU.CODIGO,8,0),3,4)||' '|| SUBSTR(LPAD(USU.CODIGO,8,0),7,2)|| USU.SEQUENCIA||USU.DIGITO CARTAO, USU.NOME_COMPLETO, SUBSTR(USU.CPF,1,3)||'.'||SUBSTR(USU.CPF,4,3)||'.'||SUBSTR(USU.CPF,7,3)||'-'||SUBSTR(USU.CPF,10,2) CPF, USU.MATRICULA, NVL(USU.LIMITE_CREDITO,0) LIMITE_CREDITO, NVL(USU.CODIGO_LOTACAO1,0) CODIGO_LOTACAO1, NVL(USU.CODIGO_LOTACAO2,0) CODIGO_LOTACAO2, SUBSTR(USU.CONTROLE_LOGISTICA,9,8) CONTROLE_LOGISTICA FROM FEI_USUARIOS USU WHERE USU.FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) AND USU.CLIENTE BETWEEN LPAD('" + _usuario.CodigoCliente + "',6,0) AND LPAD('" + _usuario.CodigoClienteFinal + "',6,0) AND CODIGO BETWEEN LPAD('" + _usuario.CodigoUsuario + "',8,0) AND LPAD('" + _usuario.CodigoUsuarioFinal + "',8,0) AND USU.STATUS NOT IN ('C','S')";
+
+            if (_usuario.ColunaNome != "null" && _usuario.ColunaOrdenada != "null" && _usuario.ColunaNome != null && _usuario.ColunaOrdenada != null)
+            {
+                switch (_usuario.ColunaNome)
+                {
+                    case "ControleLogistica":
+                        _usuario.ColunaNome = "USU.CONTROLE_LOGISTICA";
+                        break;
+                    case "TerminalCliente":
+                        _usuario.ColunaNome = "1";
+                        break;
+                    case "Cartao":
+                        _usuario.ColunaNome = "2";
+                        break;
+                    case "NomeCompleto":
+                        _usuario.ColunaNome = "USU.NOME_COMPLETO";
+                        break;
+                    case "Cpf":
+                        _usuario.ColunaNome = "USU.CPF";
+                        break;
+                    case "Matricula":
+                        _usuario.ColunaNome = "USU.MATRICULA";
+                        break;
+                    case "LimiteCredito":
+                        _usuario.ColunaNome = "6";
+                        break;
+                    case "CodigoLotacao1":
+                        _usuario.ColunaNome = "USU.CODIGO_LOTACAO1";
+                        break;
+                    case "CodigoLotacao2":
+                        _usuario.ColunaNome = "USU.CODIGO_LOTACAO2";
+                        break;
+                }
+                sql = sql + " ORDER BY " + _usuario.ColunaNome + " " + _usuario.ColunaOrdenada + " ";
+            }
+            else
+            {
+                sql = sql + " ORDER BY USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.CONTROLE_LOGISTICA";
+            }
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    int cont = 0;
+
+                    while (dr.Read())
+                    {
+                        Usuario newUsuario = new Usuario();
+
+                        newUsuario.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                        newUsuario.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                        newUsuario.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                        newUsuario.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                        newUsuario.TerminalCliente = dr["CLIENTE"].ToString();
+                        newUsuario.Cartao = dr["CARTAO"].ToString();
+                        newUsuario.NomeCompleto = dr["NOME_COMPLETO"].ToString();
+                        newUsuario.Cpf = dr["CPF"].ToString();
+                        newUsuario.Matricula = dr["MATRICULA"].ToString();
+                        newUsuario.LimiteCredito = double.Parse(dr["LIMITE_CREDITO"].ToString());
+                        newUsuario.CodigoLotacao1 = Int64.Parse(dr["CODIGO_LOTACAO1"].ToString());
+                        newUsuario.CodigoLotacao2 = Int64.Parse(dr["CODIGO_LOTACAO2"].ToString());
+                        newUsuario.ControleLogistica = dr["CONTROLE_LOGISTICA"].ToString();
+
+                        cont++;
+
+                        newUsuario.QtdUsuarios = cont;
+
+                        _lista.Add(newUsuario);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Médoto para validar o cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string validaCartaoDigitado(Usuario _usuario)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_CARTAO_FEIRA('" + _usuario.Cartao + "') VALIDA FROM DUAL";
+
+                ValidaCartao = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.ValidaCartao;
+        }
+
+        /// <summary>
+        /// Médoto para gerar a senha aleatória do cartão do usuário
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public Usuario QuebraNumeroCartaoFeira(Usuario retorno)
+        {
+            this.validaCartaoDigitado(retorno);
+
+            try
+            {
+                if (this.ValidaCartao == "TRUE")
+                {
+                    string sql = "SELECT FILIAL_USUARIO, CLIENTE, CODIGO, SEQUENCIA, DIGITO, SENHA, FUN_PLANO_FEIRA(FILIAL_USUARIO, CLIENTE) PLANO FROM FEI_USUARIOS WHERE CODIGO = '" + retorno.Cartao.Substring(6, 8) + "' ";
+
+                    OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                    if (dr.HasRows)
+                    {
+                        if (dr.Read())
+                        {
+                            retorno.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                            retorno.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                            retorno.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                            retorno.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                            retorno.DigitoUsuario = dr["DIGITO"].ToString();
+                            retorno.SenhaCartao = dr["SENHA"].ToString();
+                            retorno.PlanoCliente = dr["PLANO"].ToString();
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// Metodo Para gerar o relatório de relação de limites
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns>List Usuario</Usuario></returns>
+        public List<Usuario> RelacaoLimites(Usuario _usuario)
+        {
+            List<Usuario> _lista = new List<Usuario>();
+
+            string sql = "SELECT USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.SEQUENCIA, '3603 28'||SUBSTR(LPAD(USU.CODIGO,8,0),1,2)||' '||SUBSTR(LPAD(USU.CODIGO,8,0),3,4)||' '|| SUBSTR(LPAD(USU.CODIGO,8,0),7,2)|| USU.SEQUENCIA||USU.DIGITO CARTAO, USU.NOME_COMPLETO, USU.NOME_CARTAO, USU.MATRICULA, SUBSTR(USU.CPF,1,3)||'.'||SUBSTR(USU.CPF,4,3)||'.'||SUBSTR(USU.CPF,7,3)||'-'||SUBSTR(USU.CPF,10,2) CPF, DECODE(USU.STATUS,'A','ATIVO','B','BLOQUEADO','C','CANCELADO','I','INATIVO','S','SINISTRO','E','EM ANÁLISE','D','DESISTÊNCIA') DESCRICAO_STATUS, USU.STATUS STATUS_USU, TRIM(NVL(USU.LIMITE_CREDITO,0)) LIMITE_CREDITO, NVL(DECODE(USU.STATUS,'C',0,USU.SALDO_ATUAL),0) SALDO_ATUAL, FUN_NOME_CLIENTE_FEIRA(USU.FILIAL_USUARIO, USU.CLIENTE) NOME_CLIENTE, TRIM(FUN_GASTOS_USUARIO_FEIRA(FILIAL_USUARIO,CLIENTE, CODIGO,'" + _usuario.DataInicialPlano + "', '" + _usuario.DataFinalPlano + "',FUN_PLANO_FEIRA(FILIAL_USUARIO, CLIENTE))) TOTAL_GASTOS, FUN_PLANO_FEIRA(FILIAL_USUARIO, CLIENTE) PLANO FROM FEI_USUARIOS USU WHERE USU.FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) AND USU.CLIENTE = LPAD('" + _usuario.CodigoCliente + "',6,0) ";
+
+            #region ifs
+
+            if (_usuario.StatusUsuario != "T")
+            {
+                sql = sql + " AND USU.STATUS = '" + _usuario.StatusUsuario + "'";
+            }
+
+            sql = sql + " ORDER BY USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.NOME_COMPLETO";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    double somaLimiteCredito = 0;
+                    double somaGastos = 0;
+                    double somaSaldo = 0;
+                    double somaPercUso = 0;
+                    int cont = 0;
+
+                    while (dr.Read())
+                    {
+                        Usuario newUsuario = new Usuario();
+
+                        newUsuario.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                        newUsuario.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                        newUsuario.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                        newUsuario.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                        newUsuario.Cartao = dr["CARTAO"].ToString();
+                        newUsuario.NomeCompleto = dr["NOME_COMPLETO"].ToString();
+                        newUsuario.Matricula = dr["MATRICULA"].ToString();
+                        newUsuario.Cpf = dr["CPF"].ToString();
+                        newUsuario.DescricaoStatusUsuario = dr["DESCRICAO_STATUS"].ToString();
+                        newUsuario.StatusUsuario = dr["STATUS_USU"].ToString();
+                        newUsuario.PlanoCliente = dr["PLANO"].ToString();
+                        newUsuario.LimiteCredito = double.Parse(dr["LIMITE_CREDITO"].ToString());
+                        somaLimiteCredito += newUsuario.LimiteCredito;
+                        newUsuario.ValorTotalLimite = somaLimiteCredito; // soma total limite de crédito
+                        newUsuario.SaldoAtual = double.Parse(dr["SALDO_ATUAL"].ToString());
+                        somaSaldo += newUsuario.SaldoAtual;
+                        newUsuario.ValorTotalSaldo = somaSaldo; // soma total saldo atual
+                        newUsuario.NomeCliente = dr["NOME_CLIENTE"].ToString();
+                        newUsuario.ValorGastos = double.Parse(dr["TOTAL_GASTOS"].ToString());
+                        somaGastos += newUsuario.ValorGastos;
+                        newUsuario.ValorTransacoes = somaGastos; // soma total gastos
+                        
+                        if(newUsuario.ValorGastos == 0 || newUsuario.LimiteCredito == 0 || newUsuario.LimiteCredito == 0.01 )
+                        {
+                            newUsuario.PercentualUso = 0;
+                            somaPercUso += newUsuario.PercentualUso;
+                        }
+                        else
+                        {
+                            newUsuario.PercentualUso = (newUsuario.ValorGastos / newUsuario.LimiteCredito)*100;
+                            somaPercUso += newUsuario.PercentualUso;
+                        }
+
+                        newUsuario.ValorTotalPercentualUso = (newUsuario.ValorTransacoes / newUsuario.ValorTotalLimite) * 100; //somaPercUso; // soma o percentual de uso de cada cartão
+
+                        cont++;
+
+                        newUsuario.QtdUsuarios = cont;
+
+                        _lista.Add(newUsuario);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// Metodo Para gerar o relatório de débito por cliente
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns>List Usuario</Usuario></returns>
+        public List<Usuario> DebitoPorCliente(Usuario _usuario)
+        {
+            List<Usuario> _lista = new List<Usuario>();
+
+            string sql = "SELECT USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.SEQUENCIA, LPAD(USU.FILIAL_USUARIO,6,0) || '-' || LPAD(USU.CLIENTE,6,0) || ' - ' || FUN_NOME_CLIENTE_FEIRA(USU.FILIAL_USUARIO, USU.CLIENTE) TERMINAL_CLIENTE, '3603 28'||SUBSTR(LPAD(USU.CODIGO,8,0),1,2)||' '||SUBSTR(LPAD(USU.CODIGO,8,0),3,4)||' '|| SUBSTR(LPAD(USU.CODIGO,8,0),7,2)|| USU.SEQUENCIA||USU.DIGITO CARTAO, USU.NOME_COMPLETO, USU.MATRICULA, SUBSTR(USU.CPF,1,3)||'.'||SUBSTR(USU.CPF,4,3)||'.'||SUBSTR(USU.CPF,7,3)||'-'||SUBSTR(USU.CPF,10,2) CPF, NVL(USU.LIMITE_CREDITO,0) LIMITE_CREDITO, FUN_GASTOS_USUARIO_FEIRA(USU.FILIAL_USUARIO,USU.CLIENTE, USU.CODIGO,'" + _usuario.DataInicialPlano + "', '" + _usuario.DataFinalPlano + "',FUN_PLANO_FEIRA(USU.FILIAL_USUARIO, USU.CLIENTE)) TOTAL_GASTOS, NVL(DECODE(USU.STATUS,'C',0,USU.SALDO_ATUAL),0) SALDO_ATUAL FROM FEI_USUARIOS USU, FEI_CLIENTES CLI WHERE USU.FILIAL_USUARIO = CLI.FILIAL AND USU.CLIENTE = CLI.CODIGO AND USU.FILIAL_USUARIO = LPAD('" + _usuario.FilialCliente + "',6,0) ";
+
+            #region ifs
+
+            //AND FUN_GASTOS_USUARIO_FEIRA(USU.FILIAL_USUARIO,USU.CLIENTE, USU.CODIGO,'" + _usuario.DataInicialPlano + "', '" + _usuario.DataFinalPlano + "',FUN_PLANO_FEIRA(USU.FILIAL_USUARIO, USU.CLIENTE)) > 0
+
+            if (_usuario.CodigoCliente != 0 && _usuario.CodigoClienteFinal != 0)
+            {
+                sql = sql + " AND USU.CLIENTE BETWEEN LPAD('" + _usuario.CodigoCliente + "',6,0) AND LPAD('" + _usuario.CodigoClienteFinal + "',6,0) ";
+            }
+            
+            if (_usuario.GrupoCliente != 0)
+            {
+                sql = sql + " AND CLI.GRUPO_CLIENTES = '" + _usuario.GrupoCliente +"' ";
+            }
+
+            sql = sql + " ORDER BY USU.FILIAL_USUARIO, USU.CLIENTE, USU.CODIGO, USU.NOME_COMPLETO";
+
+            #endregion
+
+            try
+            {
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    double somaLimiteCredito = 0;
+                    double somaGastos = 0;
+                    double somaSaldo = 0;
+                    double somaPercUso = 0;
+                    int cont = 0;
+
+                    while (dr.Read())
+                    {
+                        Usuario newUsuario = new Usuario();
+
+                        newUsuario.FilialCliente = int.Parse(dr["FILIAL_USUARIO"].ToString());
+                        newUsuario.CodigoCliente = int.Parse(dr["CLIENTE"].ToString());
+                        newUsuario.CodigoUsuario = int.Parse(dr["CODIGO"].ToString());
+                        newUsuario.SequenciaUsuario = dr["SEQUENCIA"].ToString();
+                        newUsuario.TerminalCliente = dr["TERMINAL_CLIENTE"].ToString();
+                        newUsuario.Cartao = dr["CARTAO"].ToString();
+                        newUsuario.NomeCompleto = dr["NOME_COMPLETO"].ToString();
+                        newUsuario.LimiteCredito = double.Parse(dr["LIMITE_CREDITO"].ToString());
+                        somaLimiteCredito += newUsuario.LimiteCredito;
+                        newUsuario.ValorTotalLimite = somaLimiteCredito; // soma total limite de crédito
+                        newUsuario.SaldoAtual = double.Parse(dr["SALDO_ATUAL"].ToString());
+                        somaSaldo += newUsuario.SaldoAtual;
+                        newUsuario.ValorTotalSaldo = somaSaldo; // soma total saldo atual
+                        newUsuario.ValorGastos = double.Parse(dr["TOTAL_GASTOS"].ToString());
+                        somaGastos += newUsuario.ValorGastos;
+                        newUsuario.ValorTransacoes = somaGastos; // soma total gastos
+
+                        if (newUsuario.ValorGastos == 0 || newUsuario.LimiteCredito == 0 || newUsuario.LimiteCredito == 0.01)
+                        {
+                            newUsuario.PercentualUso = 0;
+                            somaPercUso += newUsuario.PercentualUso;
+                        }
+                        else
+                        {
+                            newUsuario.PercentualUso = (newUsuario.ValorGastos / newUsuario.LimiteCredito) * 100;
+                            somaPercUso += newUsuario.PercentualUso;
+                        }
+
+                        newUsuario.ValorTotalPercentualUso = (newUsuario.ValorTransacoes / newUsuario.ValorTotalLimite) * 100; // soma o percentual de uso de cada cartão
+
+                        cont++;
+
+                        newUsuario.QtdUsuarios = cont;
+
+                        _lista.Add(newUsuario);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para Alterar o Status de cartão via arquivo de importação
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string AlterarStatusCadastroCartaoArquivo(Usuario _usuario)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            Usuario usuarioCartao = new Usuario();
+            usuarioCartao = QuebraNumeroCartaoFeira(_usuario);
+
+            try
+            {
+                // método para validade do status
+                if (_usuario.StatusUsuario != "A" && _usuario.StatusUsuario != "B" && _usuario.StatusUsuario != "C")
+                {
+                    mensagem = "Somente é possível alterar o Status para Ativo, Bloqueado ou Cancelado";
+                }
+                else if (_usuario.StatusUsuario == "A" && (this.verificarDataAtivacaoCartao(usuarioCartao) == "" || this.verificarDataAtivacaoCartao(usuarioCartao) == null))
+                {
+                    string sql = "UPDATE FEI_USUARIOS SET STATUS = UPPER('" + _usuario.StatusUsuario + "'), DATA_ATIVACAO_CARTAO = SYSDATE, USUARIO = '" + _usuario.NomeUsuario + "', ULTIMA_ATUALIZACAO = SYSDATE WHERE FILIAL_USUARIO = LPAD('" + usuarioCartao.FilialCliente + "',6,0) AND CLIENTE = LPAD('" + usuarioCartao.CodigoCliente + "',6,0) AND CODIGO = LPAD('" + usuarioCartao.CodigoUsuario + "',8,0) AND SEQUENCIA = '" + usuarioCartao.SequenciaUsuario + "' ";
+
+                    cont = Conexao.ExecutaComando(sql, ClasseGlobal.Servidor);
+                }
+                else
+                {
+                    string sql = "UPDATE FEI_USUARIOS SET STATUS = UPPER('" + _usuario.StatusUsuario + "'), USUARIO = '" + _usuario.NomeUsuario + "', ULTIMA_ATUALIZACAO = SYSDATE WHERE FILIAL_USUARIO = LPAD('" + usuarioCartao.FilialCliente + "',6,0) AND CLIENTE = LPAD('" + usuarioCartao.CodigoCliente + "',6,0) AND CODIGO = LPAD('" + usuarioCartao.CodigoUsuario + "',8,0) AND SEQUENCIA = '" + usuarioCartao.SequenciaUsuario + "' ";
+
+                    cont = Conexao.ExecutaComando(sql, ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                this.AtualizaSaldoCartao(usuarioCartao);
+                mensagem = "Status do Cartão Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para Atualizar o Saldo de todos os Cartões do cliente selecionado
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string AtualizarSaldoCliente(Usuario _usuario)
+        {
+            string mensagem = "";
+            try
+            {
+                string sql = "PRO_ACERTA_SALDO_CLIENTE_FEIRA";
+                List<OracleParameter> op = new List<OracleParameter>();
+
+                #region PARAMETROS DE ENTRADA DA PROCEDURE
+                OracleParameter PFilial = new OracleParameter("P_FILIAL", _usuario.FilialCliente);
+                OracleParameter PCliente = new OracleParameter("P_CLIENTE", _usuario.CodigoCliente);
+
+                op.Add(PFilial);
+                op.Add(PCliente);
+
+                #endregion
+
+                Conexao.ExecutaStoredProcedure(sql, op, ClasseGlobal.Servidor);
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+            }
+
+            if (mensagem == "")
+            {
+                mensagem = "Saldo dos Cartões do Cliente Atualizado com sucesso";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para transferir os saldos dos cartões em um único cartão determinado
+        /// </summary>
+        /// <param name="_usuario"></param>
+        /// <returns></returns>
+        public string TransfereSaldoCartao(Usuario _usuario)
+        {
+            string mensagem = "";
+            try
+            {
+                string sql = "PRO_TRANSFERE_SALDO_CRT_FEIRA";
+                List<OracleParameter> op = new List<OracleParameter>();
+
+                #region PARAMETROS DE ENTRADA DA PROCEDURE
+                OracleParameter PCartao = new OracleParameter("P_CARTAO", _usuario.Cartao);
+                OracleParameter PMensagemRetorno = new OracleParameter("P_RETORNO", mensagem);
+                PMensagemRetorno.Direction = ParameterDirection.Output;
+                PMensagemRetorno.Size = 2000;
+
+                op.Add(PCartao);
+                op.Add(PMensagemRetorno);
+
+                #endregion
+
+                Conexao.ExecutaStoredProcedure(sql, op, ClasseGlobal.Servidor);
+                mensagem = PMensagemRetorno.Value.ToString();
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+            }
+
+            return mensagem;
+        }
+    }
+}

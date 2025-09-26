@@ -1,0 +1,394 @@
+// ActionScript file
+import Funcoes.Conexao;
+
+import Mapeamento.Conveniada;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Operacional.Transacao.ImprimeCupomVenda;
+
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+public var detalhesLancamento:Lancamento = new Lancamento();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputCodigoConveniada.setFocus();
+	btnDebito.enabled = false;
+	btnContinuar.enabled = false;
+	btnImprimir.enabled = false;
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataConveniada():void
+{
+	if (inputCodigoConveniada.text.length > 0)
+	{
+		inputCodigoConveniada.text = lPad(inputCodigoConveniada.text,"0",8);
+	}
+}
+
+private function buscaDadosConveniada():void
+{
+	if (inputFilial.enabled && inputCodigoConveniada.enabled && inputSequenciaCnv.enabled)
+	{
+		if(inputFilial.text.length > 0 && inputCodigoConveniada.text.length > 0 && inputSequenciaCnv.text.length > 0)
+		{
+			BuscaConveniadas();
+		}
+	}
+}
+
+private function buscaDadosCartao():void
+{
+	if(inputFilial.text.length > 0 && inputCodigoConveniada.text.length > 0 && inputSequenciaCnv.text.length > 0)
+	{
+		if (inputNumeroCartao.text.length > 0)
+		{
+			inputNumeroCartao.text = "360328" + lPad(inputNumeroCartao.text,"0",10);
+			
+			if (inputNumeroCartao.text.length == 16)
+			{
+				QuebraNumeroCartaoFeira();
+			}
+			else
+			{
+				Alert.show("Cartão não econtrado. Por favor, verifique o número do Cartão digitado","Alerta",4,null,trataCartao,IconAlert);
+			}
+		}
+		else
+		{
+			inputNumeroCartao.setFocus();
+			inputValorVenda.text = "";
+			btnDebito.enabled = false;
+			btnImprimir.enabled = false;
+		}
+	}
+}
+
+private function BuscaConveniadas():void
+{	
+	//Executa o método no asp.net			
+	var conveniada:Conveniada  		= new Conveniada;
+	conveniada.FilialConveniada  	= Number(inputFilial.text);
+	conveniada.CodigoConveniada    	= Number(inputCodigoConveniada.text);
+	conveniada.SequenciaConveniada	= inputSequenciaCnv.text;
+	conveniada.StatusConveniada		= "A";
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Conveniada","BuscaConveniadas",function(evt:ResultEvent):void
+	{
+		var arrayConveniada:ArrayCollection = new ArrayCollection();							  
+		arrayConveniada = (evt.result as ArrayCollection);
+		
+		if (arrayConveniada.length > 0)
+		{
+			var objectConveniada:Object;
+			objectConveniada = arrayConveniada.getItemAt(0);
+			
+			inputRazaoSocial.text = objectConveniada["RazaoSocial"].toString();
+			inputCodigoTerminal.text = objectConveniada["TerminalConveniada"].toString();
+			
+			inputFilial.text = lPad(inputFilial.text,"0",5);
+			inputCodigoConveniada.text = lPad(inputCodigoConveniada.text,"0",8);
+			inputSequenciaCnv.text = lPad(inputSequenciaCnv.text,"0",2);
+			
+			inputFilial.editable = false;
+			inputCodigoConveniada.editable = false;
+			inputSequenciaCnv.editable = false;
+			
+			btnContinuar.enabled = true;
+			
+			inputNumeroCartao.setFocus();
+		}
+		else
+		{
+			Alert.show("Conveniada não encontrada. Por favor, verifique o Terminal Digitado","Alerta",4,null,trataConveniada,IconAlert);
+		}
+	},conveniada);
+}
+
+protected function trataConveniada(event:CloseEvent):void
+{
+	inputCodigoConveniada.text = "";
+	inputSequenciaCnv.text = "";	
+	inputValorVenda.text = "";
+	inputCodigoConveniada.setFocus();
+	
+	btnDebito.enabled = false;
+	btnImprimir.enabled = false;
+	btnContinuar.enabled = false;
+}
+
+private function QuebraNumeroCartaoFeira():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario = new Usuario;
+	usuario.Cartao		= inputNumeroCartao.text;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","QuebraNumeroCartaoFeira",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{					
+			detalhesUsuario = (evt.result as Usuario);
+			
+			BuscaCartoes();
+		}
+	},usuario);
+}
+
+protected function trataCartao(event:CloseEvent):void
+{
+	inputNumeroCartao.setFocus();
+	inputNumeroCartao.text = "";	
+	inputValorVenda.text = "";
+	
+	btnDebito.enabled = false;
+	btnImprimir.enabled = false;
+}
+
+private function BuscaCartoes():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario      	= new Usuario;
+	usuario.FilialCliente    	= detalhesUsuario.FilialCliente;
+	usuario.CodigoCliente    	= detalhesUsuario.CodigoCliente;
+	usuario.CodigoUsuario		= detalhesUsuario.CodigoUsuario;
+	usuario.SequenciaUsuario	= detalhesUsuario.SequenciaUsuario;
+	usuario.DigitoUsuario		= detalhesUsuario.DigitoUsuario;
+	usuario.StatusUsuario    	= "A";
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","BuscaCartoes",function(evt:ResultEvent):void
+	{
+		var arrayUsuarios:ArrayCollection = new ArrayCollection();							  
+		arrayUsuarios = (evt.result as ArrayCollection);
+		
+		if (arrayUsuarios.length > 0)
+		{
+			var objectUsuario:Object;
+			objectUsuario = arrayUsuarios.getItemAt(0);
+			
+			inputNomeCartao.text = objectUsuario["NomeCompleto"].toString();
+			inputLimiteCredito.text = ConverteEmMoeda(objectUsuario["LimiteCredito"],true);
+			inputSaldoAtual.text = ConverteEmMoeda(objectUsuario["SaldoAtual"],true);
+			inputNomeCliente.text = objectUsuario["NomeCliente"].toString();
+			
+			inputNumeroCartao.text = lPad(inputNumeroCartao.text,"0",16);
+			inputNumeroCartao.editable = false;
+			validaVenda();
+		}
+		else
+		{
+			Alert.show("Cartão não econtrado. Por favor, verifique o número do Cartão digitado","Alerta",4,null,trataCartao,IconAlert);
+		}
+	},usuario);
+}
+
+private function BuscaCartoesPosVenda():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario      	= new Usuario;
+	usuario.FilialCliente    	= detalhesUsuario.FilialCliente;
+	usuario.CodigoCliente    	= detalhesUsuario.CodigoCliente;
+	usuario.CodigoUsuario		= detalhesUsuario.CodigoUsuario;
+	usuario.SequenciaUsuario	= detalhesUsuario.SequenciaUsuario;
+	usuario.DigitoUsuario		= detalhesUsuario.DigitoUsuario;
+	usuario.StatusUsuario    	= "A";
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","BuscaCartoes",function(evt:ResultEvent):void
+	{
+		var arrayUsuarios:ArrayCollection = new ArrayCollection();							  
+		arrayUsuarios = (evt.result as ArrayCollection);
+		
+		if (arrayUsuarios.length > 0)
+		{
+			var objectUsuario:Object;
+			objectUsuario = arrayUsuarios.getItemAt(0);
+			
+			inputNomeCartao.text = objectUsuario["NomeCompleto"].toString();
+			inputLimiteCredito.text = ConverteEmMoeda(objectUsuario["LimiteCredito"],true);
+			inputSaldoAtual.text = ConverteEmMoeda(objectUsuario["SaldoAtual"],true);
+			inputNomeCliente.text = objectUsuario["NomeCliente"].toString();
+			
+			inputNumeroCartao.text = lPad(inputNumeroCartao.text,"0",16);
+			inputNumeroCartao.editable = false;
+		}
+		else
+		{
+			Alert.show("Cartão não econtrado. Por favor, verifique o número do Cartão digitado","Alerta",4,null,trataCartao,IconAlert);
+		}
+	},usuario);
+}
+
+private function limparCamposNova():void
+{
+	inputFilial.editable = true;
+	inputCodigoConveniada.editable = true; 
+	inputSequenciaCnv.editable = true;	
+	inputNumeroCartao.editable = true;
+	btnDebito.enabled = false;
+	btnImprimir.enabled = false;
+	btnContinuar.enabled = false;
+	inputValorVenda.editable = true;
+	
+	inputCodigoConveniada.text = "";
+	inputSequenciaCnv.text = "";
+	inputRazaoSocial.text = "";
+	inputCodigoTerminal.text = "";
+	
+	inputNumeroCartao.text = "";
+	inputNomeCartao.text = "";
+	inputLimiteCredito.text = "";
+	inputSaldoAtual.text = "";
+	inputNomeCliente.text = "";
+	
+	inputValorVenda.text = "";
+	inputNumeroAutorizacao.text = "";
+	inputPlano.text = "";
+	lblMensagem.text = "";
+	
+	inputCodigoConveniada.setFocus();
+}
+
+private function limparCamposContinua():void
+{	
+	inputNumeroCartao.editable = true;
+	btnDebito.enabled = false;
+	btnImprimir.enabled = false;
+	inputValorVenda.editable = true;
+	
+	inputNumeroCartao.text = "";
+	inputNomeCartao.text = "";
+	inputLimiteCredito.text = "";
+	inputSaldoAtual.text = "";
+	inputNomeCliente.text = "";
+	
+	inputValorVenda.text = "";
+	inputNumeroAutorizacao.text = "";
+	inputPlano.text = "";
+	lblMensagem.text = "";
+	
+	inputNumeroCartao.setFocus();
+}
+
+private function validaVenda():void
+{
+	if (inputCodigoTerminal.text.length > 0 && inputNumeroCartao.text.length )
+	{
+		btnDebito.enabled = true;
+	}
+}
+
+private function validaEnterVenda(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		realizadaTransacao();
+	}
+}
+
+private function realizadaTransacao():void
+{	
+	if (inputValorVenda.text > "0,00")
+	{
+		//Executa o método no asp.net			
+		var lancamento:Lancamento 		= new Lancamento;
+		lancamento.TerminalConveniada 	= lPad(inputCodigoTerminal.text.replace("-","").replace("-",""),"0",15);
+		lancamento.Cartao				= lPad(inputNumeroCartao.text,"0",16);
+		lancamento.ValorLancamento		= Number(inputValorVenda.text.replace("R$","").replace(".","").replace(",","."));
+		lancamento.SenhaCartao			= detalhesUsuario.SenhaCartao;
+		lancamento.NomeUsuario			= FlexGlobals.topLevelApplication.Logado.NomeUsuario.substr("",30);
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","RealizarTransacaoVenda",function(evt:ResultEvent):void
+		{
+			if (evt.result != null)
+			{					
+				detalhesLancamento = (evt.result as Lancamento);
+				
+				if (detalhesLancamento.MensagemMonitor == "TRANSACAO EFETUADA  COM SUCESSO         ")
+				{				
+					lblMensagem.text = detalhesLancamento.MensagemMonitor;
+					inputNumeroAutorizacao.text = Number(detalhesLancamento.CodigoAutorizacao).toString();
+					inputPlano.text = detalhesUsuario.PlanoCliente;
+					
+					inputValorVenda.editable = false;
+					btnImprimir.enabled = true;
+					btnImprimir.setFocus();
+					btnDebito.enabled = false;
+					
+					BuscaCartoesPosVenda();
+				}
+				else
+				{
+					lblMensagem.text = detalhesLancamento.MensagemMonitor;
+					inputValorVenda.setFocus();
+				}
+			}
+		},lancamento);
+	}
+	else
+	{
+		Alert.show("O valor da Transação não pode ser zero. Por favor, verifique o valor digitado.","Alerta",4,null,trataRealizaTransacao,IconAlert);
+	}
+}
+
+protected function trataRealizaTransacao(event:CloseEvent):void
+{
+	if (event.detail == Alert.OK)
+	{		
+		inputValorVenda.setFocus();
+	}	
+}
+
+private function validaEnterImprimir(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		chamaTelaImprimeCupomVenda();
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO PARA A IMPRESSÃO DO CUPOM *********/
+public function chamaTelaImprimeCupomVenda():void
+{
+	var popupTelaImprimeCupomVenda:ImprimeCupomVenda = new ImprimeCupomVenda();
+	
+	popupTelaImprimeCupomVenda.filialCliente = detalhesUsuario.FilialCliente;
+	popupTelaImprimeCupomVenda.codigoCliente = detalhesUsuario.CodigoCliente;
+	popupTelaImprimeCupomVenda.codigoUsuario = detalhesUsuario.CodigoUsuario;
+	popupTelaImprimeCupomVenda.sequenciaUsuario = detalhesUsuario.SequenciaUsuario;
+	popupTelaImprimeCupomVenda.terminalConveniada = detalhesLancamento.TerminalConveniada;
+	popupTelaImprimeCupomVenda.codigoAutorizacao = detalhesLancamento.CodigoAutorizacao;
+	
+	PopUpManager.addPopUp(popupTelaImprimeCupomVenda,this,true);
+	PopUpManager.centerPopUp(popupTelaImprimeCupomVenda);
+	PopUpManager.bringToFront(popupTelaImprimeCupomVenda);
+}

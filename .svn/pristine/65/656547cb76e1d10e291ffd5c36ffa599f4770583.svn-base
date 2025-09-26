@@ -1,0 +1,185 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Conveniada;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Operacional.Transacao.ReimprimeCupomVenda;
+
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.collections.IViewCursor;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DataGridEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+
+import spark.components.DataGrid;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+private var dpDataGridAdvRelatorio: ArrayCollection;
+
+[Bindable]
+public var terminalConveniada:String;
+public var filialConveniada:Number;
+public var codigoConveniada:Number;
+public var sequenciaConveniada:String;
+public var dataInicialPlano:String;
+public var dataFinalPlano:String;
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	dateFieldDataInicial.setFocus();
+}
+
+protected function FechaTela(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+/***************** Função para formatar o valor da coluna valor ****************************/
+private function labelFunctionFormataValor(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.ValorLancamento,false);             
+}
+
+private function formataConveniada():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",5);
+	}
+	
+	if (inputCodigoConveniada.text.length > 0)
+	{
+		inputCodigoConveniada.text = lPad(inputCodigoConveniada.text,"0",8);
+	}
+	
+	if (inputSequenciaCnv.text.length > 0)
+	{
+		inputSequenciaCnv.text = lPad(inputSequenciaCnv.text,"0",2);
+	}
+}
+
+private function validaEnterVenda(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		validaConsulta();
+	}
+}
+
+private function validaConsulta():void
+{
+	if (inputBina.text.length > 0)
+	{
+		extratoConveniadaPOS();
+	}
+	else if (inputFilial.text.length > 0 && inputCodigoConveniada.text.length > 0 && inputSequenciaCnv.text.length > 0)
+	{
+		extratoConveniadaPOS();
+	}
+	else
+	{
+		Alert.show("Entre com o número do POS ou a Conveniada para gerar o Gerar o Relatório","Alerta",4,null,null,IconAlert);
+		inputBina.setFocus();
+	}	
+}
+
+/****** BUSCA EXTRATO CONVENIADA QUANDO É CLICADO NA TELA DO RELATÓRIO PERCENTUAL *****/
+public function extratoConveniadaPOS():void
+{	
+	if (dateFieldDataInicial.text == "")
+	{
+		var dataHoje:Date = new Date();
+		var dataHojeBra:String = lPad(dataHoje.getDate().toString(),"0",2) + "/" + lPad((dataHoje.getMonth()+1).toString(),"0",2)
+			+ "/" + lPad(dataHoje.getFullYear().toString(),"0",2);
+		
+		dateFieldDataInicial.text = dataHojeBra;
+	}
+	
+	//Executa o método no asp.net			
+	var lancamento:Lancamento   	= new Lancamento;
+	lancamento.DataInicialPlano		= dateFieldDataInicial.text;
+	lancamento.NumeroDocumento		= inputBina.text;
+	lancamento.FilialConveniada		= Number(inputFilial.text);
+	lancamento.CodigoConveniada		= Number(inputCodigoConveniada.text);
+	lancamento.SequenciaConveniada	= inputSequenciaCnv.text;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","BuscaExtratoVendaConveniadaPOS",function(evt:ResultEvent):void
+	{
+		/* pegando dados do ASP */
+		var arrayUsuarios:ArrayCollection;
+		var objectUsuario:Object;			
+		arrayUsuarios = (evt.result as ArrayCollection);
+		
+		if (arrayUsuarios.length > 0)
+		{
+			objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+			
+			dataGridExtrato.dataProvider = arrayUsuarios;
+		}
+		else
+		{
+			dataGridExtrato.dataProvider = null;
+		}
+		Fechapopup();
+	},lancamento);
+}
+
+private function limparCampos():void
+{
+	dateFieldDataInicial.text = "";
+	inputBina.text = "";
+	inputFilial.text = "";
+	inputCodigoConveniada.text = "";
+	inputSequenciaCnv.text = "";
+	
+	dataGridExtrato.dataProvider = null;
+	
+	inputBina.setFocus();
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO PARA A IMPRESSÃO DO CUPOM *********/
+public function chamaTelaReimprimeCupomVenda():void
+{
+	var popupTelaReimprimeCupomVenda:ReimprimeCupomVenda = new ReimprimeCupomVenda();
+	
+	popupTelaReimprimeCupomVenda.filialCliente =  dataGridExtrato.selectedItem.FilialCliente;
+	popupTelaReimprimeCupomVenda.codigoCliente = dataGridExtrato.selectedItem.CodigoCliente;
+	popupTelaReimprimeCupomVenda.codigoUsuario = dataGridExtrato.selectedItem.CodigoUsuario;
+	popupTelaReimprimeCupomVenda.sequenciaUsuario = dataGridExtrato.selectedItem.SequenciaUsuario;
+	popupTelaReimprimeCupomVenda.terminalConveniada = dataGridExtrato.selectedItem.TerminalConveniada;
+	popupTelaReimprimeCupomVenda.codigoAutorizacao = dataGridExtrato.selectedItem.CodigoAutorizacao;
+	popupTelaReimprimeCupomVenda.dataVenda = dateFieldDataInicial.text;
+	popupTelaReimprimeCupomVenda.numeroPos = dataGridExtrato.selectedItem.NumeroDocumento;
+	
+	PopUpManager.addPopUp(popupTelaReimprimeCupomVenda,this,true);
+	PopUpManager.centerPopUp(popupTelaReimprimeCupomVenda);
+	PopUpManager.bringToFront(popupTelaReimprimeCupomVenda);
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx"
+						 xmlns:Skins1="Funcoes.*"
+						 xmlns:Skins="Componentes.*"
+						 width="776" height="606" close="fechaTela()"
+						 creationComplete="inicializa();"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin"
+						 title="AUTORIZAÇÃO DE VENDA" cornerRadius="10">
+	
+	<fx:Script source="ASAutorizacaoVenda.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="104" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:Label x="10" y="10" text="Dados Conveniada" textDecoration="underline"/>
+		<s:Label x="10" y="42.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="51" y="36.85" width="58" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="2"
+					 text="000303" textAlign="right"/>
+		<s:Label x="117" y="42.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="205" y="36.85" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		<s:Label x="287" y="42.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="366" y="36.85" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="6"  maxChars="2" restrict="0-9" focusOut="buscaDadosConveniada()"/>
+		<s:Label x="444" y="42.85" text="Terminal:"/>
+		<s:TextInput id="inputCodigoTerminal" x="514" y="36.85" width="141" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblRazaoSocial" x="10" y="78.9" text="Razão Social:"/>
+		<s:TextInput id="inputRazaoSocial" x="104" y="72.85" width="551" editable="false"/>
+		
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="10" top="118" height="166" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:Label x="10" y="10" text="Dados Cartão" textDecoration="underline"/>
+		<s:Label x="23" y="43" text="Número Cartão:"/>
+		<s:TextInput id="inputNumeroCartao" x="133" y="36.95" width="137" focusOut="buscaDadosCartao()"
+					 keyUp="enterNextFocus(event)" maxChars="10" restrict="0-9" tabIndex="10"
+					 textAlign="right"/>
+		<mx:Label x="289" y="39.4" fontSize="9"
+				 text="Obs: Digite somente os números do Cartão após o número do Bin 36032 8."/>
+		<s:Label id="lblNomeCompleto" x="19" y="73" text="Nome Completo:"/>
+		<s:TextInput id="inputNomeCartao" x="133" y="66.95" width="465" editable="false"/>
+		<s:Label id="lblLimite" x="10" y="134" text="Limite de Crédito:"/>
+		<s:TextInput id="inputLimiteCredito" x="133" y="127.95" width="172" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblSaldoAtual" x="340" y="134" text="Saldo Atual:"/>
+		<s:TextInput id="inputSaldoAtual" x="426" y="127.95" width="172" editable="false"
+					 textAlign="right"/>
+		<s:Label id="lblCliente" x="76" y="103" text="Cliente:"/>
+		<s:TextInput id="inputNomeCliente" x="133" y="96.95" width="465" editable="false"/>
+	
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="352" top="292" height="226" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="10" y="16" text="Valor Venda:"/>
+		<s:TextInput id="inputValorVenda" x="100" y="9.95" width="172" textAlign="right" keyUp="enterNextFocus(event)"
+					 focusOut="inputValorVenda.text = ConverteEmMoeda(inputValorVenda.text,false)"
+					 restrict="0-9,." tabIndex="14"/>
+		<s:Label x="10" y="52" fontSize="15" text="Número Autorização"/>
+		<s:TextInput id="inputNumeroAutorizacao" x="10" y="75" width="167" height="60" color="#063EF5"
+					 fontSize="40" textAlign="center" editable="false"/>
+		<s:Label x="230" y="52" fontSize="15" text="Plano Fechamento"/>
+		<s:TextInput id="inputPlano" x="232" y="75" height="60"
+					 textAlign="center" fontSize="40" width="149" color="#063EF5" editable="false"/>
+		<mx:Label x="10" y="145" text="Mensagem de Retorno:"/>
+		<mx:Label id="lblMensagem" x="10" y="167" fontSize="15"/>
+		
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="430" right="10" top="292" height="226" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Button x="88" y="9.85" width="154" label="Débito" click="realizadaTransacao()"
+				  id="btnDebito" tabIndex="20" keyDown="validaEnterVenda(event)" icon="@Embed('../../Icones/financeiroPequeno.png')" textAlignLast="left"/>
+		<s:Button id="btnContinuar" x="88" y="56.85" width="154" label="Continuar"
+				  click="limparCamposContinua()" keyUp="enterNextFocus(event)" tabIndex="30" icon="@Embed('../../Icones/iconContinua.png')"/>
+		<s:Button x="88" y="85.85" width="154" label="Nova" click="limparCamposNova()" id="btnNova" 
+				  tabIndex="40" keyUp="enterNextFocus(event)" icon="@Embed('../../Icones/add16.png')"/>
+		<s:Button x="88" y="114.45" width="154" label="Imprimir Cupom" click="chamaTelaImprimeCupomVenda()" id="btnImprimir"
+				  keyDown="validaEnterImprimir(event)" icon="@Embed('../../Icones/impressora.png')"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

@@ -1,0 +1,712 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Autenticacao;
+import Mapeamento.Filial;
+import Mapeamento.Menu;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DragEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+import mx.utils.OrderedObject;
+
+[Bindable]
+public var detalhesUsuarioPortal:Autenticacao = new Autenticacao();
+private var codigoUsuarioAcesso:Number = 0;
+
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+/*******PREPARACAO DO OBJETO PARA ENVIO A CLASSE MENU*****/
+private function preparaRemoteObjMenu(fncFalha:Function, fncOk:Function = null):RemoteObject
+{		
+	var remoteObj:RemoteObject = new RemoteObject("fluorine");
+	remoteObj.source = "FeirasBrasilcardDLL.Menu";
+	remoteObj.showBusyCursor = true;
+	remoteObj.addEventListener(FaultEvent.FAULT, fncFalha); 
+	
+	if (fncOk != null)  
+		remoteObj.addEventListener(ResultEvent.RESULT, fncOk);  
+	return remoteObj;
+}
+/*******************************************************************/
+
+private function inicializa():void
+{
+	inputNome.setFocus();
+}
+
+protected function TitleAlterarCadastroUsuario(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function validaBtnCadastrar():void
+{
+	if (nomeUsuarioIsValid && loginIsValid && senhaIsValid && emailIsValid )
+	{
+		formIsValid = true;
+	}
+	else
+	{
+		formIsValid = false;
+	}
+}
+
+/****** METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaFilialResponsavelGeracao():void
+{	
+	var geracao:Filial 	= new Filial;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Filial","buscaFilialRensponsavelGeracao",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGeracao:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropDowFilial.dataProvider = arrayGeracao;
+			
+			for each (var geracao:Filial in arrayGeracao)
+			{
+				if (geracao.FilialResponsavel == detalhesUsuarioPortal.FilialResponsavel)
+				{
+					dropDowFilial.selectedItem = geracao;
+					return;
+				}
+			}
+		}
+	},geracao);
+}
+
+private function buscaPermissoes():void
+{
+	consultaMenusAutorizadosUsuario();
+	consultaSubMenusAutorizadosUsuario();
+	consultaMenusDisponiveisUsuario();
+	consultaSubMenusDisponiveisUsuario();
+}
+
+private function limparCampos():void
+{
+	acDadosUsuario.selectedIndex = 0;
+	
+	inputNome.text = "";
+	inputLogin.text = "";
+	inputSenha.text = "";
+	inputEmail.text = "";
+	comboStatus.selectedIndex = -1;
+	dropDowFilial.selectedIndex = -1;
+		
+	inputNome.setFocus();
+}
+
+private function validaCadastroUsuarioPortal():void
+{
+	if ((inputSenha.text.length < 5)) 
+	{
+		Alert.show("Digite uma senha com o mínimo de 5 caracteres","Alerta",4,null,null,IconAlert);
+		acDadosUsuario.selectedIndex = 0;
+		inputSenha.setFocus();
+		inputSenha.text = "";
+	}
+	else
+	{
+		insereUsuarioPortal();
+	}
+}
+
+private function validaEditarUsuarioPortal():void
+{
+	if ((inputSenha.text != "") && (inputSenha.text.length < 5)) 
+	{
+		Alert.show("Digite uma senha com o mínimo de 5 caracteres","Alerta",4,null,null,IconAlert);
+		acDadosUsuario.selectedIndex = 0;
+		inputSenha.setFocus();
+		inputSenha.text = "";	
+	}
+	else
+	{
+		AlterarUsuarioPortal();
+	}
+}
+
+public function validaCodigousuario():void
+{
+	if (this.codigoUsuarioAcesso != -1)
+	{
+		isvalidaCodigo = true;
+		buscaPermissoes();
+	}
+	else
+	{
+		isvalidaCodigo = false;
+	}
+}
+
+/*********** INSERE O USUARIO PARA ACESSAR O SISTEMA NA TABELA USUARIOS_PORTAL_FEI **********************/
+private function insereUsuarioPortal():void
+{	
+	if (dropDowFilial.selectedIndex == -1)
+	{
+		Alert.show("Selecione uma Filial Responsável para o novo Usuário", "Alerta",4,null,null,IconAlert);
+		acDadosUsuario.selectedIndex = 0;
+		dropDowFilial.setFocus();
+	}
+	else
+	{
+		var usuario:Autenticacao  	      = new Autenticacao();
+		usuario.NomeUsuario			      = inputNome.text;
+		usuario.LoginUsuario		      = inputLogin.text;
+		usuario.SenhaUsuario		      = inputSenha.text;	
+		usuario.EmailUsuarioPortal		  = inputEmail.text;
+		usuario.FilialResponsavel		  = dropDowFilial.selectedItem.FilialResponsavel;
+		usuario.StatusUsuariosPortal	  = comboStatus.selectedItem.data;
+		usuario.CodigoUsuarioFeira	      = Number(this.codigoUsuarioAcesso).toString();
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","InserirCadastroUsuariosPortal",function(evt:ResultEvent):void
+		{
+			if (evt.result != null)
+			{		
+				var arrayMensagemUsuario:ArrayCollection;
+				var objectUsuario:String;
+				
+				arrayMensagemUsuario = (evt.result as ArrayCollection);
+				objectUsuario = arrayMensagemUsuario.getItemAt(0).toString();		
+				
+				if(objectUsuario == "Usuário Portal Cadastrado com Sucesso")
+				{
+					this.codigoUsuarioAcesso 		= Number(arrayMensagemUsuario.getItemAt(1).toString());
+					
+					detalhesUsuarioPortal.CodigoUsuarioFeira = arrayMensagemUsuario.getItemAt(1).toString();
+					
+					mudaStateEdit();
+					validaCodigousuario();
+					acDadosUsuario.selectedIndex 	= 2;
+					
+					//Não limpa a tela para que o usuário possa modificar os Departamentos Atribuídos
+					Alert.show((objectUsuario), "Confirmação",4,null,null,IconOk);
+				}
+				else
+				{
+					Alert.show((objectUsuario), "Alerta",4,null,null,IconAlert);
+					acDadosUsuario.selectedIndex = 0;
+					inputNome.setFocus();
+				}
+			}
+		},usuario);		
+	}
+}
+
+public function mudaStateEdit():void
+{	
+	this.currentState = "editState";
+}
+
+//**************************************************************************************************************************************************/////
+public function carregarUsuarioPortal(usuarioPortal: Autenticacao):void
+{	
+	detalhesUsuarioPortal = usuarioPortal;
+	
+	this.currentState = "editState";
+	
+	consultaCodigoUsuariosPortal();
+}
+
+/****************** METODO PARA ENVIAR O CODIGO DO CLIENTE E TRAZER OS DADOS DO MESMO ****/
+public function consultaCodigoUsuariosPortal():void
+{	
+	var usuariosPortal:Autenticacao     	= new Autenticacao();
+	usuariosPortal.CodigoUsuarioFeira    	= detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","ConsultaCodigoUsuarioFeira",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{		
+			detalhesUsuarioPortal = (evt.result as Autenticacao);
+			
+			this.codigoUsuarioAcesso	= detalhesUsuarioPortal.CodigoUsuarioFeira;
+			inputNome.text 				= detalhesUsuarioPortal.NomeUsuario;
+			inputLogin.text				= detalhesUsuarioPortal.LoginUsuario;
+			inputSenha.text				= detalhesUsuarioPortal.SenhaUsuario;
+			inputEmail.text	 			= detalhesUsuarioPortal.EmailUsuarioPortal;
+			atribuirStatus(detalhesUsuarioPortal.StatusUsuariosPortal);
+			atribuirFilialResponsavel(detalhesUsuarioPortal.FilialResponsavel);
+			
+			nomeUsuarioIsValid = loginIsValid = senhaIsValid = emailIsValid = isvalidaCodigo = true;
+			
+			validaBtnCadastrar();
+			
+			buscaPermissoes();
+		}
+	},usuariosPortal);
+}
+
+private function atribuirStatus(status: String):void
+{
+	var arrayStatus: ArrayCollection = (comboStatus.dataProvider as ArrayCollection);
+	
+	for each(var objStatus: Object in arrayStatus)
+	{
+		if(objStatus.data == status)
+		{
+			comboStatus.selectedItem = objStatus;
+			return;
+		}
+	}
+}
+
+/*******************************************************************************/
+
+private function atribuirFilialResponsavel(filialResponsavel: Number):void
+{
+	var arrayFilialResponsavel: ArrayCollection = (dropDowFilial.dataProvider as ArrayCollection);
+	
+	for each(var objFilialResponsavel: Object in arrayFilialResponsavel)
+	{
+		if(objFilialResponsavel.data == filialResponsavel)
+		{
+			dropDowFilial.selectedItem = objFilialResponsavel;
+			return;
+		}
+	}
+}
+
+private function AlterarUsuarioPortal():void
+{
+	var usuariosPortal:Autenticacao     = new Autenticacao();	
+	
+	usuariosPortal.CodigoUsuarioFeira	= detalhesUsuarioPortal.CodigoUsuarioFeira;
+	usuariosPortal.LoginUsuario			= detalhesUsuarioPortal.LoginUsuario;
+	usuariosPortal.NomeUsuario 			= inputNome.text;
+	usuariosPortal.SenhaUsuario 		= inputSenha.text;
+	usuariosPortal.EmailUsuarioPortal 	= inputEmail.text;
+	usuariosPortal.StatusUsuariosPortal = comboStatus.selectedItem.data;
+	usuariosPortal.FilialResponsavel 	= dropDowFilial.selectedItem.FilialResponsavel;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Autenticacao","AlterarCadastroUsuarioPortal",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			if (evt.result.toString() == "Cadastro do Usuário Portal Alterado com sucesso")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,TitleAlterarCadastroUsuario,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			}
+		}
+	},usuariosPortal);
+}
+
+/******************
+ * 
+ * MENUS
+ *
+/******************
+
+/*********Consulta Menus já atribuidos ao Usuário****************************/
+public function consultaMenusAutorizadosUsuario():void
+{	
+	var menu:Menu    			= new Menu();
+	menu.CodigoUsuarioFeira		= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaConsultaMenusAutorizadosUsuario, rstSucessoConsultaMenusAutorizadosUsuario);					
+	remoteObj.getOperation("buscaMenusAutorizadosPorUsuario").send(menu);		
+}
+
+private function rstFalhaConsultaMenusAutorizadosUsuario(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método:\n consultaAutorizacoesUsuario " + 
+		evt.fault.message, "Erro");
+}
+
+private function rstSucessoConsultaMenusAutorizadosUsuario(evt:ResultEvent):void
+{		
+	if (evt.result != null)
+	{		
+		var arrayAutorizacoesMenu:ArrayCollection = (evt.result as ArrayCollection);
+		
+		gridMenusAutorizados.dataProvider = arrayAutorizacoesMenu;
+	}		
+}
+/*******************************************************************************/
+
+/*********Consulta SubMenus já atribuidos ao Usuário****************************/
+public function consultaSubMenusAutorizadosUsuario():void
+{	
+	var menu:Menu    			= new Menu();
+	menu.CodigoUsuarioFeira		= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaConsultaSubMenusAutorizadosUsuario, rstSucessoConsultaSubMenusAutorizadosUsuario);					
+	remoteObj.getOperation("buscaSubMenusAutorizadosPorUsuario").send(menu);		
+}
+
+private function rstFalhaConsultaSubMenusAutorizadosUsuario(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método:\n consultaAutorizacoesUsuario " + 
+		evt.fault.message, "Erro");
+}
+
+private function rstSucessoConsultaSubMenusAutorizadosUsuario(evt:ResultEvent):void
+{		
+	if (evt.result != null)
+	{		
+		var arrayAutorizacoesMenu:ArrayCollection = (evt.result as ArrayCollection);
+		
+		gridSubMenusAutorizados.dataProvider = arrayAutorizacoesMenu;
+	}		
+}
+/*******************************************************************************/
+
+/*********Consulta Menus já atribuidos ao Usuário****************************/
+public function consultaMenusDisponiveisUsuario():void
+{	
+	var menu:Menu    			= new Menu();
+ 	menu.CodigoUsuarioFeira	= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaConsultaMenusDisponiveisUsuario, rstSucessoConsultaMenusDisponiveisUsuario);					
+	remoteObj.getOperation("buscaMenusDisponiveisPorUsuario").send(menu);		
+}
+
+private function rstFalhaConsultaMenusDisponiveisUsuario(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método:\n consultaAutorizacoesUsuario " + 
+		evt.fault.message, "Erro");
+}
+
+private function rstSucessoConsultaMenusDisponiveisUsuario(evt:ResultEvent):void
+{		
+	if (evt.result != null)
+	{		
+		var arrayAutorizacoesMenu:ArrayCollection = (evt.result as ArrayCollection);
+		
+		gridMenusDisponiveis.dataProvider = arrayAutorizacoesMenu;
+	}		
+}
+/*******************************************************************************/
+
+/*********Consulta SubMenus já atribuidos ao Usuário****************************/
+public function consultaSubMenusDisponiveisUsuario():void
+{	
+	var menu:Menu    			= new Menu();
+	menu.CodigoUsuarioFeira		= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaConsultaSubMenusDisponiveisUsuario, rstSucessoConsultaSubMenusDisponiveisUsuario);					
+	remoteObj.getOperation("buscaSubMenusDisponiveisPorUsuario").send(menu);		
+}
+
+private function rstFalhaConsultaSubMenusDisponiveisUsuario(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método:\n consultaAutorizacoesUsuario " + 
+		evt.fault.message, "Erro");
+}
+
+private function rstSucessoConsultaSubMenusDisponiveisUsuario(evt:ResultEvent):void
+{		
+	if (evt.result != null)
+	{		
+		var arrayAutorizacoesMenu:ArrayCollection = (evt.result as ArrayCollection);
+		
+		gridSubMenusDisponiveis.dataProvider = arrayAutorizacoesMenu;
+	}		
+}
+/*******************************************************************************/
+
+/*********Consulta Menus já atribuidos ao Usuário****************************/
+public function consultaAutorizacoesUsuario():void
+{	
+	var menu:Menu    			= new Menu();
+	menu.CodigoUsuarioFeira	= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObj:RemoteObject = preparaRemoteObjMenu(rstFalhaConsultaAutorizacoesUsuario, rstSucessoConsultaAutorizacoesUsuario);					
+	remoteObj.getOperation("buscaMenusAutorizadosPorUsuario").send(menu);		
+}
+
+private function rstFalhaConsultaAutorizacoesUsuario(evt:FaultEvent):void
+{
+	Alert.show("Ocorreu o seguinte erro ao tentar executar o método:\n consultaAutorizacoesUsuario " + 
+		evt.fault.message, "Erro");
+}
+
+private function rstSucessoConsultaAutorizacoesUsuario(evt:ResultEvent):void
+{		
+	if (evt.result != null)
+	{		
+		var arrayAutorizacoesMenu:ArrayCollection = (evt.result as ArrayCollection);
+		
+	}		
+}
+/*******************************************************************************/
+
+/*********************** Manipulação do Drag And Drop de inserir Autorização de Menu *************************/
+private function dragDropDepAutorizarMenu(event:DragEvent):void
+{
+	if (event.dragSource.hasFormat("items"))
+	{                
+		var dragList:Array = event.dragSource.dataForFormat('items') as Array;
+		
+		event.preventDefault();
+		event.currentTarget.hideDropFeedback(event);
+		
+		for each(var dragged:Menu in dragList)
+		{
+			// Pega cada objeto que foi arrastado e atribui ao Usuário			
+			var dragDrop: Menu  		 = new Menu();
+			dragDrop.CodigoUsuarioFeira  = this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+			dragDrop.CodigoMenu		   	 = dragged.CodigoMenu;
+			
+			insereAutorizacaoMenu(dragDrop);
+		}
+	}  
+} 
+
+private function insereAutorizacaoMenu(atribuir: Menu):void
+{
+	var menu:Menu    			= new Menu();
+	menu.CodigoUsuarioFeira		= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+	
+	var remoteObjProduto:RemoteObject = preparaRemoteObjMenu(rstFalhaInsereAutorizacaoMenu, rstSucessoInsereAutorizacaoMenu);					
+	remoteObjProduto.getOperation("insereAutorizacaoMenuParaUsuario").send(atribuir);
+}
+
+private function rstFalhaInsereAutorizacaoMenu(evt:FaultEvent):void
+{
+	Alert.show(evt.fault.message, "Ocorreu um Erro no Método InsereAutorizacaoMenu \n");
+}
+
+private function rstSucessoInsereAutorizacaoMenu(evt:ResultEvent):void
+{	
+	if (evt.result != null)
+	{	
+		var result: Menu = (evt.result as Menu)
+		
+		if(result.DescricaoStatus == "MENU AUTORIZADO COM SUCESSO!")
+		{
+			var arrayOrigem:ArrayCollection 	= (gridMenusDisponiveis.dataProvider as ArrayCollection);
+			var arrayDestino:ArrayCollection 	= (gridMenusAutorizados.dataProvider as ArrayCollection);
+			
+			for each(var dragDrop:Menu in arrayOrigem)
+			{			
+				if (dragDrop.CodigoMenu==result.CodigoMenu)
+				{
+					IList(arrayOrigem).removeItemAt(IList(arrayOrigem).getItemIndex(dragDrop));
+					IList(arrayDestino).addItemAt(dragDrop,0);
+					return;					
+				}
+			}				
+		}	
+		else
+			this.buscaPermissoes();
+	
+		Alert.show((result.DescricaoStatus.toString()), "Mensagem");
+	}
+}
+/**********************************************************************************************************/
+
+/*********************** Manipulação do Drag And Drop de remover Autorização de Menu *************************/
+private function dragDropDepRemoverMenu(event:DragEvent):void
+{
+	if (event.dragSource.hasFormat("items"))
+	{                
+		var dragList:Array = event.dragSource.dataForFormat('items') as Array;
+		
+		event.preventDefault();
+		event.currentTarget.hideDropFeedback(event);
+		
+		for each(var dragged:Menu in dragList)
+		{
+			// Pega cada objeto que foi arrastado e atribui ao Usuário			
+			var dragDrop: Menu  			= new Menu();
+			dragDrop.CodigoUsuarioFeira 	= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+			dragDrop.CodigoMenu		   		= dragged.CodigoMenu;
+			
+			removerAutorizacaoMenu(dragDrop);
+		}
+	} 
+} 
+
+private function removerAutorizacaoMenu(remover: Menu):void
+{
+	var remoteObjProduto:RemoteObject = preparaRemoteObjMenu(rstFalhaRemoverAutorizacaoMenu, rstSucessoRemoverAutorizacaoMenu);					
+	remoteObjProduto.getOperation("removeAutorizacaoMenuParaUsuario").send(remover);
+}
+
+private function rstFalhaRemoverAutorizacaoMenu(evt:FaultEvent):void
+{
+	Alert.show(evt.fault.message, "Ocorreu um Erro no Método RemoverAutorizacaoMenu \n");
+}
+
+private function rstSucessoRemoverAutorizacaoMenu(evt:ResultEvent):void
+{	
+	if (evt.result != null)	
+	{	
+		var result: Menu = (evt.result as Menu)
+		
+		if(result.DescricaoStatus == "AUTORIZAÇÃO DE MENU REMOVIDA COM SUCESSO!")
+		{
+			var arrayOrigem:ArrayCollection 	= (gridMenusAutorizados.dataProvider as ArrayCollection);
+			var arrayDestino:ArrayCollection 	= (gridMenusDisponiveis.dataProvider as ArrayCollection);
+			for each(var dragDrop:Menu in arrayOrigem)
+			{			
+				if (dragDrop.CodigoMenu==result.CodigoMenu)
+				{
+					IList(arrayOrigem).removeItemAt(IList(arrayOrigem).getItemIndex(dragDrop));
+					IList(arrayDestino).addItemAt(dragDrop,0);
+					return;					
+				}
+			}				
+		}
+		else
+			this.buscaPermissoes();
+
+		Alert.show((result.DescricaoStatus.toString()), "Mensagem");
+	}
+}
+
+/**********************************************************************************************************/
+
+/*********************** Manipulação do Drag And Drop de inserir Autorização de SubMenu *************************/
+private function dragDropDepAutorizarSubMenu(event:DragEvent):void
+{
+	if (event.dragSource.hasFormat("items"))
+	{                
+		var dragList:Array = event.dragSource.dataForFormat('items') as Array;
+		
+		event.preventDefault();
+		event.currentTarget.hideDropFeedback(event);
+		
+		for each(var dragged:Menu in dragList)
+		{
+			// Pega cada objeto que foi arrastado e atribui ao Usuário			
+			var dragDrop: Menu  			= new Menu();
+			dragDrop.CodigoUsuarioFeira 	= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+			dragDrop.CodigoMenu		   		= dragged.CodigoMenu;
+			dragDrop.CodigoSubMenu		   	= dragged.CodigoSubMenu;
+			
+			insereAutorizacaoSubMenu(dragDrop);
+		}
+	}  
+} 
+
+private function insereAutorizacaoSubMenu(atribuir: Menu):void
+{
+	var remoteObjProduto:RemoteObject = preparaRemoteObjMenu(rstFalhaInsereAutorizacaoSubMenu, rstSucessoInsereAutorizacaoSubMenu);					
+	remoteObjProduto.getOperation("insereAutorizacaoSubMenuParaUsuario").send(atribuir);
+}
+
+private function rstFalhaInsereAutorizacaoSubMenu(evt:FaultEvent):void
+{
+	Alert.show(evt.fault.message, "Ocorreu um Erro no Método InsereAutorizacaoSubMenu \n");
+}
+
+private function rstSucessoInsereAutorizacaoSubMenu(evt:ResultEvent):void
+{	
+	if (evt.result != null)
+	{	
+		var result: Menu = (evt.result as Menu)
+		
+		if(result.DescricaoStatus == "SUBMENU AUTORIZADO COM SUCESSO!")
+		{
+			var arrayOrigem:ArrayCollection 	= (gridSubMenusDisponiveis.dataProvider as ArrayCollection);
+			var arrayDestino:ArrayCollection 	= (gridSubMenusAutorizados.dataProvider as ArrayCollection);
+			for each(var dragDrop:Menu in arrayOrigem)
+			{			
+				if (dragDrop.CodigoSubMenu==result.CodigoSubMenu)
+				{
+					IList(arrayOrigem).removeItemAt(IList(arrayOrigem).getItemIndex(dragDrop));
+					IList(arrayDestino).addItemAt(dragDrop,0);
+					
+					this.consultaMenusDisponiveisUsuario();
+					this.consultaMenusAutorizadosUsuario();
+					
+					return;					
+				}
+			}				
+		}
+		else
+			this.buscaPermissoes();
+		
+		Alert.show((result.DescricaoStatus.toString()), "Mensagem");
+	}
+}
+/**********************************************************************************************************/
+
+/*********************** Manipulação do Drag And Drop de remover Autorização de SubMenu *************************/
+private function dragDropDepRemoverSubMenu(event:DragEvent):void
+{
+	if (event.dragSource.hasFormat("items"))
+	{                
+		var dragList:Array = event.dragSource.dataForFormat('items') as Array;
+		
+		event.preventDefault();
+		event.currentTarget.hideDropFeedback(event);
+		
+		for each(var dragged:Menu in dragList)
+		{
+			// Pega cada objeto que foi arrastado e atribui ao Usuário			
+			var dragDrop: Menu  			= new Menu();
+			dragDrop.CodigoUsuarioFeira 	= this.detalhesUsuarioPortal.CodigoUsuarioFeira;
+			dragDrop.CodigoMenu		   		= dragged.CodigoMenu;
+			dragDrop.CodigoSubMenu		   	= dragged.CodigoSubMenu;
+			
+			removerAutorizacaoSubMenu(dragDrop);
+		}
+	} 
+} 
+
+private function removerAutorizacaoSubMenu(remover: Menu):void
+{
+	var remoteObjProduto:RemoteObject = preparaRemoteObjMenu(rstFalhaRemoverAutorizacaoSubMenu, rstSucessoRemoverAutorizacaoSubMenu);					
+	remoteObjProduto.getOperation("removeAutorizacaoSubMenuParaUsuario").send(remover);
+}
+
+private function rstFalhaRemoverAutorizacaoSubMenu(evt:FaultEvent):void
+{
+	Alert.show(evt.fault.message, "Ocorreu um Erro no Método RemoverAutorizacaoSubMenu \n");
+}
+
+private function rstSucessoRemoverAutorizacaoSubMenu(evt:ResultEvent):void
+{	
+	if (evt.result != null)	
+	{	
+		var result: Menu = (evt.result as Menu)
+		
+		if(result.DescricaoStatus == "AUTORIZAÇÃO DE SUBMENU REMOVIDA COM SUCESSO!")
+		{
+			var arrayOrigem:ArrayCollection 	= (gridSubMenusAutorizados.dataProvider as ArrayCollection);
+			var arrayDestino:ArrayCollection 	= (gridSubMenusDisponiveis.dataProvider as ArrayCollection);
+			for each(var dragDrop:Menu in arrayOrigem)
+			{			
+				if (dragDrop.CodigoSubMenu==result.CodigoSubMenu)
+				{
+					IList(arrayOrigem).removeItemAt(IList(arrayOrigem).getItemIndex(dragDrop));
+					IList(arrayDestino).addItemAt(dragDrop,0);
+					
+					this.consultaMenusDisponiveisUsuario();
+					this.consultaMenusAutorizadosUsuario();
+					
+					return;					
+				}
+			}				
+		}
+		else
+			this.buscaPermissoes();
+		
+		Alert.show((result.DescricaoStatus.toString()), "Mensagem");
+	}
+}
+/**********************************************************************************************************/

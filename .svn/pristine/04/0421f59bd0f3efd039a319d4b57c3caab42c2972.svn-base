@@ -1,0 +1,1361 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Web;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Importacao : Usuario
+    {
+        private string _tipoImportacao;
+
+        public string TipoImportacao
+        {
+            get { return _tipoImportacao; }
+            set { _tipoImportacao = value; }
+        }
+
+        private string _nomeArquivo;
+
+        public string NomeArquivo
+        {
+            get { return _nomeArquivo; }
+            set { _nomeArquivo = value; }
+        }
+
+        private string _validaArquivo;
+
+        public string ValidaArquivo
+        {
+            get { return _validaArquivo; }
+            set { _validaArquivo = value; }
+        }
+
+        /// <summary>
+        /// Método pra validar e importar os cartões da feira via procedure
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string validaArquivoCsvCartao(Importacao _importacao)
+        {
+            string txtArquivo = _importacao.NomeArquivo;
+
+            string mensagem = "";
+            string mensagemValida = "";
+            string buffer = "";
+            int[] arrIndices = new int[100];
+            int contLinha = 1;
+            string codigoRetorno = "";
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    int multiplicador = 1;
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialCliente = int.Parse(linha[0]);
+                            _importacao.CodigoCliente = int.Parse(linha[1]);
+                            _importacao.NomeCompleto = linha[2];
+                            _importacao.Cpf = linha[3];
+                            _importacao.Matricula = linha[4];
+                            _importacao.DataNascimento = linha[5];
+                            _importacao.Rg = linha[6];
+                            _importacao.OrgaoExp = linha[7];
+                            _importacao.EmailUsuario = linha[8];
+                            _importacao.Observacao = linha[9];
+                            _importacao.LimiteCredito = double.Parse(linha[10].Replace(".", "").Replace(",", "."))/100;
+                            _importacao.NomeResponsavel1 = linha[11];
+                            _importacao.CpfResponsavel1 = linha[12];
+                            _importacao.MatriculaResponsavel1 = linha[13];
+                            _importacao.ObservacaoResponsavel1 = linha[14];
+                            _importacao.NomeResponsavel2 = linha[15];
+                            _importacao.CpfResponsavel2 = linha[16];
+                            _importacao.MatriculaResponsavel2 = linha[17];
+                            _importacao.ObservacaoResponsavel2 = linha[18];
+                            _importacao.NomeResponsavel3 = linha[19];
+                            _importacao.CpfResponsavel3 = linha[20];
+                            _importacao.MatriculaResponsavel3 = linha[21];
+                            _importacao.ObservacaoResponsavel3 = linha[22];
+                            _importacao.NomeResponsavel4 = linha[23];
+                            _importacao.CpfResponsavel4 = linha[24];
+                            _importacao.MatriculaResponsavel4 = linha[25];
+                            _importacao.ObservacaoResponsavel4 = linha[26];
+                            _importacao.CodigoLogistica = linha[27];
+                            _importacao.CodigoLotacao1 = Int64.Parse(linha[28]);
+                            _importacao.NomeLotacao1 = linha[29];
+                            _importacao.CodigoLotacao2 = Int64.Parse(linha[30]);
+                            _importacao.NomeLotacao2 = linha[31];
+                            _importacao.CodigoLotacao3 = Int64.Parse(linha[32]);
+                            _importacao.NomeLotacao3 = linha[33];
+
+                            if (_importacao.TipoImportacao == "V")
+                            {
+                                mensagemValida = validarCamposArquivo(_importacao);
+
+                                if (mensagemValida != "SIM")
+                                {
+                                    mensagem = mensagemValida + " - " + contLinha;
+                                    contLinha = -1;
+                                    break;
+                                }
+                            }
+
+                            //*******************************
+                            /*carregando os dados para enviar 
+                             * a procedure de verificacao
+                            **********************************/
+
+                            if (buffer.Length > 0)
+                            {
+                                buffer += "!";
+                            }
+
+                            buffer += _importacao.FilialCliente;
+                            buffer += "#";
+                            buffer += _importacao.CodigoCliente;
+                            buffer += "#";
+                            buffer += _importacao.NomeCompleto.Trim();
+                            buffer += "#";
+                            buffer += _importacao.Cpf;
+                            buffer += "#";
+                            buffer += _importacao.Matricula;
+                            buffer += "#";
+                            buffer += _importacao.DataNascimento;
+                            buffer += "#";
+                            buffer += _importacao.Rg;
+                            buffer += "#";
+                            buffer += _importacao.OrgaoExp;
+                            buffer += "#";
+                            buffer += _importacao.EmailUsuario;
+                            buffer += "#";
+                            buffer += _importacao.Observacao;
+                            buffer += "#";
+                            buffer += _importacao.LimiteCredito;
+                            buffer += "#";
+                            buffer += _importacao.NomeResponsavel1;
+                            buffer += "#";
+                            buffer += _importacao.CpfResponsavel1;
+                            buffer += "#";
+                            buffer += _importacao.MatriculaResponsavel1;
+                            buffer += "#";
+                            buffer += _importacao.ObservacaoResponsavel1;
+                            buffer += "#";
+                            buffer += _importacao.NomeResponsavel2;
+                            buffer += "#";
+                            buffer += _importacao.CpfResponsavel2;
+                            buffer += "#";
+                            buffer += _importacao.MatriculaResponsavel2;
+                            buffer += "#";
+                            buffer += _importacao.ObservacaoResponsavel2;
+                            buffer += "#";
+                            buffer += _importacao.NomeResponsavel3;
+                            buffer += "#";
+                            buffer += _importacao.CpfResponsavel3;
+                            buffer += "#";
+                            buffer += _importacao.MatriculaResponsavel3;
+                            buffer += "#";
+                            buffer += _importacao.ObservacaoResponsavel3;
+                            buffer += "#";
+                            buffer += _importacao.NomeResponsavel4;
+                            buffer += "#";
+                            buffer += _importacao.CpfResponsavel4;
+                            buffer += "#";
+                            buffer += _importacao.MatriculaResponsavel4;
+                            buffer += "#";
+                            buffer += _importacao.ObservacaoResponsavel4;
+                            buffer += "#";
+                            buffer += _importacao.CodigoLogistica;
+                            buffer += "#";
+                            buffer += _importacao.CodigoLotacao1;
+                            buffer += "#";
+                            buffer += _importacao.NomeLotacao1;
+                            buffer += "#";
+                            buffer += _importacao.CodigoLotacao2;
+                            buffer += "#";
+                            buffer += _importacao.NomeLotacao2;
+                            buffer += "#";
+                            buffer += _importacao.CodigoLotacao3;
+                            buffer += "#";
+                            buffer += _importacao.NomeLotacao3;
+
+                            //-----------------------------------//
+                            //--criado para saber em qual posicao//
+                            //--da string será feita a quebra----//
+                            //-----------------------------------//
+
+                            if (buffer.Length >= (30000 * multiplicador))
+                            {
+                                arrIndices[multiplicador] = buffer.Length;
+                                multiplicador++;
+                            }
+
+                            contLinha++;
+                        }
+
+                    if ((_importacao.TipoImportacao == "I") && (_importacao.ValidaArquivo == "SIM"))
+                    {
+
+                        //-----------------------------------//
+                        //--inserido a posição que termina  //
+                        //--a string no vetor---------------//
+                        //----------------------------------//
+                        arrIndices[multiplicador] = buffer.Length;
+
+                        //--------------------------------------------------------------------------------//
+                        //--testando o tamanho da string para verificar se será necessário quebrá-la------//
+                        //--------------------------------------------------------------------------------//
+                        //--------------------------------------------------------------------------------//
+                        int tamanhoBuffer = buffer.Length;
+
+                        if (contLinha != -1)
+                        {
+                            //---------------------------------------//
+                            //--se o parametro tipo importação foi I -//
+                            //--a procedure ira importar os creditos --//
+                            //--se o perametro tipo importação for V --//
+                            //--a proceure irá apenas validar o arq. --//
+                            //-------------rodrigo -------------------//
+                            //----------------------------------------//
+
+                            if (tamanhoBuffer > 30000)
+                            {
+                                //--------------------------------------------------------------------------------//
+                                //-- verificando em quantas vezes o arquivo será quebrado-------------------------//
+                                //--------------------------------------------------------------------------------//
+                                int qtdeLoops = Convert.ToInt32((tamanhoBuffer / 30000));
+                                //--------------------------------------------------------------------------------//
+                                //-- criando indice para percorrer o vertor contendo as posções a serem quebradas-//
+                                //--------------------------------------------------------------------------------//
+                                int idxArrIdx = 1;
+                                //----------------------------------------------------------------------------------//
+                                //-- start é a posicao inicial que será dado o substr na string quebrando-a quantas-//
+                                //-- vezes for necessário-----------------------------------------------------------//
+                                //----------------------------------------------------------------------------------//
+                                int start = 0;
+                                //----------------------------------------------------------------------------------//
+                                //-- end é a posicao final que será dado o substr na string quebrando-a quantas-//
+                                //-- vezes for necessário-----------------------------------------------------------//
+                                //----------------------------------------------------------------------------------//
+                                int end = arrIndices[idxArrIdx]; //30000;
+                                string bufferQuebrado = "";
+                                while (qtdeLoops >= 0)
+                                {
+                                    //--------------------------------------------------------------------------------//
+                                    //-- quebrando a variavel buffer e jogando o vr quebrado para bufferQuebrado------//
+                                    //--------------------------------------------------------------------------------//
+                                    bufferQuebrado = buffer.Substring(start, end);
+                                    //--------------------------------------------------------------------------------//
+                                    //-- definindo o valor do proximo start do substr. sempre o end +1----------------//
+                                    //--------------------------------------------------------------------------------//
+                                    start += end + 1;
+                                    idxArrIdx++;
+                                    //--------------------------------------------------------------------------------//
+                                    //-- definindo o valor do proximo end do substr. sempre o indice - start----------//
+                                    //----para definir o tamanho a ser percorrido na string---------------------------//
+                                    //----------------------------------------------------------------------------------//
+                                    end = arrIndices[idxArrIdx] - start;
+                                    if (buffer.Length < end)
+                                    {
+                                        end = buffer.Length;
+                                    }
+                                    qtdeLoops--;
+
+                                    //--------------------------------------------------------------------------------//
+                                    //-- rodando a procedure com a string quebrada------------------------------------//                                
+                                    //----------------------------------------------------------------------------------//
+
+                                    string sql = "ADEB.PRO_IMPORTA_FEI_CARTAO";
+
+                                    List<OracleParameter> op = new List<OracleParameter>();
+
+                                    OracleParameter PNomeUsuario = new OracleParameter("P_NOME_USUARIO",_importacao.NomeUsuario);
+                                    OracleParameter PBuffer = new OracleParameter("P_BUFFER", bufferQuebrado);
+                                   
+                                    OracleParameter PMensagem = new OracleParameter("P_MENSAGEM", mensagem);
+                                    PMensagem.Direction = ParameterDirection.InputOutput;
+                                    PMensagem.Size = 4000;
+
+                                    OracleParameter PRetorno = new OracleParameter("P_RETORNO", codigoRetorno);
+                                    PRetorno.Direction = ParameterDirection.InputOutput;
+                                    PRetorno.Size = 4000;
+
+                                    op.Add(PNomeUsuario);
+                                    op.Add(PBuffer);
+                                    op.Add(PMensagem);
+                                    op.Add(PRetorno);
+
+                                    Conexao.ExecutaStoredProcedure(sql, op, ClasseGlobal.Servidor);
+
+                                    if (PRetorno.Value.ToString().Equals("00"))
+                                    {
+                                        mensagem = PMensagem.Value.ToString();
+                                    }
+                                    else
+                                    {
+                                        mensagem = PRetorno.Value.ToString() + " - " + PMensagem.Value.ToString();
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //--------------------------------------------------------------------------------//
+                                //-- rodando a procedure com a string quebrada------------------------------------//                                
+                                //----------------------------------------------------------------------------------//
+
+                                string sql = "ADEB.PRO_IMPORTA_FEI_CARTAO";
+
+                                List<OracleParameter> op = new List<OracleParameter>();
+
+                                OracleParameter PNomeUsuario = new OracleParameter("P_NOME_USUARIO",_importacao.NomeUsuario);
+                                OracleParameter PBuffer = new OracleParameter("P_BUFFER", buffer);
+
+                                OracleParameter PMensagem = new OracleParameter("P_MENSAGEM", mensagem);
+                                PMensagem.Direction = ParameterDirection.InputOutput;
+                                PMensagem.Size = 4000;
+
+                                OracleParameter PRetorno = new OracleParameter("P_RETORNO", codigoRetorno);
+                                PRetorno.Direction = ParameterDirection.InputOutput;
+                                PRetorno.Size = 4000;
+
+                                op.Add(PNomeUsuario);
+                                op.Add(PBuffer);
+                                op.Add(PMensagem);
+                                op.Add(PRetorno);
+                                
+                                Conexao.ExecutaStoredProcedure(sql, op, ClasseGlobal.Servidor);
+
+                                if (PRetorno.Value.ToString().Equals("00"))
+                                {
+                                    mensagem = PMensagem.Value.ToString();
+                                }
+                                else
+                                {
+                                    mensagem = PRetorno.Value.ToString() + " - " + PMensagem.Value.ToString();
+                                }
+                            }
+                        }
+                        else
+                        {
+                            mensagem = "O Arquivo Importado está fora do padrão. Por favor, verifique a extensão do Arquivo, que deve ser .CSV";
+                            contLinha = -1;
+                        }
+                    }
+                    else if (_importacao.TipoImportacao == "V" && mensagemValida == "SIM")
+                    {
+                        mensagem = "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado.";
+                        contLinha = -1;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas. " + ex.Message;
+                contLinha = -1;
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para validar os campos antes da importação
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        private string validarCamposArquivo(Importacao _importacao)
+        {
+            try
+            {
+                // valida o cpf
+                string validaCpf = verificarValidacaoCpf(_importacao);
+
+                // valida o e-mail
+                string verificaEmailArquivo = verificaEmail(_importacao);
+
+                if (_importacao.FilialCliente.ToString().Length == 0)
+                {
+                    return "Campo Filial com valor inválido na linha";
+                }
+
+                if (_importacao.CodigoCliente.ToString().Length == 0)
+                {
+                    return "Campo Cliente com valor inválido na linha";
+                }
+
+                if (_importacao.NomeCompleto.Length == 0 || _importacao.NomeCompleto.Length > 50)
+                {
+                    return "Campo Nome Completo com valor inválido na linha";
+                }
+
+                if (_importacao.Cpf.Length != 11 || validaCpf != "TRUE")
+                {
+                    return "Campo CPF com valor inválido na linha";
+                }
+
+                if (_importacao.Matricula.Length == 0 || _importacao.Matricula.Length > 20)
+                {
+                    return "Campo Matrícula com valor inválido na linha ";
+                }
+
+                if (_importacao.DataNascimento.Length == 0)
+                {
+                    return "Campo Data Nascimento com valor inválido na linha ";
+                }
+
+                if (_importacao.Rg.Length == 0)
+                {
+                    return "Campo RG com valor inválido na linha ";
+                }
+
+                if (_importacao.OrgaoExp.Length == 0)
+                {
+                    return "Campo Orgão Expedidor com valor inválido na linha ";
+                }
+
+                if (_importacao.EmailUsuario.Length == 0 || verificaEmailArquivo != "SIM")
+                {
+                    return "Campo Email com valor inválido na linha ";
+                }
+
+                if (_importacao.Observacao.Length == 0)
+                {
+                    return "Campo Observação com valor inválido na linha ";
+                }
+
+                if (_importacao.LimiteCredito.ToString().Length == 0)
+                {
+                    return "Campo ValorCredito com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeResponsavel1.Length == 0 || _importacao.NomeResponsavel1.Length > 50)
+                {
+                    return "Campo NomeResponsavel1 com valor inválido na linha";
+                }
+
+                if (_importacao.CpfResponsavel1.Length != 11)
+                {
+                    return "Campo CpfResponsavel1 com valor inválido na linha";
+                }
+
+                if (_importacao.MatriculaResponsavel1.Length == 0 || _importacao.MatriculaResponsavel1.Length > 20)
+                {
+                    return "Campo MatriculaResponsavel1 com valor inválido na linha ";
+                }
+
+                if (_importacao.ObservacaoResponsavel1.Length == 0)
+                {
+                    return "Campo ObservacaoResponsavel1 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeResponsavel2.Length == 0 || _importacao.NomeResponsavel2.Length > 50)
+                {
+                    return "Campo NomeResponsavel2 com valor inválido na linha";
+                }
+
+                if (_importacao.CpfResponsavel2.Length != 11)
+                {
+                    return "Campo CpfResponsavel2 com valor inválido na linha";
+                }
+
+                if (_importacao.MatriculaResponsavel2.Length == 0 || _importacao.MatriculaResponsavel2.Length > 20)
+                {
+                    return "Campo MatriculaResponsavel2 com valor inválido na linha ";
+                }
+
+                if (_importacao.ObservacaoResponsavel2.Length == 0)
+                {
+                    return "Campo ObservacaoResponsavel2 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeResponsavel3.Length == 0 || _importacao.NomeResponsavel3.Length > 50)
+                {
+                    return "Campo NomeResponsavel3 com valor inválido na linha";
+                }
+
+                if (_importacao.CpfResponsavel3.Length != 11)
+                {
+                    return "Campo CpfResponsavel3 com valor inválido na linha";
+                }
+
+                if (_importacao.MatriculaResponsavel3.Length == 0 || _importacao.MatriculaResponsavel3.Length > 20)
+                {
+                    return "Campo MatriculaResponsavel3 com valor inválido na linha ";
+                }
+
+                if (_importacao.ObservacaoResponsavel3.Length == 0)
+                {
+                    return "Campo ObservacaoResponsavel3 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeResponsavel4.Length == 0 || _importacao.NomeResponsavel4.Length > 50)
+                {
+                    return "Campo NomeResponsavel4 com valor inválido na linha";
+                }
+
+                if (_importacao.CpfResponsavel4.Length != 11)
+                {
+                    return "Campo CpfResponsavel4 com valor inválido na linha";
+                }
+
+                if (_importacao.MatriculaResponsavel4.Length == 0 || _importacao.MatriculaResponsavel4.Length > 20)
+                {
+                    return "Campo MatriculaResponsavel4 com valor inválido na linha ";
+                }
+
+                if (_importacao.ObservacaoResponsavel3.Length == 0)
+                {
+                    return "Campo ObservacaoResponsavel4 com valor inválido na linha ";
+                }
+
+                if (_importacao.CodigoLogistica.Length == 0)
+                {
+                    return "Campo CodigoLogistica com valor inválido na linha ";
+                }
+
+                if (_importacao.CodigoLotacao1.ToString().Length == 0 || _importacao.CodigoLotacao1.ToString().Length > 11)
+                {
+                    return "Campo CodigoLotacao1 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeLotacao1.Length == 0 || _importacao.NomeLotacao1.Length > 50)
+                {
+                    return "Campo NomeLotacao1 com valor inválido na linha ";
+                }
+
+                if (_importacao.CodigoLotacao2.ToString().Length == 0 || _importacao.CodigoLotacao2.ToString().Length > 11)
+                {
+                    return "Campo CodigoLotacao2 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeLotacao2.Length == 0 || _importacao.NomeLotacao2.Length > 50)
+                {
+                    return "Campo NomeLotacao2 com valor inválido na linha ";
+                }
+
+                if (_importacao.CodigoLotacao3.ToString().Length == 0 || _importacao.CodigoLotacao3.ToString().Length > 11)
+                {
+                    return "Campo CodigoLotacao3 com valor inválido na linha ";
+                }
+
+                if (_importacao.NomeLotacao3.Length == 0 || _importacao.NomeLotacao3.Length > 50)
+                {
+                    return "Campo NomeLotacao3 com valor inválido na linha ";
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+
+            return "SIM";
+        }
+
+        /*
+        /// <summary>
+        /// Método para validar o arquivo de importação de Cartões
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string validaArquivoCsvCartoes(Importacao _importacao)
+        {
+            string txtArquivo = "importaCartoes.csv";
+
+            string mensagem = "";
+            string verificaCpf = "";
+            string verificaEmailArquivo = "";
+            int contLinha = 1;
+            
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+            
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialCliente = int.Parse(linha[0]);
+                            _importacao.CodigoCliente = int.Parse(linha[1]);
+                            _importacao.NomeCompleto = linha[2];
+                            _importacao.Cpf = linha[3];
+                            _importacao.Matricula = linha[4];
+                            _importacao.DataNascimento = linha[5];
+                            _importacao.Rg = linha[6];
+                            _importacao.OrgaoExp = linha[7];
+                            _importacao.EmailUsuario = linha[8];
+                            _importacao.Observacao = linha[9];
+                            _importacao.LimiteCredito = double.Parse(linha[10].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.NomeResponsavel1 = linha[11];
+                            _importacao.CpfResponsavel1 = linha[12];
+                            _importacao.MatriculaResponsavel1 = linha[13];
+                            _importacao.ObservacaoResponsavel1 = linha[14];
+                            _importacao.NomeResponsavel2 = linha[15];
+                            _importacao.CpfResponsavel2 = linha[16];
+                            _importacao.MatriculaResponsavel2 = linha[17];
+                            _importacao.ObservacaoResponsavel2 = linha[18];
+                            _importacao.NomeResponsavel3 = linha[19];
+                            _importacao.CpfResponsavel3 = linha[20];
+                            _importacao.MatriculaResponsavel3 = linha[21];
+                            _importacao.ObservacaoResponsavel3 = linha[22];
+                            _importacao.NomeResponsavel4 = linha[23];
+                            _importacao.CpfResponsavel4 = linha[24];
+                            _importacao.MatriculaResponsavel4 = linha[25];
+                            _importacao.ObservacaoResponsavel4 = linha[26];
+                            _importacao.CodigoLogistica = linha[27];
+                            _importacao.CodigoLotacao1 = Int64.Parse(linha[28]);
+                            _importacao.NomeLotacao1 = linha[29];
+                            _importacao.CodigoLotacao2 = Int64.Parse(linha[30]);
+                            _importacao.NomeLotacao2 = linha[31];
+                            _importacao.CodigoLotacao3 = Int64.Parse(linha[32]);
+                            _importacao.NomeLotacao3 = linha[31];
+
+                            // valida o cpf
+                            verificaCpf = verificarValidacaoCpf(_importacao);
+
+                            // valida o e-mail
+                            verificaEmailArquivo = verificaEmail(_importacao);
+
+                            if (verificaCpf != "TRUE")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CPF: " + _importacao.Cpf + " do usuário " + _importacao.NomeCompleto + " é inválido no arquivo";
+                                contLinha = -1;
+                                
+                                break;
+                            }
+
+                            if (verificaEmailArquivo != "SIM")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O E-MAIL do usuário " + _importacao.NomeCompleto + " com o CPF: " + _importacao.Cpf + " é inválido no Arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaCartoes) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (verificaCpf == "TRUE" && verificaEmailArquivo == "SIM" && contLinha > 0)
+            {
+                mensagem = "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Médoto para importar os cartões
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string lerArquivoCsvCartoesValido(Importacao _importacao)
+        {
+            string txtArquivo = "importaCartoes.csv";
+            string mensagem = "";
+            int contLinha = 0;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialCliente = int.Parse(linha[0]);
+                            _importacao.CodigoCliente = int.Parse(linha[1]);
+                            _importacao.NomeCompleto = linha[2];
+                            _importacao.Cpf = linha[3];
+                            _importacao.Matricula = linha[4];
+                            _importacao.DataNascimento = linha[5];
+                            _importacao.Rg = linha[6];
+                            _importacao.OrgaoExp = linha[7];
+                            _importacao.EmailUsuario = linha[8];
+                            _importacao.Observacao = linha[9];
+                            _importacao.LimiteCredito = double.Parse(linha[10].Replace(".", "").Replace(",", "."))/100;
+                            _importacao.NomeResponsavel1 = linha[11];
+                            _importacao.CpfResponsavel1 = linha[12];
+                            _importacao.MatriculaResponsavel1 = linha[13];
+                            _importacao.ObservacaoResponsavel1 = linha[14];
+                            _importacao.NomeResponsavel2 = linha[15];
+                            _importacao.CpfResponsavel2 = linha[16];
+                            _importacao.MatriculaResponsavel2 = linha[17];
+                            _importacao.ObservacaoResponsavel2 = linha[18];
+                            _importacao.NomeResponsavel3 = linha[19];
+                            _importacao.CpfResponsavel3 = linha[20];
+                            _importacao.MatriculaResponsavel3 = linha[21];
+                            _importacao.ObservacaoResponsavel3 = linha[22];
+                            _importacao.NomeResponsavel4 = linha[23];
+                            _importacao.CpfResponsavel4 = linha[24];
+                            _importacao.MatriculaResponsavel4 = linha[25];
+                            _importacao.ObservacaoResponsavel4 = linha[26];
+                            _importacao.CodigoLogistica = linha[27];
+                            _importacao.CodigoLotacao1 = Int64.Parse(linha[28]);
+                            _importacao.NomeLotacao1 = linha[29];
+                            _importacao.CodigoLotacao2 = Int64.Parse(linha[30]);
+                            _importacao.NomeLotacao2 = linha[31];
+                            _importacao.CodigoLotacao3 = Int64.Parse(linha[32]);
+                            _importacao.NomeLotacao3 = linha[33];
+
+                            mensagem = InserirCadastroCartao(_importacao);
+
+                            if (mensagem != "Cartão Cadastrado com Sucesso")
+                            {
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaCartoes) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (contLinha > 0)
+            {
+                mensagem = "Arquivo de Cartões importado com Sucesso. Total Cartões: " + contLinha + " ";
+            }
+
+            return mensagem;
+        }
+        */
+
+        /// <summary>
+        /// Método pra validar o arquivo de importação das Conveniadas
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string validaArquivoCsvConveniadas(Importacao _importacao)
+        {
+            string txtArquivo = "importaConveniadas.csv";
+
+            string nomeTexto = HttpContext.Current.Server.MapPath("~/upload/");
+
+            string mensagem = "";
+            string verificaCnpj = "";
+            string verificaCnpjCorrentista = "";
+            string verificaEmailArquivo = "";
+            int contLinha = 1;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialConveniada = int.Parse(linha[0]);
+                            _importacao.RazaoSocial = linha[1];
+                            _importacao.NomeConveniada = linha[2];
+                            _importacao.CnpjConveniada = linha[3];
+                            _importacao.InscricaoEstadual = linha[4];
+                            _importacao.Telefone = linha[5];
+                            _importacao.EmailConveniada = linha[6];
+                            _importacao.PercComissao = double.Parse(linha[7].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.TipoTerminal = linha[8];
+                            _importacao.AluguelMaquina = double.Parse(linha[9].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.Observacao = linha[10];
+                            _importacao.PermiteEstorno = linha[11];
+                            _importacao.CodigoBanco = int.Parse(linha[12]);
+                            _importacao.AgenciaBancaria = linha[13];
+                            _importacao.DigitoAgencia = linha[14];
+                            _importacao.ContaCorrente = linha[15];
+                            _importacao.DigitoContaCorrente = linha[16];
+                            _importacao.NomeCorrentista = linha[17];
+                            _importacao.CnpjCorrentista = linha[18];
+                            _importacao.TipoConta = linha[19];
+                            _importacao.NomeEndereco = linha[20];
+                            _importacao.Numero = linha[21];
+                            _importacao.Bairro = linha[22];
+                            _importacao.Cep = linha[23];
+                            _importacao.Cidade = linha[24];
+                            _importacao.Estado = linha[25];
+                            _importacao.QuantidadePos = int.Parse(linha[26]);
+
+                            // valida o cnpj
+                            verificaCnpj = verificarValidacaoCNPJConveniada(_importacao);
+
+                            // valida o cnpj do correntista
+                            verificaCnpjCorrentista = verificarValidacaoCNPJCorrentista(_importacao);
+
+                            // valida o e-mail
+                            verificaEmailArquivo = verificaEmailConveniada(_importacao);
+
+                            if (verificaCnpj != "TRUE")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CNPJ: " + _importacao.CnpjConveniada + " da Conveniada " + _importacao.RazaoSocial + " é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            if (verificaCnpjCorrentista != "TRUE")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CNPJ do Correntista: " + _importacao.CnpjCorrentista + " da Conveniada " + _importacao.RazaoSocial + " é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            if (verificaEmailArquivo != "SIM")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O E-MAIL da Conveniada " + _importacao.RazaoSocial + " com o CNPJ: " + _importacao.CnpjConveniada + " é inválido no Arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaConveniadas) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+            
+            if (verificaCnpj == "TRUE" && verificaCnpjCorrentista == "TRUE" && verificaEmailArquivo == "SIM" && contLinha > 0)
+            {
+                mensagem = "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para importar o arquivo das Conveniadas após ser validado
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string lerArquivoCsvConveniadasValido(Importacao _importacao)
+        {
+            string txtArquivo = "importaConveniadas.csv";
+            string mensagem = "";
+            int contLinha = 0;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialConveniada = int.Parse(linha[0]);
+                            _importacao.RazaoSocial = linha[1];
+                            _importacao.NomeConveniada = linha[2];
+                            _importacao.CnpjConveniada = linha[3];
+                            _importacao.InscricaoEstadual = linha[4];
+                            _importacao.Telefone = linha[5];
+                            _importacao.EmailConveniada = linha[6];
+                            _importacao.PercComissao = double.Parse(linha[7].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.TipoTerminal = linha[8];
+                            _importacao.AluguelMaquina = double.Parse(linha[9].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.Observacao = linha[10];
+                            _importacao.PermiteEstorno = linha[11];
+                            _importacao.CodigoBanco = int.Parse(linha[12]);
+                            _importacao.AgenciaBancaria = linha[13];
+                            _importacao.DigitoAgencia = linha[14];
+                            _importacao.ContaCorrente = linha[15];
+                            _importacao.DigitoContaCorrente = linha[16];
+                            _importacao.NomeCorrentista = linha[17];
+                            _importacao.CnpjCorrentista = linha[18];
+                            _importacao.TipoConta = linha[19];
+                            _importacao.NomeEndereco = linha[20];
+                            _importacao.Numero = linha[21];
+                            _importacao.Bairro = linha[22];
+                            _importacao.Cep = linha[23];
+                            _importacao.Cidade = linha[24];
+                            _importacao.Estado = linha[25];
+                            _importacao.QuantidadePos = int.Parse(linha[26]);
+
+                            mensagem = InserirCadastroConveniada(_importacao);
+
+                            if (mensagem != "Conveniada Cadastrada com Sucesso")
+                            {
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaConveniadas) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (contLinha > 0 && mensagem == "Conveniada Cadastrada com Sucesso")
+            {
+                mensagem = "Arquivo de Conveniadas importado com Sucesso. Total Conveniadas: " + contLinha + " ";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método pra validar o arquivo de importação das Filiais das Conveniadas
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string validaArquivoCsvFiliaisConveniadas(Importacao _importacao)
+        {
+            string txtArquivo = "importaFiliaisConveniadas.csv";
+
+            string mensagem = "";
+            string verificaCnpj = "";
+            string verificaCnpjCorrentista = "";
+            string verificaEmailArquivo = "";
+            int contLinha = 1;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialConveniada = int.Parse(linha[0]);
+                            _importacao.CodigoConveniada = int.Parse(linha[1]);
+                            _importacao.SequenciaConveniada = linha[2];
+                            _importacao.RazaoSocial = linha[3];
+                            _importacao.NomeConveniada = linha[4];
+                            _importacao.CnpjConveniada = linha[5];
+                            _importacao.InscricaoEstadual = linha[6];
+                            _importacao.Telefone = linha[7];
+                            _importacao.EmailConveniada = linha[8];
+                            _importacao.PercComissao = double.Parse(linha[9].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.TipoTerminal = linha[10];
+                            _importacao.AluguelMaquina = double.Parse(linha[11].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.Observacao = linha[12];
+                            _importacao.PermiteEstorno = linha[13];
+                            _importacao.CodigoBanco = int.Parse(linha[14]);
+                            _importacao.AgenciaBancaria = linha[15];
+                            _importacao.DigitoAgencia = linha[16];
+                            _importacao.ContaCorrente = linha[17];
+                            _importacao.DigitoContaCorrente = linha[18];
+                            _importacao.NomeCorrentista = linha[19];
+                            _importacao.CnpjCorrentista = linha[20];
+                            _importacao.TipoConta = linha[21];
+                            _importacao.NomeEndereco = linha[22];
+                            _importacao.Numero = linha[23];
+                            _importacao.Bairro = linha[24];
+                            _importacao.Cep = linha[25];
+                            _importacao.Cidade = linha[26];
+                            _importacao.Estado = linha[27];
+                            _importacao.QuantidadePos = int.Parse(linha[28]);
+
+                            // valida o cnpj
+                            verificaCnpj = verificarValidacaoCNPJConveniada(_importacao);
+
+                            // valida o cnpj do correntista
+                            verificaCnpjCorrentista = verificarValidacaoCNPJCorrentista(_importacao);
+
+                            // valida o e-mail
+                            verificaEmailArquivo = verificaEmailConveniada(_importacao);
+
+                            if (verificaCnpj != "TRUE")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CNPJ: " + _importacao.CnpjConveniada + " da Conveniada " + _importacao.RazaoSocial + " é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            if (verificaCnpjCorrentista != "TRUE")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CNPJ do Correntista: " + _importacao.CnpjCorrentista + " da Conveniada " + _importacao.RazaoSocial + " é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            if (verificaEmailArquivo != "SIM")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O E-MAIL da Conveniada " + _importacao.RazaoSocial + " com o CNPJ: " + _importacao.CnpjConveniada + " é inválido no Arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaConveniadas) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (verificaCnpj == "TRUE" && verificaCnpjCorrentista == "TRUE" && verificaEmailArquivo == "SIM" && contLinha > 0)
+            {
+                mensagem = "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para importar o arquivo das Filiais das Conveniadas após ser validado
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string lerArquivoCsvFiliaisConveniadasValido(Importacao _importacao)
+        {
+            string txtArquivo = "importaFiliaisConveniadas.csv";
+            string mensagem = "";
+            int contLinha = 0;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.FilialConveniada = int.Parse(linha[0]);
+                            _importacao.CodigoConveniada = int.Parse(linha[1]);
+                            _importacao.SequenciaConveniada = linha[2];
+                            _importacao.RazaoSocial = linha[3];
+                            _importacao.NomeConveniada = linha[4];
+                            _importacao.CnpjConveniada = linha[5];
+                            _importacao.InscricaoEstadual = linha[6];
+                            _importacao.Telefone = linha[7];
+                            _importacao.EmailConveniada = linha[8];
+                            _importacao.PercComissao = double.Parse(linha[9].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.TipoTerminal = linha[10];
+                            _importacao.AluguelMaquina = double.Parse(linha[11].Replace(".", "").Replace(",", ".")) / 100;
+                            _importacao.Observacao = linha[12];
+                            _importacao.PermiteEstorno = linha[13];
+                            _importacao.CodigoBanco = int.Parse(linha[14]);
+                            _importacao.AgenciaBancaria = linha[15];
+                            _importacao.DigitoAgencia = linha[16];
+                            _importacao.ContaCorrente = linha[17];
+                            _importacao.DigitoContaCorrente = linha[18];
+                            _importacao.NomeCorrentista = linha[19];
+                            _importacao.CnpjCorrentista = linha[20];
+                            _importacao.TipoConta = linha[21];
+                            _importacao.NomeEndereco = linha[22];
+                            _importacao.Numero = linha[23];
+                            _importacao.Bairro = linha[24];
+                            _importacao.Cep = linha[25];
+                            _importacao.Cidade = linha[26];
+                            _importacao.Estado = linha[27];
+                            _importacao.QuantidadePos = int.Parse(linha[28]);
+
+                            mensagem = InserirCadastroFilialConveniada(_importacao);
+
+                            if (mensagem != "Filial Conveniada Cadastrada com Sucesso")
+                            {
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaFiliaisConveniadas) e a extensão que deve ser .CSV";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (contLinha > 0)
+            {
+                mensagem = "Arquivo de Filiais de Conveniadas importado com Sucesso. Total Conveniadas: " + contLinha + " ";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Método para validar o arquivo de importação de Cartões para alterar os Status
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string validaArquivoTxtCartoesAlterarStatus(Importacao _importacao)
+        {
+            string txtArquivo = "importaCartoesAlterarStatus.txt";
+
+            string mensagem = "";
+            int contLinha = 1;
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.Cartao = linha[0];
+                            _importacao.StatusUsuario = linha[1];
+
+                            if (_importacao.Cartao.Length != 16)
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CARTÃO: " + _importacao.Cartao + " do usuário é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            if (_importacao.StatusUsuario != "A" && _importacao.StatusUsuario != "B" && _importacao.StatusUsuario != "C")
+                            {
+                                mensagem = "LINHA: " + contLinha + " --> O CARTÃO: " + _importacao.Cartao + " do usuário é inválido no arquivo";
+                                contLinha = -1;
+
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaCartoesAlterarStatus) e a extensão que deve ser .TXT";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (contLinha > 0)
+            {
+                mensagem = "Validação do Arquivo confirmada com Sucesso. Arquivo pronto para ser Importado para a Alteração de Status do Cartões";
+            }
+
+            return mensagem;
+        }
+
+        /// <summary>
+        /// Médoto para importar os cartões
+        /// </summary>
+        /// <param name="_importacao"></param>
+        /// <returns></returns>
+        public string lerArquivoTxtCartoesAlterarStatusValido(Importacao _importacao)
+        {
+            string txtArquivo = "importaCartoesAlterarStatus.txt";
+            string mensagem = "";
+            int contLinha = 0;
+            string numeroCartao = "";
+
+            Usuario usuarioCartao = new Usuario();
+
+            string uploadDir = HttpContext.Current.Server.MapPath("~/upload/") + txtArquivo;
+            try
+            {
+                if (File.Exists(uploadDir))
+                {
+                    using (StreamReader fluxotexto = new StreamReader(uploadDir))
+                        while (true)
+                        {
+                            string linhatexto = fluxotexto.ReadLine();
+
+                            if (linhatexto == null)
+                            {
+                                break;
+                            }
+
+                            string[] linha = linhatexto.Split(';');
+
+                            _importacao.NomeUsuario = _importacao.NomeUsuario;
+
+                            _importacao.Cartao = linha[0];
+                            _importacao.StatusUsuario = linha[1];
+
+                            mensagem = AlterarStatusCadastroCartaoArquivo(_importacao);
+
+                            if (mensagem != "Status do Cartão Alterado com sucesso")
+                            {
+                                break;
+                            }
+
+                            contLinha++;
+                        }
+                }
+                else
+                {
+                    mensagem = "O Arquivo importado está fora do padrão. Por favor, verifique o nome do arquivo (importaCartoesAlterarStatus) e a extensão que deve ser .TXT";
+                    contLinha = -1;
+                }
+            }
+            catch (Exception)
+            {
+                mensagem = "O Arquivo importado para a Validação não está no formato correto. Por favor verifique se há campos não preenchidos e ou espaços entre as linhas";
+                contLinha = -1;
+            }
+
+            File.Delete(uploadDir);
+
+            if (contLinha > 0)
+            {
+                mensagem = "Arquivo de Cartões para Alteração de Status importado com Sucesso. Total Cartões Alterados: " + contLinha + " ";
+            }
+
+            return mensagem;
+        }
+    }
+}

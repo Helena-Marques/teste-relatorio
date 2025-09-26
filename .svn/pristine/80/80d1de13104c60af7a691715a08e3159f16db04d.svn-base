@@ -1,0 +1,25 @@
+package Componentes
+{
+	import Componentes.Skins.IconButtonSkin;
+	
+	import mx.events.FlexEvent;
+	import mx.utils.object_proxy;
+	
+	import spark.components.Button;
+
+	
+	[Style(name="icon",type="*")]	
+	public class IconButton extends Button
+	{
+		public function IconButton()
+		{
+			this.addEventListener(FlexEvent.CREATION_COMPLETE,OnComplete);
+			super();
+		}
+		
+		private function OnComplete(event:FlexEvent):void
+		{
+			this.setStyle("skinClass",Class(IconButtonSkin));
+		}
+	}
+}

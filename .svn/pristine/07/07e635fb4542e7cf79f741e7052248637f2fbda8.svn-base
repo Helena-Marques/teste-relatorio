@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="648" height="151"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 title="CADASTRAR GRUPO DE CLIENTES" close="fechaTela()"
+						 cornerRadius="10">
+	
+	<fx:Script source="ASCadastroGrupoClientes.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="54" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="10" y="21" text="Nome Grupo: "/>
+		<s:TextInput x="100" y="14.95" width="414" id="inputNomeGrupoCliente" change="converteUpper(inputNomeGrupoCliente)"
+					 tabIndex="2"  keyDown="enterNextFocus(event)"/>
+	
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnCadastrar" height="26" label="Cadastrar" click="grupoCliente()"
+				  icon="@Embed('../../Icones/cadastrarNovo.png')" tabIndex="300"/>
+	</Skins:controlBarContent>	
+	
+</Skins:PersonTitleWindow>

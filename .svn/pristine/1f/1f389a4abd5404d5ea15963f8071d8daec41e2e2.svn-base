@@ -1,0 +1,53 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Plano")]
+	public class Plano extends Cliente
+	{
+		public const NAMESPACE:String = "FeirasBrasilcardDLL.Plano";
+		
+		public var _codigoPlano:String
+		public function get CodigoPlano():String { return this._codigoPlano }		
+		public function set CodigoPlano(valor:String):void { this._codigoPlano = valor; }
+		
+		public var _descricaoPlano:String
+		public function get DescricaoPlano():String { return this._descricaoPlano }		
+		public function set DescricaoPlano(valor:String):void { this._descricaoPlano = valor; }
+		
+		public var _dataFechamentoPlano:String
+		public function get DataFechamentoPlano():String { return this._dataFechamentoPlano }		
+		public function set DataFechamentoPlano(valor:String):void { this._dataFechamentoPlano = valor; }
+		
+		public var _dataPagamentoCnv:String
+		public function get DataPagamentoCnv():String { return this._dataPagamentoCnv }		
+		public function set DataPagamentoCnv(valor:String):void { this._dataPagamentoCnv = valor; }
+		
+		public var _tipoDia:String
+		public function get TipoDia():String { return this._tipoDia }		
+		public function set TipoDia(valor:String):void { this._tipoDia = valor; }
+		
+		public var _tipoPagto:String
+		public function get TipoPagto():String { return this._tipoPagto }		
+		public function set TipoPagto(valor:String):void { this._tipoPagto = valor; }
+		
+		public var _dataRecebimentoPadrao:String
+		public function get DataRecebimentoPadrao():String { return this._dataRecebimentoPadrao }		
+		public function set DataRecebimentoPadrao(valor:String):void { this._dataRecebimentoPadrao = valor; }
+		
+		public var _tipoDiaRecebimento:String
+		public function get TipoDiaRecebimento():String { return this._tipoDiaRecebimento }		
+		public function set TipoDiaRecebimento(valor:String):void { this._tipoDiaRecebimento = valor; }
+		
+		public var _tipoPlano:String
+		public function get TipoPlano():String { return this._tipoPlano }		
+		public function set TipoPlano(valor:String):void { this._tipoPlano = valor; }
+		
+		public var _periodoPlano:String
+		public function get PeriodoPlano():String { return this._periodoPlano }		
+		public function set PeriodoPlano(valor:String):void { this._periodoPlano = valor; }
+		
+		public function Plano()
+		{
+			super();
+		}
+	}
+}

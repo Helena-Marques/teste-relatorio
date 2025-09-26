@@ -1,0 +1,144 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import flash.printing.PrintJobOptions;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DragEvent;
+import mx.managers.PopUpManager;
+import mx.printing.*;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+import mx.utils.OrderedObject;
+
+public var detalhesUsuario:Usuario = new Usuario();
+public var detalhesLancamento:Lancamento = new Lancamento();
+public var cnx:Conexao = new Conexao();
+
+public var filialCliente:Number;
+public var codigoCliente:Number;
+public var codigoUsuario:Number;
+public var sequenciaUsuario:String;
+public var terminalConveniada:String;
+public var codigoAutorizacao:Number;
+public var numeroPos:String;
+public var dataVenda:String;
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function doPrint():void 
+{
+	// Create an instance of the FlexPrintJob class.
+	var printJob:FlexPrintJob = new FlexPrintJob();
+	
+	// Start the print job.
+	if (printJob.start() != true) return;
+	
+	// Add the object to print. Do not scale it.
+	printJob.addObject(cabecalhoCupomVenda, FlexPrintJobScaleType.NONE);
+	//printJob.addObject(cabecalho1CupomVenda, FlexPrintJobScaleType.NONE);
+	//printJob.addObject(corpoCupomVenda, FlexPrintJobScaleType.NONE);
+	//printJob.addObject(rodapeCupomVenda, FlexPrintJobScaleType.NONE);
+	
+	// Send the job to the printer.
+	printJob.send();
+}
+
+// cabecalho cupom
+public var Linha1:String;
+public var Linha2:String;
+public var Linha3:String;
+public var Linha4:String;
+public var Linha5:String;
+
+// corpo cupom
+public var Linha6:String;
+public var Linha7:String;
+public var Linha8:String;
+public var Linha9:String;
+public var Linha10:String;
+public var Linha11:String;
+
+// rodape do Cupom
+public var Linha12:String;
+public var Linha13:String;
+public var Linha14:String;
+public var Linha15:String;
+public var Linha16:String;
+
+private function reimprimeCupomVenda():void
+{	
+	//Executa o método no asp.net			
+	var lancamento:Lancamento 		= new Lancamento;
+	lancamento.FilialCliente		= filialCliente;
+	lancamento.CodigoCliente		= codigoCliente;
+	lancamento.CodigoUsuario		= codigoUsuario;
+	lancamento.SequenciaUsuario		= sequenciaUsuario;
+	lancamento.TerminalConveniada 	= terminalConveniada.replace("-","").replace("-","");
+	lancamento.CodigoAutorizacao	= codigoAutorizacao;
+	lancamento.DataInicialPlano		= dataVenda;
+	lancamento.NumeroDocumento		= numeroPos;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Lancamento","GeraDadosReimpressaoCupomVenda",function(evt:ResultEvent):void
+	{
+		var arrayCupomVenda:ArrayCollection = new ArrayCollection();			  
+		arrayCupomVenda = (evt.result as ArrayCollection);
+		
+		if (arrayCupomVenda.length > 0)
+		{
+			var objectCupom:Object;
+			objectCupom = arrayCupomVenda.getItemAt(0);
+			
+			// cabecalho cupom
+			Linha1 = "                   ***** REIMPRESSÃO VIA SISTEMA ***** \n \n   ";
+			Linha2 = "                                        BRASILCARD \n \n " + objectCupom["NomeConveniada"] + "\n";
+			Linha3 = objectCupom["NomeEndereco"] + "\n";
+			Linha4 = objectCupom["Bairro"]+"\n";
+			Linha5 = objectCupom["Cidade"] + "\n \n";
+			Linha6 = "                                VIA ESTABELECIMENTO\n ";
+			
+			// corpo cupom
+			Linha7 = "\nTERMINAL: " + objectCupom["NumeroLote"] + "    ESTAB: "+ objectCupom["TerminalConveniada"] + "\n";
+			Linha8 = "NSU: " + objectCupom["NumeroDocumento"] + "                              AUTORIZACAO: " + objectCupom["CodigoAutorizacao"] + "\n";
+			Linha9 = "CRT: " + objectCupom["Cartao"] + "Bcard\n";
+			Linha10 = "VALOR:  "+ ConverteEmMoeda(objectCupom["ValorLancamento"],true) + "\n";
+			Linha11 = "DATA: " + objectCupom["DataLancamento"] + "\n";
+			Linha12 = "PLANO-" + objectCupom["PlanoCliente"] + objectCupom["ValorExtenso"] + "\n";
+			
+			// rodape do Cupom
+			Linha13 = "\n             RECONHECO E PAGAREI A DIVIDA ACIMA\n";
+			Linha14 = "\n" + objectCupom["NomeCompleto"] +"\n";
+			Linha15 = "SALDO ATUAL: " + ConverteEmMoeda(objectCupom["SaldoAtual"],true) + "\n";
+			Linha16 = "\n \n";
+			
+			mostraDados();
+		}
+	},lancamento);	
+}
+
+public function mostraDados():void 
+{
+	cabecalhoCupomVenda.text = Linha1+Linha2+Linha3+Linha4+Linha5+Linha6+Linha7+Linha8+Linha9+Linha10+Linha11+Linha12+Linha13+Linha14+Linha15+Linha16;
+}
+
+public function reimprimeCupomVendaVia():void
+{
+	Linha6 = "                                VIA ESTABELECIMENTO\n";
+	doPrint();
+	Linha6 = "                                        VIA CARTAO\n";
+	cabecalhoCupomVenda.text = Linha1+Linha2+Linha3+Linha4+Linha5+Linha6+Linha7+Linha8+Linha9+Linha10+Linha11+Linha12+Linha13+Linha14+Linha15+Linha16;
+	doPrint();
+	
+	PopUpManager.removePopUp(this);
+}

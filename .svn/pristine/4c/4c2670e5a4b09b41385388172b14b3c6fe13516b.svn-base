@@ -1,0 +1,29 @@
+package Componentes
+{	
+	import Componentes.Skins.PersonTitleWindowSkin;
+	
+	import mx.events.FlexEvent;
+	
+	import spark.components.TitleWindow;
+	
+	[Style(name="image",type="*")]
+	[Style(name="imageRodape", type="*")]
+		
+	public class PersonTitleWindow extends TitleWindow
+	{
+		
+		//public var rodapeText:String;
+		
+		public function PersonTitleWindow()
+		{
+			this.addEventListener(FlexEvent.CREATION_COMPLETE,OnComplete);			
+			super();
+		}	
+		private function OnComplete(event:FlexEvent):void
+		{
+			this.setStyle("skinClass",Class(PersonTitleWindowSkin));		
+			
+		}			
+	}
+}
+

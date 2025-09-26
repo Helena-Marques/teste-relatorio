@@ -1,0 +1,189 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Relatorios.Usuario.ExtratoCartao;
+
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DataGridEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject;
+
+[Bindable]
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+public var cnx:Conexao = new Conexao();
+
+private function inicializa():void
+{
+	inputClienteInicial.setFocus();
+}
+
+protected function FechaEmissaoProtocolo(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataCliente():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+	
+	if (inputClienteInicial.text.length > 0)
+	{
+		inputClienteInicial.text = lPad(inputClienteInicial.text,"0",6);
+	}
+	
+	if (inputClienteFinal.text.length > 0)
+	{
+		inputClienteFinal.text = lPad(inputClienteFinal.text,"0",6);
+	}
+}
+
+private function formataCodigoCartao():void
+{
+	if (inputCodigoCartaoInicial.text.length > 0)
+	{
+		inputCodigoCartaoInicial.text = lPad(inputCodigoCartaoInicial.text,"0",8);
+	}
+	
+	if (inputCodigoCartaoFinal.text.length > 0)
+	{
+		inputCodigoCartaoFinal.text = lPad(inputCodigoCartaoFinal.text,"0",8);
+	}
+}
+
+private function validaEnterCartao(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		BuscaProtocoloEntrega();
+	}
+}
+
+private function BuscaProtocoloEntrega():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario      	= new Usuario;
+	usuario.FilialCliente    	= Number(inputFilial.text);
+	usuario.CodigoCliente    	= Number(inputClienteInicial.text);
+	usuario.CodigoClienteFinal	= Number(inputClienteFinal.text);
+	usuario.CodigoUsuario		= Number(inputCodigoCartaoInicial.text);
+	usuario.CodigoUsuarioFinal	= Number(inputCodigoCartaoFinal.text);
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","BuscaEmissaoProtocolo",function(evt:ResultEvent):void
+	{
+		var arrayUsuarios:ArrayCollection = new ArrayCollection();
+		var objectUsuario:Object;
+		arrayUsuarios = (evt.result as ArrayCollection);
+		
+		if (arrayUsuarios.length > 0)
+		{
+			objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+			
+			dataGridEmissaoProtocolo.dataProvider = arrayUsuarios;
+			
+			lblTotalCartoes.text = "Total Cartões: " + objectUsuario["QtdUsuarios"];
+		}
+		else
+		{
+			dataGridEmissaoProtocolo.dataProvider = null;
+			lblTotalCartoes.text = "Total Cartões: ";
+		}
+		Fechapopup();
+	},usuario);
+}
+
+/***************** Função para formatar o valor da coluna limite ****************************/
+private function labelFunctionFormataValorLimite(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.LimiteCredito,false);                           
+}
+
+private function limparCampos():void
+{
+	inputClienteInicial.text = "";
+	inputClienteFinal.text = "";
+	inputCodigoCartaoInicial.text = "";
+	inputCodigoCartaoFinal.text = "";
+	lblTotalCartoes.text = "Total Cartões: ";
+	
+	dataGridEmissaoProtocolo.dataProvider = null;
+	
+	inputClienteInicial.setFocus();
+}
+
+private function onCallLater(column:DataGridColumn):void 
+{
+	this.colunaNome = column.dataField;
+	if (column.sortDescending==true)
+	{
+		this.colunaOrdenada="DESC";
+	}
+	else
+	{
+		this.colunaOrdenada="ASC";
+	}
+}
+
+private function colOrdenada(event:DataGridEvent):void
+{	
+	var column:DataGridColumn = DataGridColumn(event.currentTarget.columns[event.columnIndex]);
+	DataGrid(event.currentTarget).callLater(onCallLater, [column]);
+}
+
+private function GeraPdfExtatoCartao():void
+{		
+	var items:Object = new Object(); //passar sempre a url primeiro
+	
+	items.url	= FlexGlobals.topLevelApplication.getUrlFluorine()+"/Relatorios/Usuario/EmissaoProtocoloEntrega.aspx";
+	items.LG 	= FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+	items.SN 	= FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();
+	
+	items.FI 	= Number(inputFilial.text);
+	items.CL 	= Number(inputClienteInicial.text);
+	items.CLF 	= Number(inputClienteFinal.text);
+	items.CU 	= Number(inputCodigoCartaoInicial.text);
+	items.CUF 	= Number(inputCodigoCartaoFinal.text);
+	items.CI 	= colunaNome;
+	items.CO 	= colunaOrdenada;
+	
+	items.OrientacaoPagina = "retrato";
+	
+	GeraRelatorio(items);
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO O USUÁRIO É SELECIONADO *********/
+public function chamaTelaDestino():void
+{
+	if (FlexGlobals.topLevelApplication.TelaDestino == "10") // Vai para o Extrato de Cartão
+	{
+		var popupExtratoCartao:ExtratoCartao = new ExtratoCartao();
+		popupExtratoCartao.filialCliente = dataGridEmissaoProtocolo.selectedItem.FilialCliente;
+		popupExtratoCartao.codigoCliente = dataGridEmissaoProtocolo.selectedItem.CodigoCliente;
+		popupExtratoCartao.codigoUsuario = dataGridEmissaoProtocolo.selectedItem.CodigoUsuario;
+		popupExtratoCartao.sequenciaUsuario = dataGridEmissaoProtocolo.selectedItem.SequenciaUsuario;
+		popupExtratoCartao.buscaDadosCabecalioExtratoCartao();
+		
+		PopUpManager.addPopUp(popupExtratoCartao,this,true);
+		PopUpManager.centerPopUp(popupExtratoCartao);
+	}
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="776" height="245"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 title="GERAÇÃO DE CARTÕES" close="fechaTela()"
+						 cornerRadius="10">
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<fx:Script source="ASGeracaoCartoes.as" />
+	<fx:Script source="../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="150" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="157" y="16" text="Filial Responsável:"/>
+		<s:DropDownList id="dropDowFilial" x="287" y="9.85" width="307"
+						creationComplete="BuscaFilialResponsavelGeracao()"
+						keyDown="enterNextFocus(event)" labelField="DescricaoFilial"/>
+		<s:Label x="197" y="49.95" text="Filial Inicial:"/>
+		<s:TextInput id="inputFilialInicial" x="287" y="43.9" width="58" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="2"
+					 text="000303" textAlign="right" keyDown="enterNextFocus(event)" focusOut="formataGeracao()" />
+		<s:Label x="458" y="49.95" text="Filial Final:"/>
+		<s:TextInput id="inputFilialFinal" x="536" y="43.9" width="58" text="000303" maxChars="6" restrict="0-9"
+					 textAlign="right" keyDown="enterNextFocus(event)" tabIndex="6" focusOut="formataGeracao()"/>
+		<s:Label x="185" y="85" text="Cliente Inicial:"/>
+		<s:TextInput id="inputClienteInicial" x="287" y="78.95" width="58" text="000001" maxChars="6" restrict="0-9"
+					 textAlign="right" keyDown="enterNextFocus(event)" tabIndex="10" focusOut="formataGeracao()" />
+		<s:Label x="444" y="85" text="Cliente Final:"/>
+		<s:TextInput id="inputClienteFinal" x="536" y="78.95" width="58" text="999999" maxChars="6" restrict="0-9"
+					 textAlign="right" keyDown="enterNextFocus(event)" tabIndex="14" focusOut="formataGeracao()"/>
+		<s:Label x="187" y="119" text="Cartão Inicial:"/>
+		<s:TextInput id="inputCartaoInicial" x="287" y="112.95" width="74" text="00000001" maxChars="8" restrict="0-9"
+					 textAlign="right" tabIndex="16" keyDown="enterNextFocus(event)" focusOut="formataGeracao()"/>
+		<s:Label x="433" y="119" text="Cartão Final:"/>
+		<s:TextInput id="inputCartaoFinal" x="524" y="112.95" width="70" text="99999999" maxChars="8" restrict="0-9"
+					 textAlign="right" keyDown="enterNextFocus(event)" tabIndex="20" focusOut="formataGeracao()"/>
+		
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button label="Gerar" id="btnGerar" tabIndex="300" icon="@Embed('../Icones/gerarCartao.png')" 
+				  click="gerarArquivoCartoes()" height="26"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

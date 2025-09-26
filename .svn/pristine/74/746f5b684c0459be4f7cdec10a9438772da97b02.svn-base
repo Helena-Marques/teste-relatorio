@@ -1,0 +1,263 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Conveniada;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.collections.IViewCursor;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.events.DataGridEvent;
+import mx.managers.PopUpManager;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.mxml.RemoteObject; 
+
+import spark.components.DataGrid;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+
+[Bindable]
+private var dpDataGridAdvRelatorio: ArrayCollection;
+
+[Bindable]
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+[Bindable]
+[Embed(source='../../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputConveniadaInicial.setFocus();
+}
+
+protected function FechaTela(event:CloseEvent):void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataConveniada():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",5);
+	}
+	
+	if (inputConveniadaInicial.text.length > 0)
+	{
+		inputConveniadaInicial.text = lPad(inputConveniadaInicial.text,"0",8);
+	}
+	
+	if (inputConveniadaInicial.text.length > 0)
+	{
+		inputConveniadaInicial.text = lPad(inputConveniadaInicial.text,"0",8);
+	}
+	
+	if (inputFilialConveniada.text.length > 0)
+	{
+		inputFilialConveniada.text = lPad(inputFilialConveniada.text,"0",5);
+	}
+	
+	if (inputCodigoConveniada.text.length > 0)
+	{
+		inputCodigoConveniada.text = lPad(inputCodigoConveniada.text,"0",8);
+	}
+	
+	if (inputSequenciaCnv.text.length > 0)
+	{
+		inputSequenciaCnv.text = lPad(inputSequenciaCnv.text,"0",2);
+	}
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CONVENIADAS ****/
+private function BuscaGruposConveniadas():void
+{	
+	var grupo:Conveniada 	= new Conveniada;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Conveniada","buscarGrupoConveniadas",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoConveniada.dataProvider = arrayGrupo;
+			
+		}
+	},grupo);
+}
+
+private function limparCampos():void
+{
+	inputConveniadaInicial.text = "";
+	inputConveniadaFinal.text = "";
+	dropGrupoConveniada.selectedIndex = -1;
+	inputFilialConveniada.text = "";
+	inputCodigoConveniada.text = "";
+	inputSequenciaCnv.text = "";
+	
+	inputNomeProduto.text = "";
+	inputNomeEvento.text = "";
+	dateFielPeriodoInicial.text = "";
+	dateFieldPeriodoFinal.text  = "";
+	dateFieldDataRelatorio.text = "";
+	dateFieldDataPagamento.text = "";
+	inputPercentualBoleto.text = "";
+	inputCidade.text = "";
+	dropEstado.selectedIndex = -1;
+	
+	inputNomeProduto.setFocus();
+}
+
+private function validaConsulta():void
+{
+	if ( dropGrupoConveniada.selectedIndex > -1)
+	{
+		inputConveniadaInicial.text = "";
+		inputConveniadaFinal.text = "";
+		inputFilialConveniada.text = "";
+		inputCodigoConveniada.text = "";
+		inputSequenciaCnv.text = "";
+		
+		if (inputNomeProduto.text.length > 0 && inputNomeEvento.text.length > 0 && dateFielPeriodoInicial.text.length > 0 && dateFielPeriodoInicial.text.length > 0
+			&& dateFieldDataRelatorio.text.length > 0 && dateFieldDataPagamento.text.length > 0 && inputPercentualBoleto.text.length > 0 && inputCidade.text.length > 0
+			&& dropEstado.selectedIndex > -1)
+		{
+			GeraPdfContratoPrestacao();
+			inputNomeProduto.setFocus();
+		}
+		else
+		{
+			Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Contrato de Prestação de Serviço","Alerta",4,null,null,IconAlert);
+			inputNomeProduto.setFocus();
+		}
+	}
+	else if (inputFilialConveniada.text.length > 0 && inputCodigoConveniada.text.length > 0 && inputSequenciaCnv.text.length > 0)
+	{
+		inputConveniadaInicial.text = "";
+		inputConveniadaFinal.text = "";
+		dropGrupoConveniada.selectedIndex = -1;
+		
+		if (inputNomeProduto.text.length > 0 && inputNomeEvento.text.length > 0 && dateFielPeriodoInicial.text.length > 0 && dateFielPeriodoInicial.text.length > 0
+			&& dateFieldDataRelatorio.text.length > 0 && dateFieldDataPagamento.text.length > 0 && inputPercentualBoleto.text.length > 0 && inputCidade.text.length > 0
+			&& dropEstado.selectedIndex > -1)
+		{
+			GeraPdfContratoPrestacao();
+			inputNomeProduto.setFocus();
+		}
+		else
+		{
+			Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Contrato de Prestação de Serviço","Alerta",4,null,null,IconAlert);
+			inputNomeProduto.setFocus();
+		}
+	}
+	else if (inputFilial.text.length > 0 && inputConveniadaInicial.text.length > 0 && inputConveniadaFinal.text.length> 0)
+	{
+		dropGrupoConveniada.selectedIndex = -1;
+		inputFilialConveniada.text = "";
+		inputCodigoConveniada.text = "";
+		inputSequenciaCnv.text = "";
+		
+		if (inputNomeProduto.text.length > 0 && inputNomeEvento.text.length > 0 && dateFielPeriodoInicial.text.length > 0 && dateFielPeriodoInicial.text.length > 0
+			&& dateFieldDataRelatorio.text.length > 0 && dateFieldDataPagamento.text.length > 0 && inputPercentualBoleto.text.length > 0 && inputCidade.text.length > 0
+			&& dropEstado.selectedIndex > -1)
+		{
+			GeraPdfContratoPrestacao();
+			inputNomeProduto.setFocus();
+		}
+		else
+		{
+			Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Contrato de Prestação de Serviço","Alerta",4,null,null,IconAlert);
+			inputNomeProduto.setFocus();
+		}
+	}
+	else
+	{
+		Alert.show("Existem campos não preenchidos. Por favor, verifique para Gerar o Contrato de Prestação de Serviço","Alerta",4,null,null,IconAlert);
+		inputNomeProduto.setFocus();
+	}
+}
+
+private function GeraPdfContratoPrestacao():void
+{	
+	var items:Object = new Object(); //passar sempre a url primeiro
+	
+	items.url	= FlexGlobals.topLevelApplication.getUrlFluorine()+"/Relatorios/Conveniada/ContratoPrestacao.aspx";
+	items.LG 	= FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+	items.SN 	= FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();
+	
+	items.FI	= inputFilial.text;
+	
+	if (inputConveniadaInicial.text.length > 0)
+	{
+		items.CCI	= inputConveniadaInicial.text;			
+	}
+	else
+	{
+		items.CCI	= 0;
+	}
+
+	if (inputConveniadaFinal.text.length > 0)
+	{
+		items.CCF	= inputConveniadaFinal.text;
+	}
+	else
+	{
+		items.CCF	= 0;
+	}
+	
+	if (dropGrupoConveniada.selectedIndex > -1)
+	{
+		items.GP = (dropGrupoConveniada.selectedItem as Conveniada).GrupoConveniada;
+	}
+	
+	if (inputFilialConveniada.text.length > 0)
+	{
+		items.FN 	= inputFilialConveniada.text;
+	}
+	else
+	{
+		items.FN 	= 0;
+	}
+	
+	if (inputCodigoConveniada.text.length > 0)
+	{
+		items.CN	= inputCodigoConveniada.text;
+	}
+	else
+	{
+		items.CN	= 0;
+	}
+	
+	items.SE	= inputSequenciaCnv.text;
+	items.NP 	= inputNomeProduto.text;
+	items.NE	= inputNomeEvento.text;	
+	items.DI	= dateFielPeriodoInicial.text;
+	items.DF	= dateFieldPeriodoFinal.text;
+	items.DR 	= dateFieldDataRelatorio.text;
+	items.DP 	= dateFieldDataPagamento.text;
+	items.PB 	= inputPercentualBoleto.text;
+	items.CI 	= inputCidade.text;
+	
+	if (dropEstado.selectedIndex > -1)
+		items.ES = dropEstado.selectedItem.data;
+	
+	items.OrientacaoPagina = "retrato";
+	
+	GeraRelatorio(items);
+}

@@ -1,0 +1,166 @@
+/* CSS file */
+@namespace s "library://ns.adobe.com/flex/spark";
+@namespace mx "library://ns.adobe.com/flex/mx";
+@namespace Skins "Componentes.Skins.*";
+@namespace Componentes "Componentes.*";
+
+
+global
+{
+/*	font-style: normal;*/
+	font-weight: bold;
+	font-size: 11;
+	color: #004600;
+/*	chrome-color: #CCCCCC;
+	
+	
+/*	color: #5a5c59;*/
+	themeColor: #B2DC32;
+	textRollOverColor: #3f940c;	
+	border-weight: 20;
+	borderColor: #788d70;
+	focus-color: #23AC08;
+	font-family: Verdana;
+	roll-over-color: #B2DC32;
+	selection-color: #7AA426;
+	content-background-alpha: 1.0;
+}
+
+mx|DataGrid
+{
+	/*	alternatingItemColors: #F4F5EF, #ffffff;
+	borderColor: #788d70;
+	borderVisible: true;
+	color: #004600;
+	dropShadowVisible: true;
+	fontWeight: bold;
+	rollOverColor: #B2DC32;
+	selectionColor: #7aa426;
+	textRollOverColor: #4E4E4F;
+	textSelectedColor: #ffffff;
+	verticalGridLineColor: #788d70;		*/
+	
+	alternatingItemColors: #F4F5EF, #ffffff;
+	rollOverColor: #ADCF9C;
+	selectionColor: #4A7337; /*#7aa426;*/
+	textSelectedColor: #ffffff;
+	textRollOverColor: #4E4E4F;
+	verticalGridLineColor: #788d70;
+	borderColor: #788d70;
+	color: #004600;
+	/*
+	headerBackgroundSkin: Embed(source="DatagridSkin.swf", symbol="DataGrid_headerBackgroundSkin");
+	columnDropIndicatorSkin: Embed(source="AeonGraphical.swf", symbol="DataGrid_columnDropIndicatorSkin");
+	columnResizeSkin: Embed(source="AeonGraphical.swf", symbol="DataGrid_columnResizeSkin");
+	headerSeparatorSkin: Embed(source="AeonGraphical.swf", symbol="DataGrid_headerSeparatorSkin");
+	sortArrowSkin: Embed(source="AeonGraphical.swf", symbol="DataGrid_sortArrowSkin");
+	stretchCursor: Embed(source="AeonGraphical.swf",symbol="DataGrid_stretchCursor");
+	*/
+	borderVisible: true;
+	dropShadowVisible: true;
+}
+
+mx|DataGrid.DefaultModel
+{
+	alternatingItemColors: #F4F5EF, #ffffff;
+	borderColor: #788d70;
+	borderVisible: true;
+	color: #004600;
+	dropShadowVisible: true;
+	/*	fontWeight: bold;*/
+	rollOverColor: #ADCF9C;
+	selectionColor: #4A7337; /*#7aa426;*/
+	textRollOverColor: #4E4E4F;
+	textSelectedColor: #ffffff;
+	verticalGridLineColor: #788d70;
+}
+
+mx|Menu.DefaultModel
+{
+	alternatingItemColors: #F4F5EF, #ffffff;
+	borderColor: #788d70;
+	borderVisible: true;
+	color: #004600;
+	dropShadowVisible: true;
+	/*	fontWeight: bold;*/
+	rollOverColor: #B2DC32;
+	selectionColor: #7aa426;
+	textRollOverColor: #4E4E4F;
+	textSelectedColor: #ffffff;
+	verticalGridLineColor: #788d70;	
+}
+
+Componentes|PersonTitleWindow
+{
+	image: Embed('/Imagens/TitlePanel.png');
+	image-rodape: Embed('/Imagens/RodapePanel.png');
+}
+
+mx|HRule
+{
+	shadowColor: #469714;
+}
+
+mx|VRule
+{
+	shadowColor: #469714;
+}
+
+s|DropDownList
+{	
+	alternatingItemColors: #F4F5EF, #ffffff;
+	borderColor: #788d70;
+	borderVisible: true;
+	color: #004600;
+	dropShadowVisible: true;
+	/*	fontWeight: bold;*/
+	rollOverColor: #B2DC32;
+	selectionColor: #7aa426;
+	textRollOverColor: #4E4E4F;
+	textSelectedColor: #ffffff;
+	verticalGridLineColor: #788d70;
+}
+
+mx|Alert
+{
+	title-style-name: "titleAlert";
+	button-style-name: "backGroundAlert";
+	title-background-skin : Embed('/Imagens/TitlePanel.png');
+	color: #004600;
+	corner-radius: 10;
+}
+
+.titleAlert
+{		
+	color: #ffffff;
+}
+
+.backGroundAlert
+{
+	icon: Embed('/Icones/button_ok2.png')
+}
+
+s|Label
+{
+	color: #000000;
+}
+
+.headerStyle
+{
+	fontSize:10;
+}
+
+.dataGridRowStyle
+{
+	fontSize:9;
+}
+
+.headerStyleAnalitico
+{
+	fontSize:9;
+}
+
+.dataGridRowStyleAnalitico
+{
+	fontSize:8;
+}

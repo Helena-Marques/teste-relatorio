@@ -1,0 +1,207 @@
+// ActionScript file
+
+[Embed(source="Icones/cadastrarNovo24.png")]
+public var IconCadastro:Class;
+
+[Embed(source="Icones/consulta24.png")]
+public var IconConsulta:Class;
+
+[Embed(source="Icones/operacional32.png")]
+public var IconOperacional:Class;
+
+[Embed(source="Icones/imprimir28.png")]
+public var IconRelatorio:Class;
+	
+[Bindable]
+[Embed(source="Icones/IconUsuarios.png")]
+public var IconUsuarios:Class;
+	
+[Embed(source="Icones/IconClientes.png")]
+public var IconClientes:Class;
+	
+[Embed(source="Icones/IconConveniadas.png")]
+public var IconConvenios:Class;
+
+[Embed(source="Icones/IconFilialCnv.png")]
+public var IconFilialCnv:Class;
+	
+[Embed(source="Icones/userAltera.png")]
+public var IconSenha:Class;
+
+[Embed(source="Icones/IconConsultaCRT.png")]
+public var IconConsultaCRT:Class;
+
+[Embed(source="Icones/IconConsultaCli.png")]
+public var IconConsultaCli:Class;
+
+[Embed(source="Icones/IconConsultaCnv.png")]
+public var IconConsultaCnv:Class;
+
+[Embed(source="Icones/IconGeraCartoes.png")]
+public var IconGeraCartoes:Class;
+
+[Embed(source="Icones/IconExtratoCrt.png")]
+public var IconExtratoCrt:Class;
+
+[Embed(source="Icones/IconAutVenda.png")]
+public var IconAutVenda:Class;
+
+[Embed(source="Icones/IconEmissaoPrt.png")]
+public var IconEmissaoPrt:Class;
+
+[Embed(source="Icones/IconConsultaUP.png")]
+public var IconConsultaUP:Class;
+
+[Embed(source="Icones/IconImportaCrt.png")]
+public var IconImportaCrt:Class;
+
+[Embed(source="Icones/IconEstVenda.png")]
+public var IconEstVenda:Class;
+
+[Embed(source="Icones/IconUsuarioPort.png")]
+public var IconUsuarioPort:Class;
+
+[Embed(source="Icones/IconGrupoCli.png")]
+public var IconGrupoCli:Class;
+
+[Embed(source="Icones/IconGrupoCnv.png")]
+public var IconGrupoCnv:Class;
+
+[Embed(source="Icones/IconImportaCnv.png")]
+public var IconImportaCnv:Class;
+
+[Embed(source="Icones/IconIportFilCnv.png")]
+public var IconIportFilCnv:Class;
+
+[Embed(source="Icones/IconRlcLimite.png")]
+public var IconRlcLimite:Class;
+
+[Embed(source="Icones/IconPercVenda.png")]
+public var IconPercVenda:Class;
+
+[Embed(source="Icones/IconDebitoCli.png")]
+public var IconDebitoCli:Class;
+
+[Embed(source="Icones/IconConsultaPF.png")]
+public var IconConsultaPF:Class;
+
+[Embed(source="Icones/IconVendaCnvCli.png")]
+public var IconVendaCnvCli:Class;
+
+[Embed(source="Icones/IconExtratoCnv.png")]
+public var IconExtratoCnv:Class;
+
+[Embed(source="Icones/IconVlrTotal.png")]
+public var IconVlrTotal:Class;
+
+[Embed(source="Icones/IconCadPF.png")]
+public var IconCadPF:Class;
+
+[Embed(source="Icones/IconContratoPre.png")]
+public var IconContratoPre:Class;
+
+[Embed(source="Icones/IconReciboCP.png")]
+public var IconReciboCP:Class;
+
+[Embed(source="Icones/IconDonload.png")]
+public var IconDonload:Class;
+
+[Embed(source="Icones/IconImpCAS.png")]
+public var IconImpCAS:Class;
+
+[Embed(source="Icones/IconTransSaldo.png")]
+public var IconTransSaldo:Class;
+
+[Embed(source="Icones/IconReimpressao.png")]
+public var IconReimpressao:Class;
+
+[Embed(source="Icones/IconVendaCliCnv.png")]
+public var IconVendaCliCnv:Class;
+
+[Embed(source="Icones/IconVenCnvCliSi.png")]
+public var IconVenCnvCliSi:Class;
+
+//***************** Icones Grandes Botoes ********/
+[Embed(source="Icones/usuariosGrande.png")]
+public var usuariosGrande:Class;
+
+[Embed(source="Icones/clientesGrande.png")]
+public var clientesGrande:Class;
+
+[Embed(source="Icones/conveniadaGrande.png")]
+public var conveniadasGrande:Class;
+
+[Embed(source="Icones/consultaCRTGrande.png")]
+public var consultaCRTGrande:Class;
+
+[Embed(source="Icones/consultaCliGrande.png")]
+public var consultaCliGrande:Class;
+
+[Embed(source="Icones/consultaCnvGrande.png")]
+public var consultaCnvGrande:Class;
+
+[Embed(source="Icones/geraCartaoGrande.png")]
+public var geraCartaoGrande:Class;
+
+[Embed(source="Icones/extratoCartaoGrande.png")]
+public var extratoCartaoGrande:Class;
+
+[Embed(source="Icones/autorizaVendaGrande.png")]
+public var autorizaVendaGrande:Class;
+
+[Embed(source="Icones/importaCartoesGrande.png")]
+public var importaCartoesGrande:Class;
+
+[Embed(source="Icones/consultaUsuarioPortalGrande.png")]
+public var consultaUsuarioPortalGrande:Class;
+
+[Embed(source="Icones/estornoVendaGrande.png")]
+public var estornoVendaGrande:Class;
+
+[Embed(source="Icones/cadastroUsuarioPortalGrande.png")]
+public var cadastroUsuarioPortalGrande:Class;
+
+[Embed(source="Icones/cadastroGrupoClientesGrande.png")]
+public var cadastroGrupoClientesGrande:Class;
+
+[Embed(source="Icones/cadastroGrupoConveniadasGrande.png")]
+public var cadastroGrupoConveniadasGrande:Class;
+
+[Embed(source="Icones/importaConveniadaGrande.png")]
+public var importaConveniadaGrande:Class;
+
+[Embed(source="Icones/importaFilialConveniadaGrande.png")]
+public var importaFilialConveniadaGrande:Class;
+
+[Embed(source="Icones/relatorioRelacaoLimitesGrande.png")]
+public var relatorioRelacaoLimitesGrande:Class;
+
+[Embed(source="Icones/relatorioPercentualVendaGrande.png")]
+public var relatorioPercentualVendaGrande:Class;
+
+[Embed(source="Icones/relatorioDebitoClienteGrande.png")]
+public var relatorioDebitoClienteGrande:Class;
+
+[Embed(source="Icones/consultaPlanoFechamentoGrande.png")]
+public var consultaPlanoFechamentoGrande:Class;
+
+[Embed(source="Icones/relatorioVendaCnvClienteGrande.png")]
+public var relatorioVendaCnvClienteGrande:Class;
+
+[Embed(source="Icones/relatiroExtratoVendaCnvGrande.png")]
+public var relatiroExtratoVendaCnvGrande:Class;
+
+[Embed(source="Icones/relatorioValorTotalVendasFeiraGrande.png")]
+public var relatorioValorTotalVendasFeiraGrande:Class;
+
+[Embed(source="Icones/cadastroPlanoFechamentoGrande.png")]
+public var cadastroPlanoFechamentoGrande:Class;
+
+[Embed(source="Icones/reimpressaoVendaGrande.png")]
+public var reimpressaoVendaGrande:Class;
+
+[Embed(source="Icones/vendaClientePorConveniadaGrande.png")]
+public var vendaClientePorConveniadaGrande:Class;
+
+[Embed(source="Icones/vendaConveniadaClienteSinteticoGrande.png")]
+public var vendaConveniadaClienteSinteticoGrande:Class;

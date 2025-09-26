@@ -1,0 +1,54 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Menu")]
+	public class Menu extends Autenticacao
+	{
+		public const NAMESPACE:String = "FeirasBrasilcardDLL.Menu";
+		
+		private var _idBotao:String;		
+		public function get IdBotao():String { return this._idBotao }		
+		public function set IdBotao(valor:String):void { this._idBotao = valor; }
+		
+		private var _labelBotao:String;		
+		public function get LabelBotao():String { return this._labelBotao }		
+		public function set LabelBotao(valor:String):void { this._labelBotao = valor; }
+		
+		private var _clickBotao:String;		
+		public function get ClickBotao():String { return this._clickBotao }		
+		public function set ClickBotao(valor:String):void { this._clickBotao = valor; }
+		
+		private var _iconBotao:String;		
+		public function get IconBotao():String { return this._iconBotao }		
+		public function set IconBotao(valor:String):void { this._iconBotao = valor; }
+		
+		private var _labelPlacementBotao:String;		
+		public function get LabelPlacementBotao():String { return this._labelPlacementBotao }		
+		public function set LabelPlacementBotao(valor:String):void { this._labelPlacementBotao = valor; }
+		
+		private var _toolTipBotao:String;		
+		public function get ToolTipBotao():String { return this._toolTipBotao }		
+		public function set ToolTipBotao(valor:String):void { this._toolTipBotao = valor; }
+				
+		private var _codigoMenu:Number;		
+		public function get CodigoMenu():Number { return this._codigoMenu }		
+		public function set CodigoMenu(valor:Number):void { this._codigoMenu = valor; }
+		
+		private var _descricaoMenu:String;		
+		public function get DescricaoMenu():String { return this._descricaoMenu }		
+		public function set DescricaoMenu(valor:String):void { this._descricaoMenu = valor; }
+
+		private var _codigoSubMenu:Number;		
+		public function get CodigoSubMenu():Number { return this._codigoSubMenu }		
+		public function set CodigoSubMenu(valor:Number):void { this._codigoSubMenu = valor; }
+
+		private var _descricaoSubMenu:String;		
+		public function get DescricaoSubMenu():String { return this._descricaoSubMenu }		
+		public function set DescricaoSubMenu(valor:String):void { this._descricaoSubMenu = valor; }
+	
+		public function Menu()
+		{
+			this.CodigoMenu = 0;
+			this.CodigoSubMenu = 0;
+		}
+	}
+}

@@ -1,0 +1,236 @@
+// ActionScript file
+
+import Conveniadas.Cadastros.CadastroConveniadas;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Conveniada;
+
+import flash.events.FocusEvent;
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesConveniada:Conveniada= new Conveniada();
+public var atualizartela:Boolean = false;
+
+[Bindable]
+private var colunaNome:String;
+private var colunaOrdenada:String;
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputCodigoConveniada.setFocus();
+	comboStatus.selectedIndex = 0;
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function limparCampos():void
+{
+	inputCodigoConveniada.text = "";
+	inputSequenciaCnv.text = "";
+	inputRazaoSocial.text = "";
+	inputNomeConveniada.text = "";
+	inputCnpj.text = "";
+	comboStatus.selectedIndex = 0;
+	dataGridConveniadas.dataProvider = null;
+	dropGrupoConveniada.selectedIndex = -1;
+	lblTotalConveniadas.text = "Total Conveniadas: ";
+	
+	inputCodigoConveniada.setFocus();
+}
+
+private function formataConveniada():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",5);
+	}
+	
+	if (inputCodigoConveniada.text.length > 0)
+	{
+		inputCodigoConveniada.text = lPad(inputCodigoConveniada.text,"0",8);
+	}
+	
+	if (inputSequenciaCnv.text.length > 0)
+	{
+		inputSequenciaCnv.text = lPad(inputSequenciaCnv.text,"0",2);
+	}
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CONVENIADAS ****/
+private function BuscaGruposConveniadas():void
+{	
+	var grupo:Conveniada 	= new Conveniada;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Conveniada","buscarGrupoConveniadas",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoConveniada.dataProvider = arrayGrupo;
+			
+		}
+	},grupo);
+}
+
+private function validaEnterConsulta(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		BuscaConveniadas();
+	}
+}
+
+private function BuscaConveniadas():void
+{	
+	//Executa o método no asp.net			
+	var conveniada:Conveniada  		= new Conveniada;
+	conveniada.FilialConveniada  	= Number(inputFilial.text);
+	conveniada.CodigoConveniada    	= Number(inputCodigoConveniada.text);
+	conveniada.SequenciaConveniada	= inputSequenciaCnv.text;
+	conveniada.RazaoSocial      	= inputRazaoSocial.text.toUpperCase();
+	conveniada.NomeConveniada		= inputNomeConveniada.text;
+	conveniada.CnpjConveniada     	= inputCnpj.text;	
+	conveniada.StatusConveniada    	= comboStatus.selectedItem.data.toString();
+	if (dropGrupoConveniada.selectedIndex > -1)
+		conveniada.GrupoConveniada	= (dropGrupoConveniada.selectedItem as Conveniada).GrupoConveniada;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Conveniada","BuscaConveniadas",function(evt:ResultEvent):void
+	{
+		var arrayConveniada:ArrayCollection = new ArrayCollection();
+		var objectConveniada:Object;
+		arrayConveniada = (evt.result as ArrayCollection);
+		
+		if (arrayConveniada.length > 0)
+		{
+			objectConveniada = arrayConveniada.getItemAt(arrayConveniada.length-1);
+			
+			dataGridConveniadas.dataProvider = arrayConveniada;
+			
+			lblTotalPos.text = "Total POS: " + objectConveniada["QuantidadeTotalPos"];
+			lblTotalConveniadas.text = "Total Conveniadas: " + objectConveniada["QuantidadeConveniada"];
+		}
+		else
+		{
+			dataGridConveniadas.dataProvider = null;
+			lblTotalPos.text = "Total POS: ";
+			lblTotalConveniadas.text = "Total Conveniadas: ";
+		}
+		Fechapopup();
+	},conveniada);
+}
+
+//ao receber o focus se é realizada a pesquisa novamente
+protected function RecebeFocus(event:FocusEvent):void
+{
+	if (atualizartela == true)
+	{
+		BuscaConveniadas();
+		atualizartela = false;
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO A CONVENIADA É SELECIONADA *********/
+public function chamaTelaDestino():void
+{
+	detalhesConveniada = (dataGridConveniadas.selectedItem as Conveniada);
+	
+	if (FlexGlobals.topLevelApplication.TelaDestino == "6") // Consulta de Conveniadas vai para o Cadastro de Conveniadas
+	{
+		if (detalhesConveniada.SequenciaConveniada.substr(0,1) == "0")
+		{
+			var popupTelaAlterarCadastroConveniada:CadastroConveniadas = new CadastroConveniadas();
+			popupTelaAlterarCadastroConveniada.carregarConveniada((dataGridConveniadas.selectedItem as Conveniada));
+			
+			PopUpManager.addPopUp(popupTelaAlterarCadastroConveniada,this,true);
+			PopUpManager.centerPopUp(popupTelaAlterarCadastroConveniada);
+			PopUpManager.bringToFront(popupTelaAlterarCadastroConveniada);
+			
+			atualizartela = true;
+		}
+		else
+		{
+			var popupTelaAlterarCadastroFilialConv:CadastroConveniadas = new CadastroConveniadas();
+			popupTelaAlterarCadastroFilialConv.carregarConveniadaMatrizAlteracao((dataGridConveniadas.selectedItem as Conveniada));
+			
+			PopUpManager.addPopUp(popupTelaAlterarCadastroFilialConv,this,true);
+			PopUpManager.centerPopUp(popupTelaAlterarCadastroFilialConv);
+			PopUpManager.bringToFront(popupTelaAlterarCadastroFilialConv);
+			
+			atualizartela = true;
+		}
+	}
+	
+	if (FlexGlobals.topLevelApplication.TelaDestino == "9") // Consulta de Conveniadas Matriz e vai para o Cadastro de Conveniadas Filiais
+	{	
+		
+		if (detalhesConveniada.SequenciaConveniada.substr(0,1) == "0") 
+		{
+			var popupTelaCadastroFililalConveniada:CadastroConveniadas = new CadastroConveniadas();
+			popupTelaCadastroFililalConveniada.carregarConveniadaMatriz((dataGridConveniadas.selectedItem as Conveniada));
+			
+			PopUpManager.addPopUp(popupTelaCadastroFililalConveniada,this,true);
+			PopUpManager.centerPopUp(popupTelaCadastroFililalConveniada);
+			PopUpManager.bringToFront(popupTelaCadastroFililalConveniada);
+			
+			atualizartela = true;
+		}
+		else
+		{
+			Alert.show("A Conveniada selecionada já é uma Filial de Conveniada. Por favor, selecione a Matriz da Conveniada para prosseguir com o Cadastro da Filial","Alerta",4,null,null,IconAlert);
+		}
+	}
+}
+
+private function GeraPdfConsultaConveniada():void
+{
+	var items:Object = new Object(); //passar sempre a url primeiro
+	
+	items.url	= FlexGlobals.topLevelApplication.getUrlFluorine()+"/Relatorios/Conveniada/ConsultaConveniada.aspx";
+	items.LG 	= FlexGlobals.topLevelApplication.Logado.LoginEncrypt.toString();
+	items.SN 	= FlexGlobals.topLevelApplication.Logado.SenhaEncrypt.toString();
+		
+	items.FI 	= Number(inputFilial.text);
+	items.CC 	= Number(inputCodigoConveniada.text);
+	items.SQ 	= inputSequenciaCnv.text;
+	items.RA	= inputRazaoSocial.text;
+	items.NF	= inputNomeConveniada.text;
+	items.CN	= inputCnpj.text;
+	items.ST	= comboStatus.selectedItem.data.toString();
+	if (dropGrupoConveniada.selectedIndex > -1)
+		items.GP	= (dropGrupoConveniada.selectedItem as Conveniada).GrupoConveniada;
+	items.CI 	= colunaNome;
+	items.CO 	= colunaOrdenada;
+		
+	items.OrientacaoPagina = "paisagem";
+	
+	GeraRelatorio(items);
+}

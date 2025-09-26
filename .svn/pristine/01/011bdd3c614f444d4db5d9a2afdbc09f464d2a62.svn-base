@@ -1,0 +1,105 @@
+package Funcoes
+{
+	import flash.sensors.Geolocation;
+	
+	import mx.controls.Alert;
+	import mx.messaging.Channel;
+	import mx.messaging.ChannelSet;
+	import mx.messaging.channels.AMFChannel;
+	import mx.rpc.events.FaultEvent;
+	import mx.rpc.events.ResultEvent;
+	import mx.rpc.remoting.Operation;
+	import mx.rpc.remoting.mxml.RemoteObject;
+ 
+   
+ 
+	public class RemoteConnection 	{			
+ 
+            
+ 
+             private static var instance:RemoteConnection;
+		     public static function getInstance():RemoteConnection{
+			 if(instance == null){
+				instance = new RemoteConnection();
+			 }
+			 return instance;
+		     }
+
+			// nome para o canal de comunicação
+		public static var channelName:String = "fluorine";
+		public static var endPointUrl:String;
+		
+ 
+         
+ 
+		/**
+		 * Método que pré-configura o RemoteObjectgt
+		 * definindo o canal de  comunicação com o
+		 * respectivo DataService que está sendo utilizado no
+		 * back-end, com isso não há a necessidade de utilizar
+		 * o service-config. xml definida na compilação do
+		 * projeto
+		 */
+		 
+ 
+		/**
+		* Método que trata quando há algum erro de
+		* Conexão com o AMFPHP
+		*
+		* @param event:FaultEvent
+		*/
+		public function onConnectionFault(event:FaultEvent) : void 
+		{
+			Alert.show("Ocorreu o seguinte erro ao tentar executar o método: "+event.fault.faultDetail + "\n" + event.fault.faultCode + "\n" + event.fault.faultString + "\n","Ocorreu um erro!");
+		}
+ 
+		public function call(servico:String, metodo:String, callBack:Function, VO:Object=null) : void 
+		{
+ 		
+			var remoteObj:RemoteObject = new RemoteObject("fluorine");
+			remoteObj.source = servico;
+			remoteObj.showBusyCursor = true;
+			remoteObj.addEventListener(FaultEvent.FAULT, onConnectionFault); 
+			if (callBack != null)  
+				remoteObj.addEventListener(ResultEvent.RESULT, callBack);  
+			
+			if (VO!=null)
+			{
+				remoteObj.getOperation(metodo).send(VO);
+			}
+			else
+			{
+				remoteObj.getOperation(metodo).send();
+			}
+			/*
+			// recuperando uma instância do RemoteObject pré-configurada
+			var connection:RemoteObject = new RemoteObject(channelName);
+			
+			// Faz a busca do serviço solicitado
+			connection.source = servico;
+			
+			// Mostra o cursor ocupado
+			connection.showBusyCursor = true;
+			
+			// Mostra erros, se ocorrerem
+			connection.addEventListener(FaultEvent.FAULT, onConnectionFault);
+			
+			if (VO!=null)
+			{
+			    connection.getOperation(metodo).send(VO);
+			}
+			else
+			{
+				connection.getOperation(metodo).send();
+			}
+			
+			// executa o método da classe de serviço
+			//var op:Operation = connection.getOperation(metodo) as Operation;
+			//op.addEventListener(ResultEvent.RESULT, callBack);
+			
+			// quando houver a necessidade de enviar um objeto para o servidor
+			*/
+ 
+  		}
+	}
+}

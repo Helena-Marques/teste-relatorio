@@ -1,0 +1,12 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.ImprimeTexto")]
+	public class ImprimeTexto
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.ImprimeTexto";
+		
+		public function ImprimeTexto()
+		{
+		}
+	}
+}

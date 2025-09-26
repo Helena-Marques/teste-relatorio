@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009" 
+						 xmlns:s="library://ns.adobe.com/flex/spark" 
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="776" height="315"
+						 creationComplete="imprimeCupomEstorno()"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin"
+						 close="fechaTela()"
+						 cornerRadius="10" title="IMPRESSÃO CUPOM ESTORNO">
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+	</fx:Declarations>
+	
+	<fx:Script source="ASImprimeCupomEstorno.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:RichText id="cabecalhoCupomEstorno" x="287" y="10" width="200" height="233" fontFamily="Arial"
+				fontSize="7" fontWeight="bold" textAlign="left" verticalAlign="top"/>
+	
+	<s:Button id="myButton" x="313" y="251" label="Imprimir Cupom" click="imprimeCupomEstornoVia();"
+			   icon="@Embed('../../Icones/impressora.png')"/>	
+</Skins:PersonTitleWindow>

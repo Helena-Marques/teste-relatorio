@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 title="CONSULTAR USUÁRIOS PORTAL" close="fechaTela()"
+						 cornerRadius="10" focusIn="RecebeFocus(event)">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASConsultaUsuariosPortal.as" />
+	<fx:Script source="../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<mx:HRule x="10" y="10" width="978"/>
+	
+	<s:Label x="13" y="17" text="Login Usuário:" fontWeight="bold"/>
+	<s:TextInput id="inputLoginUsuario" x="13" y="33.9" width="228" keyUp="enterNextFocus(event)"
+				 maxChars="50" tabIndex="9"/>
+	
+	<s:Label x="253" y="18" text="Nome Completo:"  fontWeight="bold"/>
+	<s:TextInput id="inputNomeUsuario" x="249" y="33.9" width="363" keyUp="enterNextFocus(event)"
+				 maxChars="15" tabIndex="13" typographicCase="uppercase"/>
+	
+	<s:Button id="buttonConsultar" x="674" y="30.761124" label="Consultar" click="BuscaUsuariosPortal()"
+			  focusColor="#30BD62" icon="@Embed('../Icones/procura.png')" tabIndex="21"/>
+	
+	<mx:DataGrid x="10" y="65" width="978" id="dataGridUsuariosPortal" height="405" itemClick="chamaTelaDestino()"
+				 toolTip="Clique sobre o Usuário Portal desejado para ter acesso ao Cadastro" dropShadowVisible="true" borderVisible="true"
+				 headerStyleName="headerStyle"  styleName="dataGridRowStyle">
+		<mx:columns>
+			<mx:DataGridColumn headerText="Código" dataField="CodigoUsuarioFeira" editable="false" width="40" textAlign="center"/>
+			<mx:DataGridColumn headerText="Login Usuário" dataField="LoginUsuario" editable="false" width="110" textAlign="left"/>
+			<mx:DataGridColumn headerText="Nome Completo" dataField="NomeUsuario" editable="false" width="155"/>
+			<mx:DataGridColumn headerText="Filial Responsável" dataField="FilialResponsavel" editable="false" width="100" textAlign="center"/>
+			<mx:DataGridColumn headerText="Status" dataField="StatusUsuariosPortal" editable="false" width="50" textAlign="center"/>
+		</mx:columns>
+	</mx:DataGrid>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../Icones/limparNovo.png')" tabIndex="300"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

@@ -1,0 +1,71 @@
+﻿using System;
+using System.Collections.Generic;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Filial : Endereco
+    {
+        private int _filialResponsavel;
+
+        public int FilialResponsavel
+        {
+            get { return _filialResponsavel; }
+            set { _filialResponsavel = value; }
+        }
+        
+        private int _codigoFilial;
+
+        public int CodigoFilial
+        {
+            get { return _codigoFilial; }
+            set { _codigoFilial = value; }
+        }
+
+        private string _descricaoFilial;
+        
+        public string DescricaoFilial
+        {
+            get { return _descricaoFilial; }
+            set { _descricaoFilial = value; }
+        }
+
+        /// <summary>
+        /// Método para gerar as filiais na tela de geração de cartões
+        /// </summary>
+        /// <param name="_filial"></param>
+        /// <returns></returns>
+        public List<Filial> buscaFilialRensponsavelGeracao(Filial _filial)
+        {
+            List<Filial> _lista = new List<Filial>();
+            try
+            {
+                string sql = "SELECT FILIAL_RESPONSAVEL, LPAD(FILIAL_RESPONSAVEL,3,0) || '-' || DESCRICAO DESCRICAO_FILIAL FROM FEI_FILIAL_RESPONSAVEL ORDER BY 1 ";
+                OracleDataReader dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Filial filial = new Filial();
+                        
+                        filial.FilialResponsavel = int.Parse(dr["FILIAL_RESPONSAVEL"].ToString());
+                        filial.DescricaoFilial = dr["DESCRICAO_FILIAL"].ToString();
+
+                        //Adiciona a Lista 
+                        _lista.Add(filial);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return _lista;
+        }
+    }
+}

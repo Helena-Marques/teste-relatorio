@@ -1,0 +1,326 @@
+package Funcoes
+{
+	import flash.events.Event;
+	import flash.events.MouseEvent;
+	
+	import mx.containers.Panel;
+	import mx.controls.Image;
+	import mx.core.Application;
+	import mx.core.FlexGlobals;
+	import mx.effects.Move;
+	import mx.effects.Parallel;
+	import mx.effects.Resize;
+	import mx.managers.PopUpManager;
+	
+	import spark.components.Button;
+
+	public class MinMaxPanel extends Panel
+	{		
+		//[Embed(source="../assets.icons/application_add.png")]
+		public var max:Class;
+		
+		//[Embed(source="../css/minimizar.jpg")]
+		public var min:Class;
+		
+		//[Embed(source="restBut.png")]
+		public var rest:Class;
+		
+		public var canc:Class;
+	
+		//variaveis
+		//estados do painel		
+		private var maximizado:Boolean = false;
+		private var minimizado:Boolean = false;
+		private var fechado:Boolean = false;
+		
+		//imagens dos botões
+		private var minBut:Button;
+		private var maxBut:Button;
+		private var cancBut:Button;
+		
+		//usado para guardar os tamanhos e posições originais do nosso panel		
+		private var originalSizeW:int;
+		private var originalSizeH:int;
+		private var originalPosX:int;
+		private var originalPosY:int;
+		
+		public function MinMaxPanel()
+		{
+			//definimos alguns estilos do nosso panel para ficar mais agradável				
+			//this.setStyle("headerHeight",19);
+			//this.setStyle("borderThicknessBottom", 0);
+			//this.setStyle("borderThicknessLeft", 0);
+			//this.setStyle("borderThicknessTop", 0);
+			//this.setStyle("borderThicknessRight", 0);
+			this.layout = "absolute";
+		}
+		
+		override protected function createChildren():void
+		{
+			super.createChildren();
+			
+			//guardamos as posições e tamanhos originais
+			originalSizeW=this.unscaledHeight;
+			originalSizeH=this.unscaledHeight;
+			originalPosX=this.x;
+			originalPosY=this.y;
+			
+			/**
+			 Apenas vamos criar os botões se eles não existirem, temos
+			 que fazer isto porque esta função é chamada sempre que é
+			 adicionado um elemento novo ao painel, no caso de
+			 adicionarem uma caixa de texto esta função é chamada de novo
+			 e se não indicasse-mos o "if" ele iria criar novos botões
+			 sempre que fosse chamada.
+			 **/
+			
+			//verificamos se o botão de minimizar existe
+			if(!minBut)
+			{
+				//criamos a nova imagem
+				minBut = new Button;
+				minBut.label = "_";
+				
+				//atribuimos a class (imagem) min ao nosso botão e definimos
+				//alguns parametros
+				//minBut.source=min;
+				minBut.visible=true;
+				minBut.toolTip="Minimiza";
+				
+				/**
+				 a imagem mostra o icon por defeito (seta), usamos os 3
+				 metodos em baixo para que o botão se comporte como um icon e
+				 apresente o cursor "hand" / mão.
+				 **/
+			
+				//minBut.mouseChildren=false;
+				//minBut.useHandCursor=true;
+				//minBut.buttonMode=true;
+				//Evento para detectar quando foi clicada.
+				minBut.addEventListener(MouseEvent.CLICK, minOnClick, false, 0, true);
+				
+				/**
+				 adicionamos como filho. Aqui adicionamos no metodo rawChildrem que faz
+				 um "overlay" à nossa imagem e vai apresenta-la em cima do painel, se
+				 usarmos apenas this.addChild() o nosso botão iria aparecer dentro da
+				 area util do painel e não no topo. Poderiamos usar também
+				 this.titleBar.addChild() onde a titlebar é o topo do nosso painel.**/
+				
+				this.rawChildren.addChild(minBut);
+			}
+			
+			//o mesmo procedimento para a imagem de maximizar, notem que
+			//não defini posições, elas serão definidas mais abaixo.
+			if(!maxBut) 
+			{
+				maxBut = new Button;
+				maxBut.visible=true;
+				maxBut.label = "-";
+				//maxBut.source=max;
+				maxBut.toolTip="Maximiza";
+				maxBut.addEventListener(MouseEvent.CLICK, onClick, false, 0, true);
+				this.rawChildren.addChild(maxBut);
+			}
+			
+			if(!cancBut)
+			{
+				cancBut = new Button;
+				cancBut.visible = true;
+				cancBut.label = "x";
+				cancBut.toolTip="Fecha";
+				cancBut.addEventListener(MouseEvent.CLICK, cancOnClick, false, 0, true);
+				this.rawChildren.addChild(cancBut);
+			}
+			
+			//adicionamos um listner para saber quando o titleBar foi
+			//clicado para iniciar o drag e drop
+			
+			this .titleBar.addEventListener(MouseEvent.MOUSE_DOWN, beginDrag,false,0,true);
+			this .titleBar.addEventListener(MouseEvent.MOUSE_UP, endDrag,false,0,true);
+			
+			// actualiza a displayList.
+			invalidateDisplayList();
+		}
+			/**
+			Aqui vamos subscrever o metdo chamado pelo invalidateDisplayList()
+			que vai ser chamado sempre que existam modificações a fazer no
+			nosso layout, em cima como lhe adcionei duas imagens forcei a
+			chamada da função em baixo para poder definir as posições dos meus
+			botões.**/
+			
+			protected  override function updateDisplayList(unscaledWidth:Number, unscaledHeight:Number):void
+			{
+				super.updateDisplayList(unscaledWidth, unscaledHeight);
+				//definimos os tamanhos da nossa imagem
+				//ela por defeito está com 16px por 16px mas vamos nos certificar
+				//que elas ficam com esses tamanhos
+				minBut.setActualSize(16,16);
+				maxBut.setActualSize(16,16);
+				cancBut.setActualSize(16,16);
+				
+				/**
+				 Vamos definir a posição x e y dos nossos botões
+				 o unscaledWidth indica-nos o tamanho "on-execution" do
+				 nosso painel, ou seja o tamanho actual, poderiamos usar o
+				 this.width, mas provocaria falhas no posicionamento visto
+				 que se o painel for aumentado esta actualização do
+				 this.height teria que aguardar pela actualização da
+				 displayList, ou seja, o tamanho final depois de maximizado
+				 apenas estaria disponivel no final da execução desta função.
+				 
+				 Colocamos o botão de minimizar à direita do painel, mas
+				 deixamos um espaço em px para o botão de maximizar
+				 (-maxBut.width)**/
+				
+				minBut.move(this.width-65,2);
+				maxBut.move(this.width-43,2);				
+				cancBut.move(this.width-21,2);
+			}
+			
+			// chamada para iniciar o drag do panel
+			private function beginDrag(evt:MouseEvent):void 
+			{
+				this.startDrag();
+			}
+			
+			// chamada para parar o drag do panel
+			private function endDrag(evt:MouseEvent):void 
+			{
+				this.stopDrag();
+				
+				/**
+				 Ao parar temos que guardar a posição em que o painel foi
+				 largado para que ao restaurar o painel ir para a ultima
+				 posição onde foi deixado.
+				 **/
+				originalPosX=this.x;
+				originalPosY=this.y;
+			}
+			
+			private function cancOnClick():void
+			{
+				PopUpManager.removePopUp(this);
+			}
+			
+			//chamada quando o botão de minimizar é clicado.
+			private function minOnClick(evt:MouseEvent):void 
+			{
+				
+				/**
+				 Vamos inicializar alguns efeitos para executar na transição do
+				 nosso painel para o estado minimizado
+				 paralel, usado para exectuatr mais que um efeito ao mesmo tempo
+				 os efeitos executados por este paralel serão so seus child's
+				 (efeitos)**/
+				
+				var ambos:Parallel = new Parallel;
+				
+				//efeito de mover
+				var moveP:Move = new Move;
+				
+				//efeito de dimensionar
+				var dim:Resize = new Resize;
+				
+				//definimos o target, a instancia, que será alvo do nossos efeitos
+				//dentro do paralel
+				ambos.target=this;
+				
+				//movemos o painel para o x=0;
+				moveP.xTo=0;
+				// a nivel de y, movemos para o fundo da aplicação deixando apenas
+				//19px de altura
+				// que serão os mesmos 19px com que icará o painel de altura depois
+				//de o efeito resize
+				moveP.yTo=FlexGlobals.topLevelApplication.height-19;
+				
+				//efeito para dimensionar, alture=19, comprimento=150
+				dim.heightTo=19;
+				dim.widthTo=150;
+				
+				//adiciona-mos o efeito de mover e dimensionar ao nosso paralel
+				ambos.addChild(moveP);
+				ambos.addChild(dim);
+				//duração do efeito
+				ambos.duration=250;
+				//iniciamos o efeito
+				ambos.play();
+				
+				//usamos a variavel para indicar que o estado de minimizado está
+				//activo
+				minimizado=true;
+				// como está minimizado o botão de maximizar para a ser substituido
+				//pela imagem de restaurar
+				//maxBut.source=rest;
+				//toolTip informativa
+				maxBut.toolTip="Restaura";
+			}
+			
+			//Funcção chamado quando o botão de maximizar é clicado.
+			private function onClick(evt:MouseEvent):void 
+			{
+				//usamos as mesmas instancia de efeitos que no minimiza
+				var ambos:Parallel = new Parallel;
+				var dim:Resize = new Resize;
+				var moveP:Move = new Move;
+				
+				ambos.target=this;
+				
+				/**
+				 O painel vai-se comportar da mesma maneira caso esteja
+				 minimizado ou maximizado
+				 já que a animação vai ser sempre a mesma = restaurar
+				 **/
+				if(maximizado==true || minimizado==true ) 
+				{
+					/**
+					 Definimos a altura e posição originais do nosso painel
+					 estas posições podem ser afectadas pelo drop, por isso sao
+					 automaticamente actualizadas.
+					 **/
+					dim.heightTo=originalSizeH;
+					dim.widthTo=originalSizeW;
+					moveP.xTo=originalPosX;
+					moveP.yTo=originalPosY;
+					
+					//passa a estar no estado original
+					maximizado=false;
+					minimizado=false;
+					//mudamos a imagem para maximizar
+					//maxBut.source=max;
+					maxBut.toolTip="Maximiza";
+					//duração do efeito
+					ambos.duration=100;
+					//adicionamos como filhos do nosso paralel
+					ambos.addChild(dim);
+					ambos.addChild(moveP);
+					//iniciamos o efeito
+					ambos.play();
+				}
+				else 
+				{
+					/**usado para maximizar o painel caso o nosso painel esteja na
+					 posição original:
+					 altura em que o maximizado=false; e minimizado=false;
+					 definimos como tamanho a totalidade da area da nossa
+					 aplicação**/
+					dim.heightTo=FlexGlobals.topLevelApplication.height;
+					dim.widthTo=FlexGlobals.topLevelApplication.width;
+					//movemos para a posição x=y=0
+					moveP.xTo=0;
+					moveP.yTo=0;
+					//o seu estado passa a ser maximizado
+					maximizado=true;
+					maxBut.toolTip="Restaura";
+					//mudamos para a imagem maximizada
+					//maxBut.source=rest;
+					//duração do efeito
+					ambos.duration=100;
+					//childs
+					ambos.addChild(dim);
+					ambos.addChild(moveP);
+					//play
+					ambos.play();
+				}
+			}
+	}
+}

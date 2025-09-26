@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 width="1000" height="555" close="fechaTela()"
+						 creationComplete="inicializa();"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin"
+						 title.editStateConveniada="ALTERAR CADASTRO DE CONVENIADA"
+						 title.editStateFilialConveniada="ALTERAR CADASTRO DE FILIAIS CONVENIADA"
+						 title.insertFilialConveniada="CADASTRAR FILIAIS CONVENIADA"
+						 title.State1="CADASTRAR CONVENIADA"
+						 cornerRadius="10">
+	
+	<fx:Script>
+		<![CDATA[
+			protected function button1_clickHandler(event:MouseEvent):void
+			{
+				// TODO Auto-generated method stub
+				
+			}
+		]]>
+	</fx:Script>	
+	
+	<fx:Script source="ASCadastroConveniadas.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<Skins:states>
+		<s:State name="State1"/>
+		<s:State name="editStateConveniada"/>
+		<s:State name="insertFilialConveniada"/>
+		<s:State name="editStateFilialConveniada"/>
+	</Skins:states>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<fx:Boolean id="razaoSocialIsValid"/>
+		<fx:Boolean id="nomeFantasiaIsValid"/>
+		<fx:Boolean id="nomeCorrentistaIsValid"/>
+		<fx:Boolean id="cpf1IsValid"/>
+		<fx:Boolean id="cpf2IsValid"/>
+		<fx:Boolean id="cpf3IsValid"/>
+		<fx:Boolean id="cpf4IsValid"/>
+		<fx:Boolean id="cpf5IsValid"/>
+		<fx:Boolean id="cpf1CorrentistaIsValid"/>
+		<fx:Boolean id="cpf2CorrentistaIsValid"/>
+		<fx:Boolean id="cpf3CorrentistaIsValid"/>
+		<fx:Boolean id="cpf4CorrentistaIsValid"/>
+		<fx:Boolean id="cpf5CorrentistaIsValid"/>
+		<fx:Boolean id="formIsValid"/>
+		<fx:Boolean id="emailIsValid"/>
+		<fx:Boolean id="agenciaIsValid"/>
+		<fx:Boolean id="contaCorrenteIsValid"/>
+		<fx:Boolean id="digitoContCorrenteIsValid"/>
+		
+		<mx:StringValidator source="{inputRazaoSocial}" id="stringValidatorRazaoSocial" property="text" requiredFieldError="O Campo Razão Social é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputNomeFantasia}" id="stringValidatorNomeFantasia" property="text" requiredFieldError="O Campo Nome Fantasia é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputNomeCorrentista}" id="stringValidatorNomeCorrentista" property="text" requiredFieldError="O Campo Nome Correntista é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:EmailValidator source="{inputEmail}"  property="text" id="emailValidador" requiredFieldError="Campo E-mail Obrigatório"
+						   missingAtSignError="O Campo E-mail deve conter @" missingPeriodInDomainError="falta o final do seu E-mail. Ex: .com.br, .com, etc" />
+		
+		<mx:StringValidator id="numberValidatorCpf1" minLength="2"  maxLength="2" valid="validaBtnCadastrar()" source="{inputCpf1}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 2 Caracteres" tooShortError="Mínimo 2 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf2" minLength="3" maxLength="3"  valid="validaBtnCadastrar()" source="{inputCpf2}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf3" minLength="3" maxLength="3" valid="validaBtnCadastrar()" source="{inputCpf3}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf4" minLength="4" maxLength="4" valid="validaBtnCadastrar()"
+							tooLongError="Máximo 4 Caracteres" tooShortError="Mínimo 4 caracteres" source="{inputCpf4}" property="text" 
+							requiredFieldError="Campo Obrigatório" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf5" minLength="2" maxLength="2" valid="validaBtnCadastrar()"
+							tooLongError="Máximo 2 Caracteres" tooShortError="Mínimo 2 caracteres" source="{inputCpf5}" property="text" 
+							requiredFieldError="Campo Obrigatório" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf1Correntista" minLength="2"  maxLength="2" valid="validaBtnCadastrar()" source="{inputCpf1Correntista}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 2 Caracteres" tooShortError="Mínimo 2 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf2Correntista" minLength="3" maxLength="3"  valid="validaBtnCadastrar()" source="{inputCpf2Correntista}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf3Correntista" minLength="3" maxLength="3" valid="validaBtnCadastrar()" source="{inputCpf3Correntista}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf4Correntista" minLength="4" maxLength="4" valid="validaBtnCadastrar()"
+							tooLongError="Máximo 4 Caracteres" tooShortError="Mínimo 4 caracteres" source="{inputCpf4Correntista}" property="text" 
+							requiredFieldError="Campo Obrigatório" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf5Correntista" minLength="2" maxLength="2" valid="validaBtnCadastrar()"
+							tooLongError="Máximo 2 Caracteres" tooShortError="Mínimo 2 caracteres" source="{inputCpf5Correntista}" property="text"
+							requiredFieldError="Campo Obrigatório" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputAgenciaBancaria}" id="stringValidatorAgencia" property="text" requiredFieldError="O Campo Agência Bancária é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputContaCorrente}" id="stringValidatorContaCorrente" property="text" requiredFieldError="O Campo Conta Corrente é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputDigitoConta}" id="stringValidatorDigitoContaCorrente" property="text" requiredFieldError="O Campo Dígito Conta Corrente é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:ArrayCollection id="arrayStatus">
+			<fx:Object label="ATIVO" data="A"/>
+			<fx:Object label="BLOQUEADO" data="B"/>
+			<fx:Object label="CANCELADO" data="C"/>
+			<fx:Object label="EM ANÁLISE" data="E"/>
+			<fx:Object label="INATIVO" data="I"/>
+		</mx:ArrayCollection>
+		
+		<s:ArrayCollection id="arrayrPermiteEstorno">
+			<fx:Object label="SIM" data="S"/>
+			<fx:Object label="NÃO" data="N"/>
+		</s:ArrayCollection>
+		
+		<s:ArrayCollection id="arrayBanco">
+			<fx:Object label="BANCO BANESPA/SANTANDER BRASIL" data="033"/>
+			<fx:Object label="BANCO DO BRASIL" data="1"/>
+			<fx:Object label="BANCO BRADESCO" data="237"/>
+			<fx:Object label="BANCO ITAÚ" data="341"/>
+			<fx:Object label="CAIXA ECÔNOMICA FEDERAL" data="104"/>
+		</s:ArrayCollection>
+		
+		<mx:ArrayCollection id="arrayEstado">
+			<fx:Object label="ACRE" data="AC"/>
+			<fx:Object label="ALAGOAS" data="AL"/>
+			<fx:Object label="AMAZONAS" data="AM"/>
+			<fx:Object label="AMAPÁ" data="AP"/>
+			<fx:Object label="BAHIA" data="BA"/>
+			<fx:Object label="CEARÁ" data="CE"/>
+			<fx:Object label="DISTRITO FEDERAL" data="DF"/>
+			<fx:Object label="ESPÍRITO SANTO" data="ES"/>
+			<fx:Object label="GOIÁS" data="GO"/>
+			<fx:Object label="MARANHÃO" data="MA"/>
+			<fx:Object label="MINAS GERAIS" data="MG"/>
+			<fx:Object label="MATO GROSSO DO SUL" data="MS"/>
+			<fx:Object label="MATO GROSSO" data="MT"/>
+			<fx:Object label="PARÁ" data="PA"/>
+			<fx:Object label="PARAÍBA" data="PB"/>
+			<fx:Object label="PERNAMBUCO" data="PE"/>
+			<fx:Object label="PIAUÍ" data="PI"/>
+			<fx:Object label="PARANÁ" data="PR"/>
+			<fx:Object label="RIO DE JANEIRO" data="RJ"/>
+			<fx:Object label="RIO GRANDE DO NORTE" data="RN"/>
+			<fx:Object label="RONDÔNIA" data="RO"/>
+			<fx:Object label="RORAÍMA" data="RR"/>
+			<fx:Object label="RIO GRANDE DO SUL" data="RS"/>
+			<fx:Object label="SANTA CATARINA" data="SC"/>
+			<fx:Object label="SERGIPE" data="SE"/>
+			<fx:Object label="SÃO PAULO" data="SP"/>
+			<fx:Object label="TOCANTINS" data="TO"/>
+		</mx:ArrayCollection>
+		
+		<s:ArrayCollection id="arrayTipoTerminal">
+			<fx:Object label="AUTOWEB" data="A" />
+			<fx:Object label="POS" data="P" />
+			<fx:Object label="POS X25" data="X" />
+			<fx:Object label="POS GPRS" data="G" />
+			<fx:Object label="SITEF - PDV" data="V"/>
+			<fx:Object label="TEFWEB" data="W"  />
+			<fx:Object label="TEF DISCADO" data="D" />
+			<fx:Object label="URA" data="U"/>
+		</s:ArrayCollection>	
+		
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="47" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="10" y="17.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="51" y="11.85" width="50" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="2" text="00303"
+					 textAlign="right" toolTip="Digite o número da Filial" focusOut="formataFilial()"/>
+		
+		<s:Label x="111" y="17.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="199" y="11.85" width="74" editable="false"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o Código da Conveniada"/>
+		
+		<s:Label x="281" y="17.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="360" y="11.85" width="27" editable="false"
+					 keyUp="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="6"
+					 textAlign="right" toolTip="Digito a Sequência da Conveniada"/>
+		
+		<s:Label includeIn="editStateConveniada,editStateFilialConveniada" x="405" y="17.9" text="Código Terminal:"/>
+		<s:TextInput id="inputTerminal" includeIn="editStateConveniada,editStateFilialConveniada" x="523"
+					 y="11.85" width="128" editable="false" textAlign="right"/>
+		
+		<s:Label includeIn="insertFilialConveniada,editStateFilialConveniada" x="406" y="17.9"
+				 text="CNPJ Matriz:" x.editStateFilialConveniada="663" y.editStateFilialConveniada="17.9"/>
+		<s:TextInput id="inputCnpjMatriz" includeIn="insertFilialConveniada,editStateFilialConveniada"
+					 x="492" y="11.85" width="175"
+					 x.editStateFilialConveniada="749" y.editStateFilialConveniada="11.85"
+					 width.editStateFilialConveniada="121" textAlign.editStateFilialConveniada="right"
+					 x.insertFilialConveniada="492" y.insertFilialConveniada="11.85"
+					 width.insertFilialConveniada="119" textAlign.insertFilialConveniada="right"/>	
+	</s:BorderContainer>
+	
+	<mx:Accordion id="accCadastroConveniada" x="10" y="61" width="978" height="409">
+		<s:NavigatorContent width="100%" height="100%" label="Dados Conveniada" id="canvasDadosConveniada" icon="@Embed(source='../../Icones/dadosProdutos.png')">
+			
+			<mx:Label x="49" y="15" text="Razão Social:"/>
+			<s:TextInput x="146" y="13.55" width="483" id="inputRazaoSocial" maxChars="70" tabIndex="10"
+						 keyDown="enterNextFocus(event)" change="razaoSocialIsValid=stringValidatorRazaoSocial.validate().type == 'valid', converteUpper(inputRazaoSocial)"/>
+			
+			<mx:Label x="34" y="49" text="Nome Fantasia:"/>
+			<s:TextInput id="inputNomeFantasia" x="146" y="47.55" width="327"
+						 change="nomeFantasiaIsValid=stringValidatorNomeFantasia.validate().type == 'valid', converteUpper(inputNomeFantasia)"
+						 keyDown="enterNextFocus(event)" maxChars="30" tabIndex="14"
+						 width.editStateConveniada="405"
+						 width.editStateFilialConveniada="407"
+						 width.insertFilialConveniada="438"
+						 width.State1="438"/>
+			
+			<mx:Label x="100" y="85" text="CNPJ:"/>
+			<mx:Label x="177" y="84.95" text="." width="8"/>
+			<mx:Label x="215" y="84.95" text="." width="8"/>
+			<mx:Label x="308" y="84.95" text="-" width="8"/>
+			<mx:Label x="254" y="85" text="/"/>
+			
+			<s:TextInput id="inputCpf1" x="146" y="83.58888" width="32"
+						 change="cpf1IsValid=numberValidatorCpf1.validate().type == 'valid',mudaFocoCpf1()"
+						 keyDown="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="16"/>
+			
+			<s:TextInput id="inputCpf2" x="184" y="83.58888" width="32"
+						 change="cpf2IsValid=numberValidatorCpf2.validate().type == 'valid',mudaFocoCpf2()"
+						 keyDown="enterNextFocus(event)" maxChars="3" restrict="0-9" tabIndex="19"/>
+			
+			<s:TextInput id="inputCpf3" x="222" y="83.58888" width="32"
+						 change="cpf3IsValid=numberValidatorCpf3.validate().type == 'valid',mudaFocoCpf3()"
+						 keyDown="enterNextFocus(event)" maxChars="3" restrict="0-9" tabIndex="22"/>
+			
+			<s:TextInput id="inputCpf4" x="265" y="83.58888" width="43"
+						 change="cpf4IsValid=numberValidatorCpf4.validate().type == 'valid',mudaFocoCpf4()"
+						 keyDown="enterNextFocus(event)" maxChars="4" tabIndex="25"/>
+			
+			<s:TextInput id="inputCpf5" x="316" y="83.58888" width="32"
+						 change="cpf5IsValid=numberValidatorCpf5.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="28"/>
+			
+			<mx:Label x="10" y="122" text="Inscrição Estadual:"
+					  x.editStateConveniada="10" y.editStateConveniada="122"
+					  x.editStateFilialConveniada="10" y.editStateFilialConveniada="122"/>
+			<s:TextInput id="inputInsEstadual" x="146" y="120.58888" width="156"
+						 keyDown="enterNextFocus(event)" maxChars="18" tabIndex="32"
+						 x.editStateConveniada="146" y.editStateConveniada="120.58888"
+						 x.editStateFilialConveniada="146" y.editStateFilialConveniada="120.58888"/>
+			
+			<mx:Label x="74" y="157.6" text="Telefone:"
+					  x.editStateConveniada="74" y.editStateConveniada="157.6"
+					  x.editStateFilialConveniada="74" y.editStateFilialConveniada="157.6"/>
+			<mx:Label x="146" y="157.6" text="("
+					  x.editStateConveniada="146" y.editStateConveniada="157.6"
+					  x.editStateFilialConveniada="146" y.editStateFilialConveniada="157.6"/>
+			<mx:Label x="185" y="157.6" text=")"
+					  x.editStateConveniada="185" y.editStateConveniada="157.6"
+					  x.editStateFilialConveniada="185" y.editStateFilialConveniada="157.6"/>
+			<mx:Label x="231" y="157.6" text="-"
+					  x.editStateConveniada="231" y.editStateConveniada="157.6"
+					  x.editStateFilialConveniada="231" y.editStateFilialConveniada="157.6"/>
+			<s:TextInput id="inputTelefone1" x="154" y="156.15" width="32"
+						 keyDown="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="34"
+						 x.editStateConveniada="154" y.editStateConveniada="156.18887"
+						 x.editStateFilialConveniada="154" y.editStateFilialConveniada="156.18887"
+						 change="mudaFocoTelefone1()"/>
+			<s:TextInput id="inputTelefone2" x="194" y="156.15" width="37"
+						 keyDown="enterNextFocus(event)" maxChars="4" restrict="0-9" tabIndex="37"
+						 x.editStateConveniada="194" y.editStateConveniada="156.18887"
+						 x.editStateFilialConveniada="194" y.editStateFilialConveniada="156.18887"
+						 change="mudaFocoTelefone2()"/>
+			<s:TextInput id="inputTelefone3" x="239" y="156.15" width="63"
+						 keyDown="enterNextFocus(event)" maxChars="4" restrict="0-9" tabIndex="40"
+						 x.editStateConveniada="239" y.editStateConveniada="156.18887"
+						 x.editStateFilialConveniada="239" y.editStateFilialConveniada="156.18887"/>
+			
+			<mx:Label x="89" y="194" text="E-mail:" textAlign="right"
+					  x.editStateConveniada="89" y.editStateConveniada="194"
+					  x.editStateFilialConveniada="89" y.editStateFilialConveniada="194"/>			
+			<s:TextInput id="inputEmail" x="146" y="192.55" width="438"
+						 change="emailIsValid=emailValidador.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="200" tabIndex="43"
+						 x.editStateConveniada="146" y.editStateConveniada="192.58888"
+						 width.editStateConveniada="405"
+						 x.editStateFilialConveniada="146" y.editStateFilialConveniada="192.58888"
+						 width.editStateFilialConveniada="405"
+						 width.insertFilialConveniada="438"
+						 width.State1="538"/>
+			
+			<mx:Label x="49" y="230" text="Taxa ADM %:"
+					  x.editStateConveniada="49" y.editStateConveniada="230"
+					  x.editStateFilialConveniada="49" y.editStateFilialConveniada="230"
+					  x.State1="49" y.State1="230"/>
+			<s:TextInput id="inputPercComissao" x="146" y="228.58888"
+						 focusOut="inputPercComissao.text = ConverteEmMoeda(inputPercComissao.text,false)"
+						 keyDown="enterNextFocus(event)" restrict="0-9,." tabIndex="45" text="0,00"
+						 textAlign="right"
+						 x.editStateConveniada="146" y.editStateConveniada="228.58888"
+						 x.editStateFilialConveniada="146" y.editStateFilialConveniada="228.58888"
+						 x.State1="146" y.State1="228.58888"/>
+			
+			<mx:Label x="350" y="230" text="Quantidade POS:"/>
+			<s:TextInput id="inputQuantidadePos" x="466" y="228.58887"
+						 keyDown="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="47"
+						 textAlign="right"/>
+			
+			<mx:Label x="41" y="267" text="Tipo Terminal:"/>
+			<s:DropDownList id="dropDowTipoTerminal" x="146" y="265.45" width="156"
+							dataProvider="{arrayTipoTerminal}" keyDown="enterNextFocus(event)"
+							selectedIndex="3" tabIndex="48"/>
+			
+			<mx:Label x="326" y="267" text="Aluguel de Máquina:"/>
+			<s:TextInput id="inputAluguelMaq" x="466" y="265.55"
+						 focusOut="inputAluguelMaq.text = ConverteEmMoeda(inputAluguelMaq.text,false)"
+						 keyDown="enterNextFocus(event)" restrict="0-9,." tabIndex="50" text="0,00"
+						 textAlign="right"/>
+			
+			<mx:Label x="674" y="15" text="Status:"
+					  x.editStateConveniada="674" y.editStateConveniada="15"
+					  x.editStateFilialConveniada="674" y.editStateFilialConveniada="15"/>
+			<mx:ComboBox id="comboStatus" x="729" y="14" dataProvider="{arrayStatus}"
+						 editable="false" enabled="false" keyDown="enterNextFocus(event)"
+						 selectedIndex="3" tabIndex="52"
+						 x.editStateConveniada="729" y.editStateConveniada="14"
+						 enabled.editStateConveniada="true"
+						 x.editStateFilialConveniada="729" y.editStateFilialConveniada="14"
+						 enabled.editStateFilialConveniada="true">
+			</mx:ComboBox>
+			
+			<mx:Label x="596" y="49" text="Grupo Conveniada:"
+					  x.editStateConveniada="596" y.editStateConveniada="49"
+					  x.editStateFilialConveniada="596" y.editStateFilialConveniada="49"/>
+			<s:DropDownList id="dropGrupoConveniada" x="729" y="47.45" width="237"
+							creationComplete="BuscaGruposConveniadas()"
+							keyDown="enterNextFocus(event)" labelField="DescricaoGrupoConveniada"
+							tabIndex="54"
+							x.editStateConveniada="729" y.editStateConveniada="47.45"
+							x.editStateFilialConveniada="729" y.editStateFilialConveniada="47.45"/>
+			
+			<mx:Label x="610" y="84.95" text="Permite Estorno:"
+					  x.editStateConveniada="610" y.editStateConveniada="84.95"
+					  x.editStateFilialConveniada="610" y.editStateFilialConveniada="84.95"/>
+			<s:DropDownList id="dropDowPermiteEstorno" x="729" y="83.45"
+							dataProvider="{arrayrPermiteEstorno}" keyDown="enterNextFocus(event)"
+							selectedIndex="0" tabIndex="56"
+							x.editStateConveniada="729" y.editStateConveniada="83.45"
+							x.editStateFilialConveniada="729" y.editStateFilialConveniada="83.45"/>
+			
+			<mx:Label x="54" y="298" text="Observação:"/>
+			<s:TextArea id="inputObs" x="146" y="299.55" width="577" height="38"
+						change="converteUpperTextArea(inputObs)"
+						keyUp="enterNextTab(event,accCadastroConveniada,dropDowBanco)"
+						maxChars="255" tabIndex="64"/>
+			
+			<mx:Label includeIn="editStateConveniada,editStateFilialConveniada" x="584" y="122" text="Data Início Contrato:"/>
+			<s:TextInput id="inputDataCadastro" includeIn="editStateConveniada,editStateFilialConveniada" x="729" y="120.58888"
+						 width="148" editable="false"/>
+			
+			<mx:Label includeIn="editStateConveniada,editStateFilialConveniada" x="603" y="157.6" text="Usuário Cadastro:"/>
+			<s:TextInput id="inputUsuarioCadastro" includeIn="editStateConveniada,editStateFilialConveniada" x="729" y="156.18887"
+						 width="238" editable="false"/>
+			
+			<mx:Label includeIn="editStateConveniada,editStateFilialConveniada" x="559" y="194" text="Data Última Atualização:"/>
+			<s:TextInput id="inputDataAlteracao" includeIn="editStateConveniada,editStateFilialConveniada" x="729" y="192.58888"
+						 width="147" editable="false"/>
+			
+			<mx:Label includeIn="editStateConveniada,editStateFilialConveniada" x="598" y="230" text="Usuário Alteração:"/>
+			<s:TextInput id="inputUsuarioAlteracao" includeIn="editStateConveniada,editStateFilialConveniada" x="729"
+						 y="228.58888" width="238" editable="false"/>
+			
+			<mx:Label includeIn="editStateConveniada,editStateFilialConveniada" x="674" y="267" text="Senha:"/>
+			<s:TextInput id="inputSenha" includeIn="editStateConveniada, editStateFilialConveniada" x="729" y="265.55" width="78"
+						 keyDown="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="25"/>
+			
+			<s:Button includeIn="editStateConveniada, editStateFilialConveniada" x="820" y="265.45" label="Senha Aleatória"
+					  click="gerarSenhaAleatorio()" icon="@Embed('../../Icones/IconMudarSenha.png')"/>
+			
+		</s:NavigatorContent>
+		
+		<s:NavigatorContent width="100%" height="100%" label="Dados Bancários" icon="@Embed(source='../../Icones/dadosComplementares.png')">
+			<mx:Label x="101" y="16" text="Banco:"/>
+			<s:DropDownList id="dropDowBanco" x="156" y="14.449994" width="257"
+							creationComplete="BuscaBanco()"
+							keyDown="enterNextFocus(event)" labelField="DescricaoBanco"
+							selectedIndex="-1" tabIndex="68"/>
+			
+			<mx:Label x="88" y="52" text="Agência:"/>
+			<s:TextInput id="inputAgenciaBancaria" x="153" y="50.58887" width="78"
+						 keyUp="enterNextFocus(event)" maxChars="10" tabIndex="75" change="agenciaIsValid=stringValidatorAgencia.validate().type == 'valid'"/>
+			<mx:Label x="234" y="52" text="-"/>
+			<s:TextInput id="inputDigitoAgencia" x="245" y="50.55" width="26"
+						 keyUp="enterNextFocus(event)" maxChars="2" tabIndex="80"/>
+			
+			<mx:Label x="303" y="52" text="Conta Corrente:"/>
+			<s:TextInput id="inputContaCorrente" x="413" y="50.58887" width="98"
+						 keyUp="enterNextFocus(event)" maxChars="12" tabIndex="83" change="contaCorrenteIsValid=stringValidatorContaCorrente.validate().type == 'valid'"/>
+			<mx:Label x="514" y="52" text="-"/>
+			<s:TextInput id="inputDigitoConta" x="525" y="50.55" width="26"
+						 keyUp="enterNextFocus(event)" maxChars="2" tabIndex="85" change="digitoContCorrenteIsValid=stringValidatorDigitoContaCorrente.validate().type == 'valid'"/>
+			
+			<mx:Label x="26" y="91" text="Nome Correntista:"/>
+			<s:TextInput id="inputNomeCorrentista" x="153" y="89.58885" width="396"
+						 keyDown="enterNextFocus(event)" tabIndex="88" 
+						 change="nomeCorrentistaIsValid=stringValidatorNomeCorrentista.validate().type == 'valid', converteUpper(inputNomeCorrentista)"/>
+			
+			<mx:Label x="32" y="128" text="CNPJ Correntista:"
+					  x.editStateFilialConveniada="32" y.editStateFilialConveniada="128"/>
+			<mx:Label x="184" y="127.95" width="8" text="."
+					  x.editStateFilialConveniada="184" y.editStateFilialConveniada="127.999985"/>
+			<mx:Label x="222" y="127.95" width="8" text="."
+					  x.editStateFilialConveniada="222" y.editStateFilialConveniada="127.999985"/>
+			<mx:Label x="315" y="127.95" width="8" text="-"
+					  x.editStateFilialConveniada="315" y.editStateFilialConveniada="127.999985"/>
+			<mx:Label x="261" y="128" text="/"
+					  x.editStateFilialConveniada="261" y.editStateFilialConveniada="128"/>
+			
+			<s:TextInput id="inputCpf1Correntista" x="153" y="126.55" width="32"
+						 change="cpf1CorrentistaIsValid=numberValidatorCpf1Correntista.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="92"
+						 x.editStateFilialConveniada="153" y.editStateFilialConveniada="126.58888"/>
+			
+			<s:TextInput id="inputCpf2Correntista" x="191" y="126.55" width="32"
+						 change="cpf2CorrentistaIsValid=numberValidatorCpf2Correntista.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="3" restrict="0-9" tabIndex="95"
+						 x.editStateFilialConveniada="191" y.editStateFilialConveniada="126.58888"/>
+			
+			<s:TextInput id="inputCpf3Correntista" x="229" y="126.55" width="32"
+						 change="cpf3CorrentistaIsValid=numberValidatorCpf3Correntista.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="3" restrict="0-9" tabIndex="98"
+						 x.editStateFilialConveniada="229" y.editStateFilialConveniada="126.58888"/>
+			
+			<s:TextInput id="inputCpf4Correntista" x="272" y="126.55" width="43"
+						 change="cpf4CorrentistaIsValid=numberValidatorCpf4Correntista.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="4" tabIndex="102"
+						 x.editStateFilialConveniada="272" y.editStateFilialConveniada="126.58888"/>
+			
+			<s:TextInput id="inputCpf5Correntista" x="323" y="126.55" width="32"
+						 change="cpf5CorrentistaIsValid=numberValidatorCpf5Correntista.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="2" restrict="0-9" tabIndex="105"
+						 x.editStateFilialConveniada="323" y.editStateFilialConveniada="126.58888"/>
+			
+			<mx:Label x="71" y="166" text="Tipo Conta:"/>
+			<s:TextInput id="inputTipoConta" x="153" y="164.55" width="32"
+						 restrict="0-9" tabIndex="110" text="01" textAlign="right"
+						 keyUp="enterNextTab(event,accCadastroConveniada,inputEndereco)"/>
+			
+			<s:Button x="413" y="126" label="Copiar Dados" click="copiarDadosBancarios()" height="24"
+					  keyDown="enterNextFocus(event)" icon="@Embed('../../Icones/copiarDados.png')"/>
+			
+		</s:NavigatorContent>
+		
+		<s:NavigatorContent width="100%" height="100%" label="Dados Complementares" icon="@Embed(source='../../Icones/dadosEndereco.png')">
+			<mx:Label x="92" y="11" text="Endereço:"/>
+			<s:TextInput id="inputEndereco" x="170" y="9.588864" width="484" keyDown="enterNextFocus(event)" tabIndex="60" change="converteUpper(inputEndereco)"/>
+			
+			<mx:Label x="666" y="11" text="Número:"/>
+			<s:TextInput id="inputNumero" x="729" y="9.588864" width="127" keyDown="enterNextFocus(event)" tabIndex="66" restrict="0-9"/>
+			
+			<mx:Label x="113" y="50" text="Bairro:"/>
+			<s:TextInput id="inputBairro" x="170" y="48.55" width="351"
+						 keyDown="enterNextFocus(event)" tabIndex="68" change="converteUpper(inputBairro)"/>
+			
+			<mx:Label x="129" y="87" text="CEP:"/>
+			<s:TextInput id="inputCep1" x="170" y="85.58888" width="31" keyDown="enterNextFocus(event)"
+						 tabIndex="78" maxChars="2" restrict="0-9"/>
+			<s:TextInput id="inputCep2" x="208" y="85.58888" width="42" keyDown="enterNextFocus(event)"
+						 tabIndex="80" maxChars="3" restrict="0-9"/>
+			<s:TextInput id="inputCep3" x="260" y="85.58888" width="42" keyDown="enterNextFocus(event)"
+						 tabIndex="82" maxChars="3" restrict="0-9"/>
+			<s:Label x="202" y="91.6" text="."/>
+			<s:Label x="252" y="91.6" text="-"/>
+			
+			<mx:Label x="109" y="123" text="Cidade:"/>
+			<s:TextInput id="inputCidade" x="170" y="121.55" width="351"
+						 keyDown="enterNextFocus(event)" tabIndex="92" change="converteUpper(inputCidade)"/>
+			
+			<mx:Label x="109" y="158" text="Estado:"/>
+			<s:DropDownList id="dropEstado" x="170" y="156.45" width="185"
+							dataProvider="{arrayEstado}" keyDown="enterNextFocus(event)"
+							tabIndex="94"/>
+			
+		</s:NavigatorContent>
+	</mx:Accordion>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnCadastrarFilial" includeIn="insertFilialConveniada" height="26"
+				  label="Cadastrar Filial" click="insereCadastroFilialConveniada()"
+				  icon="@Embed('../../Icones/cadastrarNovo.png')" tabIndex="200"/>
+		
+		<s:Button id="btnCadastrar" includeIn="State1" height="26" label="Cadastrar"
+				  click="insereCadastroConveniada()" enabled="{formIsValid}"
+				  icon="@Embed('../../Icones/cadastrarNovo.png')" tabIndex="200"/>
+		
+		<s:Button id="btnLimpar" includeIn="State1,insertFilialConveniada" label="Limpar"
+				  click="limparCampos()" icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"
+				  height.insertFilialConveniada="26" height.State1="26"/>
+		
+		<s:Button id="btnAlterar" includeIn="editStateConveniada,editStateFilialConveniada"
+				  label="Alterar" click="alteraCadastroConveniada()"
+				  icon="@Embed('../../Icones/alterarVerde.png')" tabIndex="220"
+				  height.editStateConveniada="26" height.editStateFilialConveniada="26"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

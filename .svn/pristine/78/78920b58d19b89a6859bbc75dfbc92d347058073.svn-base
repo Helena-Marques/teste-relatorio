@@ -1,0 +1,190 @@
+// ActionScript file
+
+import Funcoes.Conexao;
+
+import Mapeamento.Conveniada;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Operacional.Transacao.ImprimeCupomVenda;
+import Operacional.TransferenciaSaldoCartao;
+
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+public var detalhesLancamento:Lancamento = new Lancamento();
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputNumeroCartao.setFocus();
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+private function buscaDadosCartao():void
+{
+	if (inputNumeroCartao.text.length > 0)
+	{
+		inputNumeroCartao.text = "360328" + lPad(inputNumeroCartao.text,"0",10);
+			
+		if (inputNumeroCartao.text.length == 16)
+		{
+			QuebraNumeroCartaoFeira();
+		}
+		else
+		{
+			Alert.show("Cartão não econtrado. Por favor, verifique o número do Cartão digitado","Alerta",4,null,trataCartao,IconAlert);
+		}
+	}
+}
+
+private function QuebraNumeroCartaoFeira():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario = new Usuario;
+	usuario.Cartao		= inputNumeroCartao.text;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","QuebraNumeroCartaoFeira",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{					
+			detalhesUsuario = (evt.result as Usuario);
+			
+			BuscaCartoes();
+		}
+	},usuario);
+}
+
+protected function trataCartao(event:CloseEvent):void
+{
+	inputNumeroCartao.setFocus();
+	inputNumeroCartao.text = "";
+}
+
+private function BuscaCartoes():void
+{	
+	//Executa o método no asp.net			
+	var usuario:Usuario      	= new Usuario;
+	usuario.FilialCliente    	= detalhesUsuario.FilialCliente;
+	usuario.CodigoCliente    	= detalhesUsuario.CodigoCliente;
+	usuario.CodigoUsuario		= detalhesUsuario.CodigoUsuario;
+	usuario.SequenciaUsuario	= detalhesUsuario.SequenciaUsuario;
+	usuario.DigitoUsuario		= detalhesUsuario.DigitoUsuario;
+	usuario.StatusUsuario    	= "A";
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","BuscaCartoes",function(evt:ResultEvent):void
+	{
+		var arrayUsuarios:ArrayCollection = new ArrayCollection();							  
+		arrayUsuarios = (evt.result as ArrayCollection);
+		
+		if (arrayUsuarios.length > 0)
+		{
+			var objectUsuario:Object;
+			objectUsuario = arrayUsuarios.getItemAt(0);
+			
+			inputNomeCartao.text = objectUsuario["NomeCompleto"].toString();
+			inputLimiteCredito.text = ConverteEmMoeda(objectUsuario["LimiteCredito"],true);
+			inputSaldoAtual.text = ConverteEmMoeda(objectUsuario["SaldoAtual"],true);
+			inputNomeCliente.text = objectUsuario["NomeCliente"].toString();
+			
+			inputNumeroCartao.text = lPad(inputNumeroCartao.text,"0",16);
+			inputNumeroCartao.editable = false;
+			
+			buttonTransfere.setFocus();
+		}
+		else
+		{
+			Alert.show("Cartão não econtrado. Por favor, verifique o número do Cartão digitado","Alerta",4,null,trataCartao,IconAlert);
+		}
+	},usuario);
+}
+
+
+private function limparCampos():void
+{
+	inputNumeroCartao.text = "";
+	inputNomeCartao.text = "";
+	inputLimiteCredito.text = "";
+	inputSaldoAtual.text = "";
+	inputNomeCliente.text = "";
+	
+	inputNumeroCartao.setFocus();
+}
+
+private function validaEnterTransfere(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		transfereSaldoCartao();
+	}
+}
+
+/*************** METODO PARA TRANSFERIR OS SALDOS DOS CARTÕE PARA UM CARTÃO  ***************/
+public function transfereSaldoCartao():void
+{		
+	// condição para que todos os campos estejam preenchidos
+	if (inputNumeroCartao.text.length)
+	{
+		var usuario:Usuario     = new Usuario;
+		usuario.Cartao			= lPad(inputNumeroCartao.text,"0",16);
+		
+		cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","TransfereSaldoCartao",function(evt:ResultEvent):void
+		{
+			if (evt.result.toString() == "TRANSFERÊNCIA DE SALDOS EFETUADA COM SUCESSO..")
+			{	
+				Alert.show(evt.result.toString(),"Confirmação",Alert.OK,null,AbreTransferenciaSaldo,IconOk);
+			}
+			else
+			{
+				Alert.show(evt.result.toString(),"Alerta",4,null,null,IconAlert);
+			}
+		},usuario);
+	}
+	else
+	{
+		Alert.show("Existem campos não preenchidos. Por favor, verifique para prosseguir com a Geração de Cartões","Alerta",4,null,null,IconAlert);
+		inputNumeroCartao.text = "";
+		inputNumeroCartao.setFocus();
+	}
+}
+
+private function AbreTransferenciaSaldo(event:CloseEvent):void
+{	
+	chamaTelaTransfereSaldo();
+}
+
+private function chamaTelaTransfereSaldo():void
+{	
+	var popupTransfereSaldo:TransferenciaSaldoCartao = new TransferenciaSaldoCartao();
+	
+	PopUpManager.addPopUp(popupTransfereSaldo,this,true);
+	PopUpManager.centerPopUp(popupTransfereSaldo);
+	
+	PopUpManager.removePopUp(this);
+}

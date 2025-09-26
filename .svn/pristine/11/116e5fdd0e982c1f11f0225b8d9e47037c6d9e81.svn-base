@@ -1,0 +1,129 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Lancamento")]
+	public class Lancamento extends Usuario
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Lancamento";
+		
+		public var _dataLancamento:String;		
+		public function get DataLancamento():String { return this._dataLancamento }		
+		public function set DataLancamento(valor:String):void { this._dataLancamento = valor; }
+				
+		public var _dataCompra:String;		
+		public function get DataCompra():String { return this._dataCompra }		
+		public function set DataCompra(valor:String):void { this._dataCompra = valor; }	
+		
+		public var _descricaoHistorico:String;		
+		public function get DescricaoHistorico():String { return this._descricaoHistorico }		
+		public function set DescricaoHistorico(valor:String):void { this._descricaoHistorico = valor; }	
+		
+		public var _historicoLancamento:Number;		
+		public function get HistoricoLancamento():Number { return this._historicoLancamento }		
+		public function set HistoricoLancamento(valor:Number):void { this._historicoLancamento = valor; }	
+		
+		public var _valorLancamento:Number;		
+		public function get ValorLancamento():Number { return this._valorLancamento }		
+		public function set ValorLancamento(valor:Number):void { this._valorLancamento = valor; }
+		
+		public var _numeroParcela:Number;		
+		public function get NumeroParcela():Number { return this._numeroParcela }		
+		public function set NumeroParcela(valor:Number):void { this._numeroParcela = valor; }
+		
+		public var _qtdeParcelas:Number;		
+		public function get QtdeParcelas():Number { return this._qtdeParcelas }		
+		public function set QtdeParcelas(valor:Number):void { this._qtdeParcelas = valor; }
+		
+		public var _parcelamento:String;
+		public function get Parcelamento():String { return this._parcelamento }		
+		public function set Parcelamento(valor:String):void { this._parcelamento = valor; }		
+		
+		public var _sinalLancamento:String;		
+		public function get SinalLancamento():String { return this._sinalLancamento }		
+		public function set SinalLancamento(valor:String):void { this._sinalLancamento = valor; }
+		
+		public var _dataVencimentoPlano:String;
+		public function get DataVencimentoPlano():String { return this._dataVencimentoPlano }		
+		public function set DataVencimentoPlano(valor:String):void { this._dataVencimentoPlano = valor; }
+		
+		public var _vigenciaPlano:String;
+		public function get VigenciaPlano():String { return this._vigenciaPlano }		
+		public function set VigenciaPlano(valor:String):void { this._vigenciaPlano = valor; }			
+		
+		public var _qtdPeriodosPlano:Number;		
+		public function get QtdPeriodosPlano():Number{ return this._qtdPeriodosPlano }		
+		public function set QtdPeriodosPlano(valor:Number):void { this._qtdPeriodosPlano = valor; }
+		
+		public var _tipoCartao:String;		
+		public function get TipoCartao():String { return this._tipoCartao }
+		public function set TipoCartao(valor:String):void { this._tipoCartao = valor; }
+		
+		public var _valorFormatado:String;
+		public function get ValorFormatado():String { return this._valorFormatado }
+		public function set ValorFormatado(valor:String):void { this._valorFormatado = valor; }
+		
+		public var _vigenciaPlanoFuturo:String;
+		public function get VigenciaPlanoFuturo():String { return this._vigenciaPlanoFuturo }
+		public function set VigenciaPlanoFuturo(valor:String):void { this._vigenciaPlanoFuturo = valor; }
+		
+		public var _valorFormatadoFuturo:String;
+		public function get ValorFormatadoFuturo():String { return this._valorFormatadoFuturo }
+		public function set ValorFormatadoFuturo(valor:String):void { this._valorFormatadoFuturo = valor; }
+		
+		public var _statusTransacao:String;		
+		public function get StatusTransacao():String { return this._statusTransacao }		
+		public function set StatusTransacao(valor:String):void { this._statusTransacao = valor; }
+		
+		private var _mensagemMonitor:String;		
+		public function get MensagemMonitor():String { return this._mensagemMonitor; }		
+		public function set MensagemMonitor(valor:String):void { this._mensagemMonitor = valor; }
+		
+		private var _mensagemRecibo:String;		
+		public function get MensagemRecibo():String { return this._mensagemRecibo; }		
+		public function set MensagemRecibo(valor:String):void { this._mensagemRecibo = valor; }
+		
+		private var _codigoAutorizacao:Number;		
+		public function get CodigoAutorizacao():Number { return this._codigoAutorizacao; }		
+		public function set CodigoAutorizacao(valor:Number):void { this._codigoAutorizacao = valor; }
+		
+		private var _codigoAutorizacaoOriginal:String;		
+		public function get CodigoAutorizacaoOriginal():String { return this._codigoAutorizacaoOriginal; }		
+		public function set CodigoAutorizacaoOriginal(valor:String):void { this._codigoAutorizacaoOriginal = valor; }
+		
+		private var _valorExtenso:String;		
+		public function get ValorExtenso():String { return this._valorExtenso; }		
+		public function set ValorExtenso(valor:String):void { this._valorExtenso = valor; }
+		
+		private var _numeroDocumento:String;		
+		public function get NumeroDocumento():String { return this._numeroDocumento; }		
+		public function set NumeroDocumento(valor:String):void { this._numeroDocumento = valor; }
+		
+		private var _numeroLote:String;		
+		public function get NumeroLote():String { return this._numeroLote; }		
+		public function set NumeroLote(valor:String):void { this._numeroLote = valor; }
+		
+		public var _contadorPosicao:Number;		
+		public function get ContadorPosicao():Number { return this._contadorPosicao }		
+		public function set ContadorPosicao(valor:Number):void { this._contadorPosicao = valor; }
+		
+		private var _qteTransacao:String;		
+		public function get QteTransacao():String { return this._qteTransacao; }		
+		public function set QteTransacao(valor:String):void { this._qteTransacao = valor; }
+		
+		private var _percentualVenda:String;		
+		public function get PercentualVenda():String { return this._percentualVenda; }		
+		public function set PercentualVenda(valor:String):void { this._percentualVenda = valor; }
+		
+		public function Lancamento()
+		{
+			super();
+			
+			QtdeParcelas = 0;
+			QtdPeriodosPlano = 0;
+			NumeroParcela = 0;
+			ValorLancamento = 0;
+			HistoricoLancamento = 0;
+			ContadorPosicao = 0;
+			CodigoAutorizacao = 0;
+		}
+	}
+}

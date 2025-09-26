@@ -1,0 +1,65 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Autenticacao")]
+	public class Autenticacao extends Filial
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Autenticacao";
+		
+		private var _loginUsuario:String;		
+		public function get LoginUsuario():String { return this._loginUsuario }		
+		public function set LoginUsuario(valor:String):void { this._loginUsuario = valor; }
+		
+		private var _senhaUsuario:String;		
+		public function get SenhaUsuario():String { return this._senhaUsuario }		
+		public function set SenhaUsuario(valor:String):void { this._senhaUsuario = valor; }
+			
+		private var _retornoAutenticacao:Boolean;		
+		public function get RetornoAutenticacao():Boolean { return this._retornoAutenticacao }		
+		public function set RetornoAutenticacao(valor:Boolean):void { this._retornoAutenticacao = valor; }
+		
+		private var _nomeUsuario:String;		
+		public function get NomeUsuario():String { return this._nomeUsuario }		
+		public function set NomeUsuario(valor:String):void { this._nomeUsuario = valor; }
+		
+		private var _loginEncrypt:String;		
+		public function get LoginEncrypt():String { return this._loginEncrypt }		
+		public function set LoginEncrypt(valor:String):void { this._loginEncrypt = valor; }
+		
+		private var _senhaEncrypt:String;		
+		public function get SenhaEncrypt():String { return this._senhaEncrypt }		
+		public function set SenhaEncrypt(valor:String):void { this._senhaEncrypt = valor; }
+		
+		private var _filialEncrypt:String;		
+		public function get FilialEncrypt():String { return this._filialEncrypt }		
+		public function set FilialEncrypt(valor:String):void { this._filialEncrypt = valor; }
+		
+		private var _clienteEncrypt:String;		
+		public function get ClienteEncrypt():String { return this._clienteEncrypt }		
+		public function set ClienteEncrypt(valor:String):void { this._clienteEncrypt = valor; }
+		
+		private var _dataAtual:String;		
+		public function get DataAtual():String { return this._dataAtual }		
+		public function set DataAtual(valor:String):void { this._dataAtual = valor; }
+
+		private var _codigoUsuarioFeira:String;		
+		public function get CodigoUsuarioFeira():String { return this._codigoUsuarioFeira }		
+		public function set CodigoUsuarioFeira(valor:String):void { this._codigoUsuarioFeira = valor; }
+
+		private var _statusUsuariosPortal:String;		
+		public function get StatusUsuariosPortal():String { return this._statusUsuariosPortal }		
+		public function set StatusUsuariosPortal(valor:String):void { this._statusUsuariosPortal = valor; }
+
+		private var _emailUsuarioPortal:String;		
+		public function get EmailUsuarioPortal():String { return this._emailUsuarioPortal }		
+		public function set EmailUsuarioPortal(valor:String):void { this._emailUsuarioPortal = valor; }
+			
+		private var _descricaoStatus:String;		
+		public function get DescricaoStatus():String { return this._descricaoStatus }		
+		public function set DescricaoStatus(valor:String):void { this._descricaoStatus = valor; }
+	
+		public function Autenticacao()
+		{
+			super();
+		}
+	}
+}

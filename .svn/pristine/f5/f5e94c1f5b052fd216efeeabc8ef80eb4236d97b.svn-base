@@ -1,0 +1,41 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Endereco")]
+	public class Endereco
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Endereco";
+		
+		public var _nomeEndereco:String;
+		public function get NomeEndereco():String { return this._nomeEndereco }
+		public function set NomeEndereco(valor:String):void { this._nomeEndereco = valor; }
+		
+		public var _complemento:String;
+		public function get Complemento():String { return this._complemento }
+		public function set Complemento(valor:String):void { this._complemento = valor; }
+		
+		public var _numero:String;
+		public function get Numero():String { return this._numero }
+		public function set Numero(valor:String):void { this._numero = valor; }
+		
+		public var _bairro:String;
+		public function get Bairro():String { return this._bairro }
+		public function set Bairro(valor:String):void { this._bairro = valor; }
+		
+		public var _cep:String;
+		public function get Cep():String { return this._cep }
+		public function set Cep(valor:String):void { this._cep = valor; }
+		
+		public var _cidade:String;
+		public function get Cidade():String { return this._cidade }
+		public function set Cidade(valor:String):void { this._cidade = valor; }
+		
+		public var _estado:String;
+		public function get Estado():String { return this._estado }
+		public function set Estado(valor:String):void { this._estado = valor; }
+		
+		public function Endereco()
+		{
+			super();
+		}
+	}
+}

@@ -1,0 +1,347 @@
+// ActionScript file
+
+import Consultas.FormConsultaCodigoCliente;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+import Mapeamento.Lancamento;
+import Mapeamento.Usuario;
+
+import Relatorios.Usuario.ExtratoCartao;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.events.FocusEvent;
+import flash.events.KeyboardEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+import mx.validators.DateValidator;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesUsuario:Usuario = new Usuario();
+public var atualizartela:Boolean = false;
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputCliente.setFocus();
+	comboStatus.selectedIndex = 0;
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function formataFilial():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+}
+
+private function buscaDadosCliente():void
+{
+	if (inputFilial.enabled && inputCliente.enabled)
+	{
+		if (inputFilial.text.length > 0 && inputCliente.text.length > 0)
+		{
+			inputCliente.text = lPad(inputCliente.text,"0",6);
+			
+			MostraDadosCliente();
+		}
+	}
+}
+
+private function formataCodigoCartao():void
+{
+	if (inputCodigoCartao.text.length > 0)
+	{
+		inputCodigoCartao.text = lPad(inputCodigoCartao.text,"0",8);
+	}
+}
+
+/*****************************************************COPIADO ADOBE***********************************************************/
+/***FUNCAO UTILIZADA PARA CHAMAR A TELA BuscaCodigoCliente E ATRIBUIR O CODIGO DO Cliente AO CAMPO INPUTCODIGOCLIENTE ****************/  
+public function displayFormBuscaCodigoCliente():void
+{
+	/* Creates the search popup */
+	var popupBuscaCodigoCliente:FormConsultaCodigoCliente = new FormConsultaCodigoCliente();
+	PopUpManager.addPopUp(popupBuscaCodigoCliente,this,true);
+	
+	popupBuscaCodigoCliente.consultaCartoes = this;
+	
+	PopUpManager.centerPopUp(popupBuscaCodigoCliente);
+}
+
+/****** METODO RESPONSAVEL POR BUSCAR OS DADOS DO CABEÇALHO DO CLIENTE ****/
+private function MostraDadosCliente():void
+{	
+	//Executa o método no asp.net			
+	var cliente:Cliente		= new Cliente;
+	cliente.FilialCliente   = Number(inputFilial.text);
+	cliente.CodigoCliente   = Number(inputCliente.text);
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","MostrarDadosCliente",function(evt:ResultEvent):void
+	{
+		var arrayCliente:ArrayCollection;
+		arrayCliente = (evt.result as ArrayCollection);
+		
+		if (arrayCliente.length > 0)
+		{		
+			var objectCliente:Object;
+			objectCliente = arrayCliente.getItemAt(0);
+			
+			lblRazaoCliente.text = "Razão Social: " + objectCliente["RazaoSocial"].toString();
+			lblNomeCliente.text = "Empresa: " + objectCliente["NomeCliente"].toString();
+			lblCNPJ.text 	  = "CNPJ: " + objectCliente["CnpjCliente"].toString();			
+			lblPlano.text = "Plano Fechamento: " + objectCliente["PlanoCliente"].toString();
+			
+			inputFilial.text = lPad(inputFilial.text,"0",6);
+			inputCliente.text = lPad(inputCliente.text,"0",6);
+			inputFilial.enabled = false;
+			inputCliente.enabled = false;
+			
+			inputCodigoCartao.setFocus();
+		}
+		else
+		{
+			inputFilial.enabled = true;
+			inputCliente.enabled = true;
+			inputCliente.text = "";
+			inputCliente.setFocus();
+		}
+	},cliente);
+}
+
+[Bindable]
+public function setCodClienteToForm(codigoCli:Cliente):void
+{
+	if (codigoCli.CodigoCliente > 0)
+	{
+		inputFilial.enabled = true;
+		inputCliente.enabled = true;
+		
+		inputCliente.text = lPad(codigoCli.CodigoCliente.toString(),"0",6);
+		buscaDadosCliente();
+		
+		inputCodigoCartao.text = "";
+		inputNome.text = "";
+		inputMatricula.text = "";
+		inputCpf.text = "";
+		comboStatus.selectedIndex = 0;
+		
+		dataGridUsuarios.dataProvider = null;
+		
+		inputCodigoCartao.setFocus();
+	}
+}
+
+private function validaConsulta():void
+{
+	if (inputCpf.text.length > 0)
+	{
+		if (inputCpf.text.length == 11)
+		{
+			validaCpf();
+		}
+		else
+		{
+			Alert.show("Campo CPF deve conter 11 dígitos","Alerta",4,null,trataConsulta,IconAlert);
+		}
+	}
+	else
+	{
+		BuscaCartoes();
+	}
+}
+
+private function validaCpf():void
+{	
+	//Executa o método no asp.net		
+	var usuario:Usuario      	= new Usuario;
+	usuario.Cpf              	= inputCpf.text;
+		
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","verificarValidacaoCpf",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{
+			if (evt.result.toString() != "TRUE")
+			{
+				Alert.show("O CPF digitado é inválido. Por favor, verifique para prosseguir com a Consulta","Confirmação",Alert.OK,null,trataConsulta,IconAlert);
+			}
+			else
+			{
+				BuscaCartoes();
+			}
+		}
+	},usuario);
+}
+
+protected function trataConsulta(event:CloseEvent):void
+{
+	inputCpf.setFocus();
+	inputCpf.text = "";
+}
+
+private function validaEnterConsulta(event:KeyboardEvent):void
+{
+	if (event.keyCode == 13)
+	{
+		validaConsulta();
+	}
+}
+
+private function BuscaCartoes():void
+{	
+	//Executa o método no asp.net		
+	var usuario:Usuario      	= new Usuario;
+	usuario.FilialCliente    	= Number(inputFilial.text);
+	usuario.CodigoCliente    	= Number(inputCliente.text);
+	usuario.CodigoUsuario		= Number(inputCodigoCartao.text);
+	usuario.NomeCompleto      	= inputNome.text.toUpperCase();
+	usuario.Cpf              	= inputCpf.text;
+	usuario.Matricula        	= inputMatricula.text;
+	usuario.StatusUsuario    	= comboStatus.selectedItem.data.toString();
+		
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Usuario","BuscaCartoes",function(evt:ResultEvent):void
+	{
+		var arrayUsuarios:ArrayCollection = new ArrayCollection();
+		var objectUsuario:Object;
+		arrayUsuarios = (evt.result as ArrayCollection);
+			
+		if (arrayUsuarios.length > 0)
+		{
+			objectUsuario = arrayUsuarios.getItemAt(arrayUsuarios.length-1);
+			
+			dataGridUsuarios.dataProvider = arrayUsuarios;
+			
+			lblTotalCartoes.text = "Total Cartões: " + objectUsuario["QtdUsuarios"];
+				
+			inputCodigoCartao.setFocus();
+		}
+		else
+		{
+			dataGridUsuarios.dataProvider = null;
+			lblTotalCartoes.text = "Total Cartões: ";
+			inputCodigoCartao.setFocus();
+		}
+		Fechapopup();
+	},usuario);
+}
+
+/**** METODO DE ORDENAÇÃO DA MATRICULA ******/
+private function sortNumericMatricula(obj1:Object, obj2:Object):int 
+{		
+	var value1:Number = (obj1.Matricula == "" || obj1.Matricula == null) ? null : new Number(obj1.Matricula);
+	var value2:Number = (obj2.Matricula == "" || obj2.Matricula == null) ? null : new Number(obj2.Matricula);
+	
+	if (value1 < value2) 
+	{
+		return -1;
+	}
+	else if (value1 > value2) 
+	{
+		return 1;
+	}
+	else
+	{
+		return 0;
+	}
+}
+
+//ao receber o focus se é realizada a pesquisa novamente
+protected function RecebeFocus(event:FocusEvent):void
+{
+	if (atualizartela == true)
+	{
+		BuscaCartoes();
+		atualizartela = false;
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO O USUÁRIO É SELECIONADO *********/
+public function chamaTelaDestino():void
+{		
+	if (FlexGlobals.topLevelApplication.TelaDestino == "4") // Consulta de Usuarios vai para o Cadastro de Usuários
+	{
+		var popupTelaAlterarCadastroCartao:CadastroCartoes = new CadastroCartoes();
+		popupTelaAlterarCadastroCartao.carregarCartao((dataGridUsuarios.selectedItem as Usuario));
+		
+		PopUpManager.addPopUp(popupTelaAlterarCadastroCartao,this,true);
+		PopUpManager.centerPopUp(popupTelaAlterarCadastroCartao);
+		PopUpManager.bringToFront(popupTelaAlterarCadastroCartao);
+		
+		atualizartela = true;
+	}
+	
+	if (FlexGlobals.topLevelApplication.TelaDestino == "8") // Extrato de Cartão
+	{
+		var popupExtratoCartao:ExtratoCartao = new ExtratoCartao();
+		popupExtratoCartao.filialCliente = dataGridUsuarios.selectedItem.FilialCliente;
+		popupExtratoCartao.codigoCliente = dataGridUsuarios.selectedItem.CodigoCliente;
+		popupExtratoCartao.codigoUsuario = dataGridUsuarios.selectedItem.CodigoUsuario;
+		popupExtratoCartao.sequenciaUsuario = dataGridUsuarios.selectedItem.SequenciaUsuario;
+		popupExtratoCartao.buscaDadosCabecalioExtratoCartao();
+		
+		PopUpManager.addPopUp(popupExtratoCartao,this,true);
+		PopUpManager.centerPopUp(popupExtratoCartao);
+	}
+}
+
+private function limparCampos():void
+{
+	inputFilial.enabled = true;
+	inputCliente.enabled = true;
+	
+	inputCliente.text = "";
+	lblRazaoCliente.text = "Razão Social: ";
+	lblNomeCliente.text = "Empresa: ";
+	lblCNPJ.text = "CNPJ: ";
+	lblPlano.text = "Plano Fechamento: ";
+	
+	inputCodigoCartao.text = "";
+	inputNome.text = "";
+	inputMatricula.text = "";
+	inputCpf.text = "";
+	comboStatus.selectedIndex = 0;
+	lblTotalCartoes.text = "Total Cartões: ";
+	
+	dataGridUsuarios.dataProvider = null;
+	
+	inputCliente.setFocus();
+}
+
+/***************** Função para formatar o valor da coluna saldo ****************************/
+private function labelFunctionFormataValorSaldo(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.SaldoAtual,false);
+}
+
+/***************** Função para formatar o valor da coluna limite ****************************/
+private function labelFunctionFormataValorLimite(item:Object, coluna:DataGridColumn):String
+{	
+	return ConverteEmMoeda(item.LimiteCredito,false);                          
+}

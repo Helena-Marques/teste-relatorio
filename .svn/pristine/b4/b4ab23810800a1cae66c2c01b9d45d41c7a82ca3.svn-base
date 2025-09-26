@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="750" height="391"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="FechaTela(event)" title="RECIBO DE PRESTAÇÃO DE SERVIÇOS" cornerRadius="10">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:ArrayCollection id="arrayEstado">
+			<fx:Object label="ACRE" data="AC"/>
+			<fx:Object label="ALAGOAS" data="AL"/>
+			<fx:Object label="AMAZONAS" data="AM"/>
+			<fx:Object label="AMAPÁ" data="AP"/>
+			<fx:Object label="BAHIA" data="BA"/>
+			<fx:Object label="CEARÁ" data="CE"/>
+			<fx:Object label="DISTRITO FEDERAL" data="DF"/>
+			<fx:Object label="ESPÍRITO SANTO" data="ES"/>
+			<fx:Object label="GOIÁS" data="GO"/>
+			<fx:Object label="MARANHÃO" data="MA"/>
+			<fx:Object label="MINAS GERAIS" data="MG"/>
+			<fx:Object label="MATO GROSSO DO SUL" data="MS"/>
+			<fx:Object label="MATO GROSSO" data="MT"/>
+			<fx:Object label="PARÁ" data="PA"/>
+			<fx:Object label="PARAÍBA" data="PB"/>
+			<fx:Object label="PERNAMBUCO" data="PE"/>
+			<fx:Object label="PIAUÍ" data="PI"/>
+			<fx:Object label="PARANÁ" data="PR"/>
+			<fx:Object label="RIO DE JANEIRO" data="RJ"/>
+			<fx:Object label="RIO GRANDE DO NORTE" data="RN"/>
+			<fx:Object label="RONDÔNIA" data="RO"/>
+			<fx:Object label="RORAÍMA" data="RR"/>
+			<fx:Object label="RIO GRANDE DO SUL" data="RS"/>
+			<fx:Object label="SANTA CATARINA" data="SC"/>
+			<fx:Object label="SERGIPE" data="SE"/>
+			<fx:Object label="SÃO PAULO" data="SP"/>
+			<fx:Object label="TOCANTINS" data="TO"/>
+		</mx:ArrayCollection>
+	</fx:Declarations>
+	
+	<fx:Script source="ASReciboContratoPrestacao.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="104" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="112" y="15.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="156" y="9.85" width="51" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="2"
+					 text="00303" textAlign="right"/>
+		<s:Label x="226" y="15.9" text="Conveniada Inicial:"/>
+		<s:TextInput id="inputConveniadaInicial" x="362" y="9.85" width="74"
+					 focusOut="formataConveniada()" keyUp="enterNextFocus(event)" maxChars="6"
+					 restrict="0-9" tabIndex="4" text="00000001" textAlign="right"
+					 toolTip="Digite o código da Coveniada Inicial"/>
+		<s:Label x="444" y="15.9" text="Conveniada Final:"/>
+		<s:TextInput id="inputConveniadaFinal" x="571" y="9.85" width="74" focusOut="formataConveniada()"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="6"
+					 text="99999999" toolTip="Digite o código da Conveniada Final"/>
+		<s:Label x="29" y="44.9" text="Grupo Conveniada:"/>
+		<s:DropDownList id="dropGrupoConveniada" x="156" y="38.7" width="342"
+						creationComplete="BuscaGruposConveniadas()" keyDown="enterNextFocus(event)"
+						labelField="DescricaoGrupoConveniada" tabIndex="10"/>
+		<s:Label x="112" y="73.9" text="Filial:"/>
+		<s:TextInput id="inputFilialConveniada" x="156" y="67.88885" width="51" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="12"
+					 text="00303" textAlign="right" focusOut="formataConveniada()"/>
+		<s:Label x="226" y="73.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="310" y="67.88885" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="14"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		<s:Label x="392" y="73.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="471" y="67.88885" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="16"  maxChars="2" restrict="0-9" focusOut="formataConveniada()"/>
+	</s:BorderContainer>
+	
+	<s:BorderContainer left="10" right="10" top="117" height="186" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<mx:Label x="46" y="11" text="Nome Produto:"/>
+		<s:TextInput id="inputNomeProduto" x="156" y="9.55" width="424" tabIndex="18" keyDown="enterNextFocus(event)"
+					 change="converteUpper(inputNomeProduto)"/>
+		<mx:Label x="43" y="42" text="Período Inicial:"/>
+		<Skins1:Calendario id="dateFielPeriodoInicial" x="156" y="40" tabIndex="25" keyDown="enterNextFocus(event)"/>
+		<mx:Label x="52" y="76" text="Periodo Final:"/>
+		<Skins1:Calendario id="dateFieldPeriodoFinal" x="156" y="74" tabIndex="28" keyDown="enterNextFocus(event)"/>
+		<mx:Label x="94" y="109" text="Cidade:"/>
+		<s:TextInput id="inputCidade" x="156" y="107.55" tabIndex="45"
+					 change="converteUpper(inputCidade)" keyDown="enterNextFocus(event)"/>
+		<mx:Label x="94" y="142" text="Estado:"/>
+		<s:DropDownList id="dropEstado" x="156" y="140.45" width="185"
+						dataProvider="{arrayEstado}" keyDown="enterNextFocus(event)"
+						tabIndex="54"/>
+	</s:BorderContainer>
+	
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"/>
+		
+		<s:Button id="buttonGerarRelatorio" x="10" y="7" width="162" height="26"
+				  label="Gerar Relatório" click="validaConsulta()"
+				  icon="@Embed('Icones/pdfIconVerde.png')" tabIndex="350"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

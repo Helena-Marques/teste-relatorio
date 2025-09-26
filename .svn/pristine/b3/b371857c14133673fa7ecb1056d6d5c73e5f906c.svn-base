@@ -1,0 +1,150 @@
+// ActionScript file
+
+import Clientes.Cadastros.CadastroClientes;
+
+import Funcoes.Conexao;
+
+import Mapeamento.Cliente;
+
+import Usuarios.Cadastros.CadastroCartoes;
+
+import flash.events.FocusEvent;
+import flash.net.URLRequest;
+import flash.net.URLVariables;
+import flash.net.navigateToURL;
+
+import mx.collections.ArrayCollection;
+import mx.controls.Alert;
+import mx.controls.dataGridClasses.DataGridColumn;
+import mx.core.FlexGlobals;
+import mx.events.CloseEvent;
+import mx.managers.PopUpManager;
+import mx.messaging.SubscriptionInfo;
+import mx.rpc.events.FaultEvent;
+import mx.rpc.events.ResultEvent;
+import mx.rpc.remoting.RemoteObject;
+
+[Bindable]
+public var cnx:Conexao = new Conexao();
+public var detalhesCliente:Cliente= new Cliente();
+public var atualizartela:Boolean = false;
+
+[Bindable]
+[Embed(source='../Icones/Ico_Alert.png')]
+private var IconAlert:Class;
+
+[Embed(source='../Icones/Ico_Ok.png')]
+private var IconOk:Class;
+
+private function inicializa():void
+{
+	inputCliente.setFocus();
+	comboStatus.selectedIndex = 0;
+}
+
+private function fechaTela():void
+{
+	PopUpManager.removePopUp(this);
+}
+
+private function limparCampos():void
+{
+	inputCliente.text = "";
+	inputRazaoSocial.text = "";
+	inputNomeCliente.text = "";
+	inputCnpj.text = "";
+	comboStatus.selectedIndex = 0;
+	dataGridClientes.dataProvider = null;
+	dropGrupoCliente.selectedIndex = -1;
+	lblTotalClientes.text = "Total Clientes: ";
+	
+	inputCliente.setFocus();
+}
+
+private function formataCliente():void
+{
+	if (inputFilial.text.length > 0)
+	{
+		inputFilial.text = lPad(inputFilial.text,"0",6);
+	}
+	
+	if (inputCliente.text.length > 0)
+	{
+		inputCliente.text = lPad(inputCliente.text,"0",6);
+	}
+}
+
+/******METODO RESPONSAVEL POR BUSCAR OS GRUPOS DE CLIENTES ****/
+private function BuscaGruposClientes():void
+{	
+	var grupo:Cliente 	= new Cliente;
+	
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","buscarGrupoClientes",function(evt:ResultEvent):void
+	{
+		if (evt.result != null)
+		{	
+			var arrayGrupo:ArrayCollection = (evt.result as ArrayCollection);
+			
+			dropGrupoCliente.dataProvider = arrayGrupo;
+		}
+	},grupo);
+}
+
+private function BuscaClientes():void
+{	
+	//Executa o método no asp.net			
+	var cliente:Cliente      	= new Cliente;
+	cliente.FilialCliente    	= Number(inputFilial.text);
+	cliente.CodigoCliente    	= Number(inputCliente.text);
+	cliente.RazaoSocial      	= inputRazaoSocial.text.toUpperCase();
+	cliente.NomeCliente			= inputNomeCliente.text;
+	cliente.CnpjCliente        	= inputCnpj.text;	
+	cliente.StatusCliente    	= comboStatus.selectedItem.data.toString();
+	if (dropGrupoCliente.selectedIndex > -1)
+		cliente.GrupoCliente		= (dropGrupoCliente.selectedItem as Cliente).GrupoCliente;
+	
+	Abrepopup();
+	cnx.ChamaMetodo("FeirasBrasilcardDLL.Cliente","BuscaClientes",function(evt:ResultEvent):void
+	{
+		var arrayCliente:ArrayCollection = new ArrayCollection();
+		var objectCliente:Object;
+		arrayCliente = (evt.result as ArrayCollection);
+		
+		if (arrayCliente.length > 0)
+		{
+			objectCliente = arrayCliente.getItemAt(arrayCliente.length-1);
+			dataGridClientes.dataProvider = arrayCliente;
+			
+			lblTotalClientes.text = "Total Clientes: " + objectCliente["QuantidadeCliente"];
+		}
+		else
+		{
+			dataGridClientes.dataProvider = null;
+			lblTotalClientes.text = "Total Clientes: ";
+		}
+		Fechapopup();
+	},cliente);
+}
+
+//ao receber o focus se é realizada a pesquisa novamente
+protected function RecebeFocus(event:FocusEvent):void
+{
+	if (atualizartela == true)
+	{
+		BuscaClientes();
+		atualizartela = false;
+	}
+}
+
+/******* MÉTODO PARA CHAMARA A TELA DE DESTINO QUANDO O CLIENTE É SELECIONADO *********/
+public function chamaTelaDestino():void
+{		
+	var popupTelaAlterarCadastroCliente:CadastroClientes = new CadastroClientes();
+	popupTelaAlterarCadastroCliente.carregarCliente((dataGridClientes.selectedItem as Cliente));
+	
+	PopUpManager.addPopUp(popupTelaAlterarCadastroCliente,this,true);
+	PopUpManager.centerPopUp(popupTelaAlterarCadastroCliente);
+	PopUpManager.bringToFront(popupTelaAlterarCadastroCliente);
+	
+	atualizartela = true;
+}

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../../../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../../../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 close="FechaTela(event)" title="RELATÓRIO VENDAS CONVENIADA POR CLIENTE" cornerRadius="10">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:NumberFormatter id="Money" useThousandsSeparator="true" precision="2" decimalSeparatorFrom="." decimalSeparatorTo="," thousandsSeparatorFrom="," thousandsSeparatorTo="."/>
+		
+		<s:ArrayCollection id="arrayrMatriz">
+			<fx:Object label="NÃO" data="N"/>
+			<fx:Object label="SIM" data="S"/>
+			<fx:Object label="MATRIZ/FILIAL" data="MF"/>
+		</s:ArrayCollection>
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASRelacaoVendaConveniadaPorCliente.as"/>
+	<fx:Script source="../../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="116" borderWeight="2" cornerRadius="6" backgroundAlpha="0">		
+		<s:Label x="10" y="9.9" text="Filial:"/>
+		<s:TextInput id="inputFilial" x="10" y="29.85" width="58" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="2"
+					 text="000303" textAlign="right" focusOut="formataCliente()"/>
+		
+		<s:Label x="76" y="9.9" text="Cliente Inicial:"/>
+		<s:TextInput id="inputClienteInicial" x="76" y="29.85" width="58"
+					 focusOut="formataCliente()" keyUp="enterNextFocus(event)" maxChars="6"
+					 restrict="0-9" tabIndex="4" text="000001" textAlign="right"
+					 toolTip="Digite o código do Cliente Inicial"/>
+		
+		<s:Label x="174" y="9.9" text="Cliente Final:"/>
+		<s:TextInput id="inputClienteFinal" x="174" y="29.85" width="58" focusOut="formataCliente()"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="6"
+					 text="999999" toolTip="Digite o código do Cliente Final"/>
+		
+		<s:Label x="263" y="9.9" text="Data Inicial:"/>
+		<Skins1:Calendario id="dateFieldDataInicial" x="263" y="29.25" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="17"/>
+		
+		<s:Label x="386" y="9.9" text="Data Final:"/>
+		<Skins1:Calendario id="dateFieldDataFinal" x="386" y="29.25" width="115"
+						   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/" tabIndex="20"/>
+		
+		<s:Label x="510" y="9.9" text="Filial:"/>
+		<s:TextInput id="inputFilialConveniada" x="509" y="29.85" width="51" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="5" restrict="0-9" tabIndex="22"
+					 text="00303" textAlign="right" focusOut="formataConveniada()"/>
+		
+		<s:Label x="568" y="9.9" text="Conveniada:"/>
+		<s:TextInput id="inputCodigoConveniada" x="569" y="29.85" width="74" enabled="true"
+					 keyUp="enterNextFocus(event)" maxChars="8" restrict="0-9" tabIndex="24"
+					 textAlign="right" toolTip="Digite o Código da Conveniada" focusOut="formataConveniada()"/>
+		
+		<s:Label x="651" y="9.9" text="Sequência:"/>
+		<s:TextInput id="inputSequenciaCnv" x="651" y="29.85" width="27" enabled="true" toolTip="Digito a Sequência da Conveniada"
+					 textAlign="right" keyUp="enterNextFocus(event)" tabIndex="26"  maxChars="2" restrict="0-9" focusOut="formataConveniada()"/>
+		
+		<s:Label x="726" y="9.85" text="Bina:"/>
+		<s:TextInput id="inputBina" x="726" y="28.8" width="174" keyDown="enterNextFocus(event)"
+					 tabIndex="28" maxChars="25"/>
+		<s:Label x="388" y="62.9" text="Matriz:"/>
+		<s:DropDownList x="388" y="81.7" width="172" tabIndex="23"
+						dataProvider="{arrayrMatriz}" keyDown="enterNextFocus(event)"
+						selectedIndex="0" id="dropDowMatriz" toolTip="NÃO: gera todas as Conveniadas / SIM: gera somente as Conveniadas Matrizes / MATRIZ-FILIAL: gera as Conveniadas Matrizes somando os valores das Filiais"/>
+		<s:Label x="13" y="60.9" text="Grupo Cliente:"/>
+		<s:DropDownList id="dropGrupoCliente" x="13" y="80.7" width="368"
+						creationComplete="BuscaGruposClientes()" keyDown="enterNextFocus(event)"
+						labelField="DescricaoGrupoCliente" tabIndex="30"/>
+		
+	</s:BorderContainer>
+	
+	<mx:AdvancedDataGrid x="10" y="130" id="dataGridAdvVendaConveniadaPorCliente" designViewDataType="tree" width="978" height="307"
+						 headerStyleName="headerStyle" styleName="dataGridRowStyle">
+		<mx:dataProvider>
+			<mx:GroupingCollection id="gcDataGridAdvRelatorio" source="{dpDataGridAdvRelatorio}">
+				<mx:Grouping>
+					
+					<mx:GroupingField name="TerminalConveniada">
+						<mx:summaries>
+							<mx:SummaryRow summaryPlacement="group">
+								<mx:fields>
+									<mx:SummaryField dataField="ValorLancamento" label="TotalValorConveniada" summaryFunction="TotalValorSum"/>
+								</mx:fields>
+							</mx:SummaryRow>
+						</mx:summaries>
+					</mx:GroupingField>
+					
+					<mx:GroupingField name="TerminalCliente">
+						<mx:summaries>
+							<mx:SummaryRow summaryPlacement="group">
+								<mx:fields>
+									<mx:SummaryField dataField="ValorLancamento" label="TotalValorCliente" summaryFunction="TotalValorSum"/>
+								</mx:fields>
+							</mx:SummaryRow>
+						</mx:summaries>
+					</mx:GroupingField>
+					
+				</mx:Grouping>
+			</mx:GroupingCollection>
+		</mx:dataProvider>	     
+		
+		<mx:columns> 
+			<mx:AdvancedDataGridColumn headerText="Cliente" dataField="GroupLabel" id="clArvore" textAlign="left" width="50"/>
+			<mx:AdvancedDataGridColumn headerText="Data Compra" dataField="DataLancamento" textAlign="center" width="70"/>
+			<mx:AdvancedDataGridColumn headerText="Histórico" dataField="DescricaoHistorico" textAlign="left" width="70"/>
+			<mx:AdvancedDataGridColumn headerText="Cartão" dataField="Cartao" editable="false" width="80" textAlign="center"/>
+			<mx:AdvancedDataGridColumn headerText="Nome Completo" dataField="NomeCompleto" editable="false" width="120" textAlign="left"/>
+			<mx:AdvancedDataGridColumn headerText="Aut." dataField="CodigoAutorizacao" textAlign="center" width="40"/>
+			<mx:AdvancedDataGridColumn headerText="Valor" dataField="ValorLancamento" textAlign="right" width="50" resizable="true" formatter="{Money}"/>
+			<mx:AdvancedDataGridColumn headerText="Total Cliente" dataField="TotalValorCliente" textAlign="right" width="75" formatter="{Money}"/>
+			<mx:AdvancedDataGridColumn headerText="Total Conveniada" dataField="TotalValorConveniada" textAlign="right" width="85" formatter="{Money}"/>			
+		</mx:columns>
+		
+		<mx:rendererProviders> 
+			<mx:AdvancedDataGridRendererProvider column="{clArvore}" 
+												 columnSpan="5" depth="1"
+												 renderer="mx.controls.advancedDataGridClasses.AdvancedDataGridGroupItemRenderer" />
+			
+			<mx:AdvancedDataGridRendererProvider column="{clArvore}" 
+												 columnSpan="4" depth="2" 
+												 renderer="mx.controls.advancedDataGridClasses.AdvancedDataGridGroupItemRenderer" />
+		</mx:rendererProviders>         
+	</mx:AdvancedDataGrid>
+	
+	<s:BorderContainer left="10" right="10" top="445" height="27" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label id="lblTotalTransacoes" x="8" y="6" width="305" text="Total de Transações: " textAlign="left"/>
+		<s:Label id="lblTotalVendas" x="661" y="6" width="305" text="Valor Total:" textAlign="right"/>
+	</s:BorderContainer>
+	
+	<Skins:controlBarContent>
+		<s:Button id="buttonConsultar" label="Consultar" click="validaConsulta()"
+				  focusColor="#30BD62" icon="@Embed('../../../Icones/procura.png')"
+				  keyDown="validaEnterCartao(event)" tabIndex="40"/>
+		
+		<s:Button id="buttonGerarRelatorio" width="162" height="26" label="Gerar Relatório"
+				  click="validaConsultaPdf()" focusColor="#30BD62"
+				  icon="@Embed('Icones/pdfIconVerde.png')" tabIndex="300"/>
+		
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../../Icones/limparNovo.png')" tabIndex="350"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

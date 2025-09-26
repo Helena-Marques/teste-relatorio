@@ -1,0 +1,101 @@
+package Mapeamento
+{
+	[RemoteClass(alias="FeirasBrasilcardDLL.Cliente")]
+	public class Cliente extends Conveniada
+	{
+		private const NAMESPACE:String = "FeirasBrasilcardDLL.Cliente";
+		
+		public var _filialCliente:Number
+		public function get FilialCliente():Number { return this._filialCliente }		
+		public function set FilialCliente(valor:Number):void { this._filialCliente = valor; }
+		
+		public var _codigoCliente:Number;	
+		public function get CodigoCliente():Number { return this._codigoCliente }		
+		public function set CodigoCliente(valor:Number):void { this._codigoCliente = valor; }
+		
+		public var _filialClienteFinal:Number	
+		public function get FilialClienteFinal():Number { return this._filialClienteFinal }		
+		public function set FilialClienteFinal(valor:Number):void { this._filialClienteFinal = valor; }
+		
+		public var _codigoClienteFinal:Number;
+		public function get CodigoClienteFinal():Number { return this._codigoClienteFinal }		
+		public function set CodigoClienteFinal(valor:Number):void { this._codigoClienteFinal = valor; }
+		
+		public var _terminalCliente:String;
+		public function get TerminalCliente():String { return this._terminalCliente }		
+		public function set TerminalCliente(valor:String):void { this._terminalCliente = valor; }
+		
+		public var _nomeCliente:String;	
+		public function get NomeCliente():String { return this._nomeCliente }		
+		public function set NomeCliente(valor:String):void { this._nomeCliente = valor; }
+		
+		private var _cnpjCliente:String;
+		public function get CnpjCliente():String { return this._cnpjCliente; }		
+		public function set CnpjCliente(valor:String):void { this._cnpjCliente = valor; }
+		
+		public var _planoCliente:String;
+		public function get PlanoCliente():String { return this._planoCliente }
+		public function set PlanoCliente(valor:String):void { this._planoCliente = valor; }
+		
+		public var _descricaoPlanoCliente:String;
+		public function get DescricaoPlanoCliente():String { return this._descricaoPlanoCliente }
+		public function set DescricaoPlanoCliente(valor:String):void { this._descricaoPlanoCliente = valor; }
+		
+		public var _grupoCliente:Number;
+		public function get GrupoCliente():Number { return this._grupoCliente }		
+		public function set GrupoCliente(valor:Number):void { this._grupoCliente = valor; }
+				
+		public var _valorGastosCliente:Number;
+		public function get ValorGastosCliente():Number { return this._valorGastosCliente }		
+		public function set ValorGastosCliente(valor:Number):void { this._valorGastosCliente = valor; }
+		
+		public var _valorGastosClienteFormatado:String;		
+		public function get ValorGastosClienteFormatado():String { return this._valorGastosClienteFormatado }		
+		public function set ValorGastosClienteFormatado(valor:String):void { this._valorGastosClienteFormatado = valor; }
+		
+		public var _descricaoGrupoCliente:String;
+		public function get DescricaoGrupoCliente():String { return this._descricaoGrupoCliente }		
+		public function set DescricaoGrupoCliente(valor:String):void { this._descricaoGrupoCliente = valor; }
+		
+		public var _emailCliente:String;
+		public function get EmailCliente():String { return this._emailCliente }
+		public function set EmailCliente(valor:String):void { this._emailCliente = valor; }
+		
+		public var _responsavelCliente:String;
+		public function get ResponsavelCliente():String { return this._responsavelCliente }
+		public function set ResponsavelCliente(valor:String):void { this._responsavelCliente = valor; }
+		
+		public var _statusCliente:String;
+		public function get StatusCliente():String { return this._statusCliente }
+		public function set StatusCliente(valor:String):void { this._statusCliente = valor; }
+		
+		public var _descricaoStatusCli:String;
+		public function get DescricaoStatusCli():String { return this._descricaoStatusCli }
+		public function set DescricaoStatusCli(valor:String):void { this._descricaoStatusCli = valor; }
+		
+		public var _dataCadastroCli:String;
+		public function get DataCadastroCli():String { return this._dataCadastroCli }
+		public function set DataCadastroCli(valor:String):void { this._dataCadastroCli = valor; }
+		
+		public var _usuarioAlteracaoCliente:String;
+		public function get UsuarioAlteracaoCliente():String { return this._usuarioAlteracaoCliente }
+		public function set UsuarioAlteracaoCliente(valor:String):void { this._usuarioAlteracaoCliente = valor; }
+		
+		public var _quantidadeCliente:Number;
+		public function get QuantidadeCliente():Number { return this._quantidadeCliente }		
+		public function set QuantidadeCliente(valor:Number):void { this._quantidadeCliente = valor; }
+		
+		public function Cliente()
+		{
+			super();
+			
+			FilialCliente = 0;
+			FilialClienteFinal = 0;
+			CodigoCliente = 0;
+			CodigoClienteFinal = 0;
+			GrupoCliente = 0;
+			ValorGastosCliente = 0;
+			QuantidadeCliente = 0;
+		}
+	}
+}

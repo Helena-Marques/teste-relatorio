@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+						 xmlns:s="library://ns.adobe.com/flex/spark"
+						 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+						 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+						 image="@Embed('../Imagens/TitlePanel.png')"
+						 imageRodape="@Embed('../Imagens/RodapePanel.png')"
+						 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();"
+						 title="CONSULTAR PLANOS DE FECHAMENTO" close="fechaTela()"
+						 cornerRadius="10" focusIn="RecebeFocus(event)">
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+	</fx:Declarations>
+	
+	<fx:Script source="ASConsultaPlanoFechamento.as" />
+	<fx:Script source="../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<mx:HRule x="10" y="10" width="978"/>
+	
+	<s:Label x="10" y="28.95" text="Plano:" fontWeight="bold"/>
+	<s:TextInput id="inputPlano" x="58" y="22.9" width="63" keyUp="enterNextFocus(event)"
+				 maxChars="2" tabIndex="9" typographicCase="uppercase"/>
+	
+	<s:Button id="buttonConsultar" x="152" y="19.75" label="Consultar" click="BuscaPlanosFechamento()"
+			  focusColor="#30BD62" icon="@Embed('../Icones/procura.png')" tabIndex="21"/>
+	
+	<mx:DataGrid x="10" y="54" width="978" id="dataGridPlanos" height="416" click="chamaTelaDestino()"
+				 toolTip="Clique sobre o Plano de Fechamento desejado para ter acesso ao Cadastro" dropShadowVisible="true" borderVisible="true"
+				 headerStyleName="headerStyle"  styleName="dataGridRowStyle">
+		<mx:columns>
+			<mx:DataGridColumn headerText="Código" dataField="CodigoPlano" editable="false" width="32" textAlign="center"/>
+			<mx:DataGridColumn headerText="Descrição" dataField="DescricaoPlano" editable="false" width="55" textAlign="left"/>
+			<mx:DataGridColumn headerText="Período" dataField="PeriodoPlano" editable="false" width="45" textAlign="center"/>
+			<mx:DataGridColumn headerText="Dia Fechamento" dataField="DataFechamentoPlano" editable="false" width="67" textAlign="center"/>
+			<mx:DataGridColumn headerText="Dia Pagamento" dataField="DataPagamentoCnv" editable="false" width="65" textAlign="center"/>
+			<mx:DataGridColumn headerText="Lancamento Mês" dataField="TipoPagto" editable="false" width="75" textAlign="center"/>
+			<mx:DataGridColumn headerText="Tipo Pagamento" dataField="TipoDia" editable="false" width="75" textAlign="center"/>
+			<mx:DataGridColumn headerText="Dia Recebto Padrão" dataField="DataRecebimentoPadrao" editable="false" width="80" textAlign="center"/>
+			<mx:DataGridColumn headerText="Lanc Mês Recbto" dataField="TipoDiaRecebimento" editable="false" width="70" textAlign="center"/>
+		</mx:columns>
+	</mx:DataGrid>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnLimpar" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../Icones/limparNovo.png')" tabIndex="300"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

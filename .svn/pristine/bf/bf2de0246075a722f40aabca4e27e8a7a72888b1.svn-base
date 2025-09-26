@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Skins:PersonTitleWindow xmlns:fx="http://ns.adobe.com/mxml/2009"
+		 xmlns:s="library://ns.adobe.com/flex/spark"
+		 xmlns:mx="library://ns.adobe.com/flex/mx" width="1000" height="555"
+		 xmlns:Skins1="Funcoes.*" xmlns:Skins="Componentes.*"
+		 image="@Embed('../../Imagens/TitlePanel.png')"
+		 imageRodape="@Embed('../../Imagens/RodapePanel.png')"
+		 skinClass="spark.skins.spark.TitleWindowSkin" creationComplete="inicializa();" close="fechaTela()"
+		 title.State1="CADASTRAR CARTÕES"
+		 title.editStateUsuario="ALTERAR CADASTRO DE CARTÕES"
+		 title.editStateUsuarioNaoGerado="ALTERAR CADASTRO DE CARTÕES"
+		 cornerRadius="10">
+	
+	<fx:Script source="ASCadastroCartoes.as" />
+	<fx:Script source="../../Funcoes/ASFuncoesBasicas.as"/>
+	
+	<Skins:states>
+		<s:State name="State1"/>
+		<s:State name="editStateUsuario"/>
+		<s:State name="editStateUsuarioNaoGerado"/>
+	</Skins:states>
+	
+	<fx:Declarations>
+		<!-- Place non-visual elements (e.g., services, value objects) here -->
+		
+		<mx:CurrencyValidator id="currencyValidattorLimiteCredito" source="{inputLimiteCredito}" property="text" 
+							  invalidCharError="Entre apenas com números" maxValue="99999" minValue="0" exceedsMaxError="Valor acima do máximo permitido 99.999,00"
+							  currencySymbol="R$ " decimalSeparator="," thousandsSeparator="." invalidFormatCharsError="Formato Inválido" allowNegative="false"
+							  negativeError="Não são permitidos valores negativos" required="true" requiredFieldError="Campo Obrigatório" valid="validaBtnCadastrar()"
+							  invalid="validaBtnCadastrar()"/>
+		
+		<mx:EmailValidator source="{inputEmail}"  property="text" requiredFieldError="Campo E-mail Obrigatório" id="emailValidador"
+						   missingAtSignError="O Campo E-mail deve conter @" missingPeriodInDomainError="falta o final do seu E-mail. Ex: .com.br, .com, etc" />
+		
+		<mx:StringValidator id="numberValidatorCpf1" minLength="3"  maxLength="3" valid="validaBtnCadastrar()" source="{inputCpf1}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf2" minLength="3" maxLength="3"  valid="validaBtnCadastrar()" source="{inputCpf2}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf3" minLength="3" maxLength="3" valid="validaBtnCadastrar()" source="{inputCpf3}" property="text" 
+							requiredFieldError="Campo Obrigatório" tooLongError="Máximo 3 Caracteres" tooShortError="Mínimo 3 caracteres" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator id="numberValidatorCpf4" minLength="2" maxLength="2" valid="validaBtnCadastrar()"
+							tooLongError="Máximo 2 Caracteres" tooShortError="Mínimo 2 caracteres" source="{inputCpf4}" property="text" 
+							requiredFieldError="Campo Obrigatório" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputNomeCompleto}" id="stringValidatorNome" property="text" requiredFieldError="O Campo Nome Completo é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<mx:StringValidator source="{inputMatricula}" id="stringValidatorMatricula" property="text" requiredFieldError="O Campo Matrícula é Obrigatório" 
+							valid="validaBtnCadastrar()" invalid="validaBtnCadastrar()"/>
+		
+		<fx:Boolean id="matriculaIsValid"/>
+		<fx:Boolean id="nomeIsValid"/>
+		<fx:Boolean id="cpf1IsValid"/>
+		<fx:Boolean id="cpf2IsValid"/>
+		<fx:Boolean id="cpf3IsValid"/>
+		<fx:Boolean id="cpf4IsValid"/>	
+		<fx:Boolean id="cnhIsValid"/>
+		<fx:Boolean id="formIsValid"/>
+		<fx:Boolean id="emailIsValid"/>
+		<fx:Boolean id="limiteCreditoIsValid"/>
+		
+		<mx:ArrayCollection id="arrayStatus">
+			<fx:Object label="ATIVO" data="A"/>
+			<fx:Object label="BLOQUEADO" data="B"/>
+			<fx:Object label="CANCELADO" data="C"/>
+			<fx:Object label="EM ANÁLISE" data="E"/>
+			<fx:Object label="INATIVO" data="I"/>
+		</mx:ArrayCollection>
+		
+	</fx:Declarations>
+	
+	<s:BorderContainer left="10" right="10" top="6" height="79" borderWeight="2" cornerRadius="6" backgroundAlpha="0">
+		<s:Label x="10" y="25.95" text="Filial:"
+				 x.editStateUsuario="10" y.editStateUsuario="11.95"
+				 x.editStateUsuarioNaoGerado="10" y.editStateUsuarioNaoGerado="11.95"
+				 x.State1="10" y.State1="11.95"/>
+		<s:TextInput id="inputFilial" x="51" y="5.85" width="58" keyUp="enterNextFocus(event)"
+					 maxChars="6" restrict="0-9" tabIndex="2" textAlign="right"
+					 toolTip="Digite o número da Filial"
+					 editable.editStateUsuario="false"
+					 editable.editStateUsuarioNaoGerado="false"
+					 x.State1="51" y.State1="5.85" text.State1="000303"/>
+		<s:Label x="120" y="11.95" text="Cliente:"
+				 x.State1="120" y.State1="11.95"/>
+		<s:TextInput id="inputCliente" x="177" y="5.85" width="58" focusOut="buscaDadosCliente()"
+					 keyUp="enterNextFocus(event)" maxChars="6" restrict="0-9" tabIndex="4"
+					 textAlign="right" toolTip="Digite o número do Cliente"
+					 editable.editStateUsuario="false"
+					 editable.editStateUsuarioNaoGerado="false"
+					 x.State1="177" y.State1="5.85"/>
+		<s:Label id="lblNomeCliente" x="6" y="61" text="Empresa:"/>
+		<s:Label id="lblCNPJ" x="767" y="40" width="199" text="CNPJ:" textAlign="right"/>
+		<s:Label id="lblRazaoCliente" x="6" y="40" text="Razão Social:"/>
+		<s:Label id="lblPlano" x="767" y="61" width="199" text="Plano Fechamento:" textAlign="right"/>
+		<mx:HRule x="5" y="32" width="965"/>
+		<s:Button id="buttonConsultaCodigoCliente" includeIn="State1" x="261" y="1.9000001" width="35"
+				  height="26" click="displayFormBuscaCodigoCliente()"
+				  icon="@Embed('Icones/procuraPequena.png')" tabIndex="21"
+				  toolTip="Clique para Consulta o Cliente"/>
+		
+	</s:BorderContainer>
+	
+	<mx:Accordion id="accCadastroCartoes" x="10" y="93" width="978" height="378">
+		<s:NavigatorContent width="100%" height="100%" label="Dados Usuário" id="canvasDadosUsuario" icon="@Embed(source='Icones/dadosCartao.png')">
+			
+			<mx:Label x="23" y="10" text="Nome Completo:" textAlign="right"
+					  x.editStateUsuario="23" y.editStateUsuario="10"/>
+			<s:TextInput id="inputNomeCompleto" x="142" y="8.588864" width="385"
+						 change="nomeIsValid=stringValidatorNome.validate().type == 'valid', converteUpper(inputNomeCompleto)"
+						 keyDown="enterNextFocus(event)" maxChars="50" tabIndex="5"
+						editable.editStateUsuario="true" enabled.editStateUsuarioNaoGerado="true"/>
+			
+			<mx:Label x="101" y="40" text="CPF:"
+					  x.editStateUsuario="101" y.editStateUsuario="40"/>
+			<mx:Label x="173" y="40" text="." width="8"/>
+			<mx:Label x="213" y="40" text="." width="8"/>
+			<mx:Label x="258" y="40" text="-" width="8"/>
+			<s:TextInput x="142" y="38" id="inputCpf1" tabIndex="6" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3" 
+						  change="cpf1IsValid=numberValidatorCpf1.validate().type == 'valid',mudaFocoCpf1()" width="32"/>
+			<s:TextInput x="182" y="38" id="inputCpf2" tabIndex="9" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						  change="cpf2IsValid=numberValidatorCpf2.validate().type == 'valid',mudaFocoCpf2()" width="32"/>
+			<s:TextInput x="222" y="38" id="inputCpf3" tabIndex="12" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						  change="cpf3IsValid=numberValidatorCpf3.validate().type == 'valid',mudaFocoCpf3()" width="32"/>
+			<s:TextInput x="270" y="38" id="inputCpf4" tabIndex="15" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="2" 
+						  change="cpf4IsValid=numberValidatorCpf4.validate().type == 'valid'" width="32"/>
+			
+			<mx:Label x="65" y="72" text="Matrícula:"
+					  x.editStateUsuario="65" y.editStateUsuario="72"
+					  x.editStateUsuarioNaoGerado="65" y.editStateUsuarioNaoGerado="71.95"/>
+			<s:TextInput id="inputMatricula" x="142" y="70.55" width="160"
+						 change="matriculaIsValid=stringValidatorMatricula.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="16"
+						 x.editStateUsuario="142" y.editStateUsuario="70.58888"
+						 x.editStateUsuarioNaoGerado="142" y.editStateUsuarioNaoGerado="70.5"/>
+			
+			<mx:Label x="15" y="105" text="Data Nascimento:" textAlign="right"
+					  x.editStateUsuario="15" y.editStateUsuario="105"
+					  x.editStateUsuarioNaoGerado="15" y.editStateUsuarioNaoGerado="105"/>
+			<Skins1:Calendario id="dateFieldDataNascimento" x="142" y="103" width="115"
+							   editable="true" keyDown="enterNextFocus(event)" restrict="0-9/"
+							   tabIndex="17"
+							   x.editStateUsuario="142" y.editStateUsuario="103"
+							   x.editStateUsuarioNaoGerado="142" y.editStateUsuarioNaoGerado="103"/>
+			
+			<mx:Label x="108" y="136" text="RG:"
+					  x.editStateUsuario="108" y.editStateUsuario="136"/>
+			<s:TextInput id="inputRg" x="142" y="134.55" width="160" change="converteUpper(inputRg)"
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="19"
+						 x.editStateUsuario="142" y.editStateUsuario="134.58887"/>
+			
+			<mx:Label x="16" y="169" text="Orgão Expedidor:" textAlign="right"
+					  x.editStateUsuario="16" y.editStateUsuario="169"
+					  x.editStateUsuarioNaoGerado="16" y.editStateUsuarioNaoGerado="169"/>
+			<s:TextInput id="inputOrgaoExpedidor" x="142" y="167.55" width="78"
+						 change="converteUpper(inputOrgaoExpedidor)" keyDown="enterNextFocus(event)"
+						 maxChars="6" tabIndex="21"
+						 x.editStateUsuario="142" y.editStateUsuario="167.58888"
+						 x.editStateUsuarioNaoGerado="142" y.editStateUsuarioNaoGerado="167.58888"/>
+			
+			<mx:Label x="83" y="200" text="E-mail:" textAlign="right"
+					  x.editStateUsuario="83" y.editStateUsuario="200"
+					  x.editStateUsuarioNaoGerado="83" y.editStateUsuarioNaoGerado="200"/>
+			<s:TextInput id="inputEmail" x="142" y="198.55" width="385"
+						 change="emailIsValid=emailValidador.validate().type == 'valid'"
+						 keyDown="enterNextFocus(event)" maxChars="100" tabIndex="23"
+						 x.editStateUsuario="142" y.editStateUsuario="198.58888"
+						 x.editStateUsuarioNaoGerado="142" y.editStateUsuarioNaoGerado="198.58888"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="38" y="236"
+					  text="Senha Cartão:"
+					  x.editStateUsuario="38" y.editStateUsuario="236"/>
+			<s:TextInput id="inputSenha" includeIn="editStateUsuario,editStateUsuarioNaoGerado"
+						 x="142" y="234.55" width="78" keyDown="enterNextFocus(event)" maxChars="5"
+						 restrict="0-9" tabIndex="25"
+						 x.editStateUsuario="142" y.editStateUsuario="234.58888"/>
+			
+			<mx:Label x="593" y="10" text="Limite Crédito:"
+					  x.editStateUsuario="581" y.editStateUsuario="10"
+					  x.editStateUsuarioNaoGerado="581" y.editStateUsuarioNaoGerado="10"/>
+			<s:TextInput id="inputLimiteCredito" x="701" y="8.588867" width="201"
+						 change="limiteCreditoIsValid=currencyValidattorLimiteCredito.validate().type == 'valid'"
+						 focusOut="inputLimiteCredito.text = ConverteEmMoeda(inputLimiteCredito.text,false)"
+						 keyDown="enterNextFocus(event)" tabIndex="28" textAlign="right"
+						 x.editStateUsuario="689" y.editStateUsuario="8.55" restrict="0-9,."
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="8.55"/>
+			
+			<mx:Label x="643" y="40" text="Status:"
+					  x.editStateUsuario="631" y.editStateUsuario="40"
+					  x.editStateUsuarioNaoGerado="631" y.editStateUsuarioNaoGerado="40"/>
+			<mx:ComboBox id="comboStatus" x="701" y="40" dataProvider="{arrayStatus}"
+						 editable="false" enabled="false" keyDown="enterNextFocus(event)"
+						 tabIndex="36"
+						 x.editStateUsuario="689" y.editStateUsuario="40"
+						 editable.editStateUsuario="false" enabled.editStateUsuario="true"
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="40"
+						 editable.editStateUsuarioNaoGerado="false"
+						 enabled.editStateUsuarioNaoGerado="true"
+						 selectedIndex.State1="3">
+			</mx:ComboBox>
+			
+			<mx:Label x="53" y="230" text="Observação:" textAlign="right"
+					  x.editStateUsuario="48" y.editStateUsuario="269"
+					  x.editStateUsuarioNaoGerado="48" y.editStateUsuarioNaoGerado="269"/>
+			<s:TextArea id="inputObs" x="142" y="228.55" width="760" height="39"
+						keyUp="enterNextTab(event,accCadastroCartoes,inputNomeResp1)" maxChars="300"
+						tabIndex="39"
+						x.editStateUsuario="142" y.editStateUsuario="267.58887"
+						x.editStateUsuarioNaoGerado="142" y.editStateUsuarioNaoGerado="267.58887"
+						width.editStateUsuario="824" height.editStateUsuario="39" height.editStateUsuarioNaoGerado="39"
+						width.editStateUsuarioNaoGerado="824"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="542" y="104.999985"
+					  text="Data Geração Cartão:"
+					  x.editStateUsuario="537" y.editStateUsuario="71.999985"
+					  x.editStateUsuarioNaoGerado="537" y.editStateUsuarioNaoGerado="71.95"/>
+			<s:TextInput id="inputDataGeracaoCartao"
+						 includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="689"
+						 y="103.58888"
+						 x.editStateUsuario="689" y.editStateUsuario="70.58888"
+						 width.editStateUsuario="169" editable="false"
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="70.5"
+						 width.editStateUsuarioNaoGerado="169"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="565" y="136"
+					  text="Usuário Cadastro:"
+					  x.editStateUsuario="560" y.editStateUsuario="136"
+					  x.editStateUsuarioNaoGerado="560" y.editStateUsuarioNaoGerado="136"/>
+			<s:TextInput id="inputUsuarioCadastro"
+						 includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="689"
+						 y="134.58887" width="277"
+						 editable="false"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="560" y="169"
+					  text="Usuário Alteração:"
+					  x.editStateUsuario="555" y.editStateUsuario="169"
+					  x.editStateUsuarioNaoGerado="555" y.editStateUsuarioNaoGerado="169"/>
+			<s:TextInput id="inputUsuarioAlteracao"
+						 includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="689"
+						 y="167.58888" width="277"
+						 editable="false"
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="167.58888"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="555" y="200"
+					  text="Última Atualização:"
+					  x.editStateUsuario="550" y.editStateUsuario="200"
+					  x.editStateUsuarioNaoGerado="550" y.editStateUsuarioNaoGerado="200"/>
+			<s:TextInput id="inputDataUltimaAtualizacao"
+						 includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="689"
+						 y="198.58888"
+						 width.editStateUsuario="169" editable="false"
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="198.58888"
+						 width.editStateUsuarioNaoGerado="169"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="539" y="71.99999"
+					  text="Data Ativação Cartão:"
+					  x.editStateUsuario="534" y.editStateUsuario="104.999985"
+					  x.editStateUsuarioNaoGerado="534" y.editStateUsuarioNaoGerado="104.95"/>
+			<s:TextInput id="inputDataAtivacaoCartao"
+						 includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="689" y="70.58888"
+						 x.editStateUsuario="689" y.editStateUsuario="103.58888"
+						 width.editStateUsuario="169" editable="false"
+						 x.editStateUsuarioNaoGerado="689" y.editStateUsuarioNaoGerado="103.55"
+						 width.editStateUsuarioNaoGerado="169"/>
+			
+			<s:Button includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="232" y="234.45001"
+					  label="Senha Aleatória" click="gerarSenhaAleatorio()"
+					  x.editStateUsuario="232" y.editStateUsuario="234.45" icon="@Embed('../../Icones/IconMudarSenha.png')"/>
+			
+			<mx:Label includeIn="editStateUsuario,editStateUsuarioNaoGerado" x="598" y="236"
+					  text="Saldo Atual:"/>
+			<s:TextInput id="inputSaldoAtual" includeIn="editStateUsuario,editStateUsuarioNaoGerado"
+						 x="689" y="234.58888" width="169" textAlign="right" editable="false"/>
+			
+		</s:NavigatorContent>
+		
+		<s:NavigatorContent width="100%" height="100%" label="Dados Responsáveis" icon="@Embed(source='Icones/dadosComplementares.png')">
+			<mx:Label x="10" y="11" text="Nome Resp 1:" textAlign="right"/>
+			<s:TextInput x="109" y="9.588864" id="inputNomeResp1" width="335" change="converteUpper(inputNomeResp1)"
+						 maxChars="50" keyDown="enterNextFocus(event)" tabIndex="42"/>
+			
+			<mx:Label x="70" y="38" text="CPF:"/>
+			<mx:Label x="139" y="39" text="." width="8"/>
+			<mx:Label x="177" y="39" text="." width="8"/>
+			<mx:Label x="222" y="39" text="-" width="8"/>
+			<s:TextInput x="109" y="37.55" id="inputRespCpf1" tabIndex="46" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3" 
+						 width="32"/>
+			<s:TextInput x="146" y="37.55" id="inputRespCpf2" tabIndex="49" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="186" y="37.55" id="inputRespCpf3" tabIndex="52" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						width="32"/>
+			<s:TextInput x="234" y="37.55" id="inputRespCpf4" tabIndex="55" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="2" 
+						 width="32"/>
+			
+			<mx:Label text="Matrícula:" x="34" y="66"/>
+			<s:TextInput x="109" y="65.55" id="inputMatriculaResp1" width="157"
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="58"/>
+			<mx:Label text="Matrícula:" x="34" y="223"/>
+			
+			<mx:Label x="17" y="97" text="Observação:" textAlign="right"/>
+			<s:TextArea x="109" y="98.55" width="336" height="56" tabIndex="61" keyDown="enterNextFocus(event)" id="inputObsResp1" 
+						maxChars="300" change="converteUpperTextArea(inputObsResp1)"/>
+			
+			<mx:Label x="10" y="168" text="Nome Resp 2:" textAlign="right"/>
+			<s:TextInput x="109" y="166.55" id="inputNomeResp2" width="335" change="converteUpper(inputNomeResp2)"
+						 maxChars="50" keyDown="enterNextFocus(event)" tabIndex="64"/>
+			
+			<mx:Label x="70" y="195" text="CPF:"/>
+			<mx:Label x="139" y="196" text="." width="8"/>
+			<mx:Label x="177" y="196" text="." width="8"/>
+			<mx:Label x="222" y="196" text="-" width="8"/>
+			<s:TextInput x="109" y="194.55" id="inputResp2Cpf1" tabIndex="66" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3" 
+						 width="32"/>
+			<s:TextInput x="146" y="194.55" id="inputResp2Cpf2" tabIndex="69" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="186" y="194.55" id="inputResp2Cpf3" tabIndex="72" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="234" y="194.55" id="inputResp2Cpf4" tabIndex="75" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="2" 
+						 width="32"/>
+			
+			<s:TextInput x="109" y="222.55" id="inputMatriculaResp2" width="157"
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="78"/>
+			
+			<mx:Label x="17" y="249" text="Observação:" textAlign="right"/>
+			<s:TextArea x="109" y="250.5" width="336" height="56" tabIndex="81" keyDown="enterNextFocus(event)" id="inputObsResp2" 
+						maxChars="300" change="converteUpperTextArea(inputObsResp2)"/>
+			
+			<mx:Label x="532" y="11" text="Nome Resp 3:" textAlign="right"/>
+			<s:TextInput x="631" y="9.55" id="inputNomeResp3" width="335" change="converteUpper(inputNomeResp3)"
+						 maxChars="50" keyDown="enterNextFocus(event)" tabIndex="84"/>
+			
+			<mx:Label x="592" y="39" text="CPF:"/>
+			<mx:Label x="663" y="39" text="." width="8"/>
+			<mx:Label x="703" y="39" text="." width="8"/>
+			<mx:Label x="748" y="39" text="-" width="8"/>
+			<s:TextInput x="631" y="37.55" id="inputResp3Cpf1" tabIndex="86" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3" 
+						 width="32"/>
+			<s:TextInput x="672" y="37.55" id="inputResp3Cpf2" tabIndex="89" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="712" y="37.55" id="inputResp3Cpf3" tabIndex="92" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="760" y="37.55" id="inputResp3Cpf4" tabIndex="95" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="2" 
+						 width="32"/>
+			
+			<mx:Label text="Matrícula:" x="556" y="67"/>
+			<s:TextInput x="631" y="65.55" id="inputMatriculaResp3" width="161" 
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="98"/>
+			
+			<mx:Label x="539" y="97" text="Observação:" textAlign="right"/>
+			<s:TextArea x="631" y="98.55" width="336" height="56" tabIndex="101" keyDown="enterNextFocus(event)" id="inputObsResp3" maxChars="300"/>
+			
+			<mx:Label x="532" y="168" text="Nome Resp 4:" textAlign="right"/>
+			<s:TextInput x="631" y="166.55" id="inputNomeResp4" width="335" change="converteUpper(inputNomeResp4)"
+						 maxChars="50" keyDown="enterNextFocus(event)" tabIndex="104"/>
+			
+			<mx:Label x="592" y="196" text="CPF:"/>
+			<mx:Label x="663" y="196" text="." width="8"/>
+			<mx:Label x="703" y="196" text="." width="8"/>
+			<mx:Label x="748" y="196" text="-" width="8"/>
+			<s:TextInput x="631" y="194.55" id="inputResp4Cpf1" tabIndex="106" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3" 
+						 width="32"/>
+			<s:TextInput x="672" y="194.55" id="inputResp4Cpf2" tabIndex="109" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="712" y="194.55" id="inputResp4Cpf3" tabIndex="112" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="3"
+						 width="32"/>
+			<s:TextInput x="760" y="194.55" id="inputResp4Cpf4" tabIndex="115" restrict="0-9" keyDown="enterNextFocus(event)" maxChars="2" 
+						 width="32"/>
+			
+			<mx:Label text="Matrícula:" x="556" y="224"/>
+			<s:TextInput x="631" y="222.55" id="inputMatriculaResp4" width="161"
+						 keyDown="enterNextFocus(event)" maxChars="20" tabIndex="118"/>
+			
+			<mx:Label x="539" y="249" text="Observação:" textAlign="right"/>
+			<s:TextArea x="631" y="250.5" width="335" height="57" tabIndex="121" keyUp="enterNextTab(event,accCadastroCartoes,inputCodLogistica)" 
+						id="inputObsResp4" maxChars="300"/>			
+		</s:NavigatorContent>
+		
+		<s:NavigatorContent width="100%" height="100%" label="Dados Lotação" icon="@Embed(source='Icones/dadosEndereco.png')">
+			
+			<mx:Label x="91" y="11" text="Código Logística:"/>
+			<s:TextInput x="215" y="9.55" width="335" id="inputCodLogistica"  keyDown="enterNextFocus(event)" tabIndex="124" maxChars="30"/>
+			
+			<mx:Label x="86" y="55" text="Código Lotação 1:"/>
+			<s:TextInput x="215" y="53.55" width="95" id="inputCodLotacao1"  keyDown="enterNextFocus(event)" tabIndex="126"
+						 restrict="0-9" maxChars="10"/>
+			
+			<mx:Label x="344" y="55" text="Nome Lotação 1:"/>
+			<s:TextInput id="inputNomeLotacao1" x="466" y="53.588863" width="417"
+						 change="converteUpper(inputNomeLotacao1)" keyDown="enterNextFocus(event)"
+						 maxChars="50" tabIndex="128"/>
+			
+			<mx:Label x="86" y="106" text="Código Lotação 2:"/>
+			<s:TextInput x="215" y="104.55" width="95" id="inputCodLotacao2"  keyDown="enterNextFocus(event)" tabIndex="130"
+						 restrict="0-9" maxChars="10"/>
+			
+			<mx:Label x="344" y="106" text="Nome Lotação 2:"/>
+			<s:TextInput id="inputNomeLotacao2" x="466" y="104.55" width="417"
+						 change="converteUpper(inputNomeLotacao2)" keyDown="enterNextFocus(event)"
+						 maxChars="50" tabIndex="132"/>
+			
+			<mx:Label x="86" y="149" text="Código Lotação 3:"/>
+			<s:TextInput x="215" y="147.55" width="95" id="inputCodLotacao3"  keyDown="enterNextFocus(event)" tabIndex="134"
+						 restrict="0-9" maxChars="10"/>
+			
+			<mx:Label x="344" y="149" text="Nome Lotação 3:"/>
+			<s:TextInput id="inputNomeLotacao3" x="466" y="147.55" width="417"
+						 change="converteUpper(inputNomeLotacao3)" keyDown="enterNextFocus(event)"
+						 maxChars="50" tabIndex="136"/>
+			
+		</s:NavigatorContent>
+	
+	</mx:Accordion>
+	
+	<Skins:controlBarContent>
+		<s:Button id="btnAccordion" includeIn="State1" height="26" label="Cadastrar"
+				  click="insereCadastroCartao()" enabled="{formIsValid}"
+				  icon="@Embed('../../Icones/cadastrarNovo.png')" tabIndex="200"/>			
+		
+		<s:Button id="btnLimpar" includeIn="State1" height="26" label="Limpar" click="limparCampos()"
+				  icon="@Embed('../../Icones/limparNovo.png')" tabIndex="300"/>
+		
+		<s:Button id="btnAlterar" includeIn="editStateUsuario,editStateUsuarioNaoGerado"
+				  label="Alterar" click="alteraCadastroCartao()" enabled="{formIsValid}"
+				  icon="@Embed('../../Icones/alterarVerde.png')" tabIndex="220"
+				  height.editStateUsuario="26"
+				  height.editStateUsuarioNaoGerado="26"/>
+	</Skins:controlBarContent>
+	
+</Skins:PersonTitleWindow>

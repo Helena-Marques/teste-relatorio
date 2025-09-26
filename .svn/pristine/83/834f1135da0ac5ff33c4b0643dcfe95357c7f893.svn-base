@@ -1,0 +1,548 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Xml;
+using FluorineFx;
+using FrameWorkBrasilCard;
+using Oracle.DataAccess.Client;
+
+namespace FeirasBrasilcardDLL
+{
+    [RemotingService]
+    public class Autenticacao : Filial
+    {
+        private string _loginUsuario;
+
+        public string LoginUsuario
+        {
+            get { return _loginUsuario; }
+            set { _loginUsuario = value; }
+        }
+
+        private string _senhaUsuario;
+
+        public string SenhaUsuario
+        {
+            get { return _senhaUsuario; }
+            set { _senhaUsuario = value; }
+        }
+
+        private bool _retornoAutenticacao;
+
+        public bool RetornoAutenticacao
+        {
+            get { return _retornoAutenticacao; }
+            set { _retornoAutenticacao = value; }
+        }
+
+        private string _nomeUsuario;
+
+        public string NomeUsuario
+        {
+            get { return _nomeUsuario; }
+            set { _nomeUsuario = value; }
+        }
+
+        private string _loginEncrypt;
+
+        public string LoginEncrypt
+        {
+            get { return _loginEncrypt; }
+            set { _loginEncrypt = value; }
+        }
+
+        private string _senhaEncrypt;
+
+        public string SenhaEncrypt
+        {
+            get { return _senhaEncrypt; }
+            set { _senhaEncrypt = value; }
+        }
+
+        private string _dataAtual;
+
+        public string DataAtual
+        {
+            get { return _dataAtual; }
+            set { _dataAtual = value; }
+        }
+
+        // codigo do usuario na tabela usuarios_portal_feira
+        private int _codigoUsuarioFeira;
+
+        public int CodigoUsuarioFeira
+        {
+            get { return _codigoUsuarioFeira; }
+            set { _codigoUsuarioFeira = value; }
+        }
+
+        private string _statusUsuariosPortal;
+
+        public string StatusUsuariosPortal
+        {
+            get { return _statusUsuariosPortal; }
+            set { _statusUsuariosPortal = value; }
+        }
+
+        private string _emailUsuarioPortal;
+        
+        public string EmailUsuarioPortal
+        {
+            get { return _emailUsuarioPortal; }
+            set { _emailUsuarioPortal = value; }
+        }
+
+        private string _descricaoStatus;
+
+        public string DescricaoStatus
+        {
+            get { return _descricaoStatus; }
+            set { _descricaoStatus = value; }
+        }
+
+        private string _validaLogin;
+
+        public string ValidaLogin
+        {
+            get { return _validaLogin; }
+            set { _validaLogin = value; }
+        }
+
+        private string _validaEmail;
+
+        public string ValidaEmail
+        {
+            get { return _validaEmail; }
+            set { _validaEmail = value; }
+        }
+
+        public List<Autenticacao> AutenticaUsuario(Autenticacao _autenticacao)
+        {
+            List<Autenticacao> _lista = new List<Autenticacao>();
+            try
+            {
+                string sql = "SELECT CODIGO_USUARIO , LOGIN, SENHA, EMAIL, NOME_USUARIO,STATUS, DECODE(TO_NUMBER(TO_CHAR(SYSDATE,'D')),2,'Segunda-feira',3,'Terça-feira',4,'Quarta-feira', 5,'Quinta-feira',6,'Sexta-feira',7,'Sábado',1,'Domingo')||', '|| TO_CHAR(SYSDATE,'dd','nls_date_language=portuguese') || ' de ' || TO_CHAR(SYSDATE,'Fmmonth','nls_date_language=portuguese') ||  ' de ' || TO_CHAR(SYSDATE,'YYYY','nls_date_language=portuguese') DIAMES_EXTENSO, FILIAL_RESPONSAVEL FROM USUARIOS_PORTAL_FEIRA WHERE LOGIN = '" + _autenticacao._loginUsuario + "' AND SENHA = '" + _autenticacao.SenhaUsuario + "' AND STATUS = 'A' AND TIPO = 3";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+                
+                if (dr.HasRows)
+                {
+                    if (dr.Read())
+                    {
+                        _autenticacao.CodigoUsuarioFeira = int.Parse(dr["CODIGO_USUARIO"].ToString());
+                        _autenticacao.LoginUsuario = dr["LOGIN"].ToString();
+                        _autenticacao.SenhaUsuario = dr["SENHA"].ToString();
+                        _autenticacao.NomeUsuario = dr["NOME_USUARIO"].ToString();
+                        _autenticacao.DataAtual = dr["DIAMES_EXTENSO"].ToString();
+                        _autenticacao.FilialResponsavel = int.Parse(dr["FILIAL_RESPONSAVEL"].ToString());
+                       _autenticacao.RetornoAutenticacao = true;
+                    }
+
+                    Criptografia cripto = new Criptografia();
+
+                    cripto.VrDecrypt = _autenticacao.LoginUsuario;_autenticacao.LoginEncrypt = cripto.Encrypt(cripto);
+
+                    cripto.VrDecrypt = _autenticacao.SenhaUsuario;
+                    _autenticacao.SenhaEncrypt = cripto.Encrypt(cripto);
+                }
+                else
+                {
+                    _autenticacao.RetornoAutenticacao = false;
+                }
+                
+                _lista.Add(_autenticacao);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            return _lista;
+        }
+
+        /// <summary>
+        /// Método para Inserir o cadastro de Usuários Portal
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public List<string> InserirCadastroUsuariosPortal(Autenticacao _autenticacao)
+        {
+            int alterados = 0;
+            List<string> _mensagem = new List<string>();
+
+            // verifica o novo login para não ter duplicado
+            string verificaLogin = this.verificaUsuarioCadastradoPortal(_autenticacao);
+
+            // verificar se o e-mail é válido
+            string verificaEmail = this.verificaEmail(_autenticacao);
+
+            try
+            {
+                if (verificaLogin != "")
+                {
+                    _mensagem.Add("Usuário Portal já Cadastrado. Por favor verifique o Login digitado na tela de Consulta de Usuário Portal");
+                }
+                else if (verificaEmail != "SIM")
+                {
+                    _mensagem.Add("O E-MAIL não é Válido. Por favor verifique o E-mail digitado para prosseguir com o Cadastro");
+                }
+                else
+                {
+                     string sql = "INSERT INTO USUARIOS_PORTAL_FEIRA (CODIGO_USUARIO, EMAIL, SENHA, TIPO, LOGIN, STATUS, NOME_USUARIO, FILIAL_RESPONSAVEL) VALUES ('" + this.buscaProximoCodigoUsuarioPortal(_autenticacao) + "', '" + _autenticacao.EmailUsuarioPortal + "', '" + _autenticacao.SenhaUsuario + "', 3, '" + _autenticacao.LoginUsuario + "','" + _autenticacao.StatusUsuariosPortal + "', FUN_REMOVE_ACENTOS('" + _autenticacao.NomeUsuario + "'),  '" + _autenticacao.FilialResponsavel + "') ";
+
+                    alterados = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+
+                    if (alterados > 0)
+                    {
+
+                        _mensagem.Add("Usuário Portal Cadastrado com Sucesso");
+
+                        _mensagem.Add(buscaCodigoUsuarioPortal(_autenticacao));
+                    }
+                  
+                }
+            }
+            catch (Exception ex)
+            {
+                _mensagem.Add(ex.Message);
+
+                return _mensagem;
+            }
+
+            return _mensagem;
+        }
+
+        /// <summary>
+        /// Método para compara o login, para que não haja duplicidade e validar a inserção
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public string verificaUsuarioCadastradoPortal(Autenticacao _autenticacao)
+        {
+            try
+            {
+                string sql = "SELECT LOGIN FROM USUARIOS_PORTAL_FEIRA WHERE LOGIN = '" + _autenticacao.LoginUsuario + "' AND CODIGO_USUARIO <> '" + _autenticacao.CodigoUsuarioFeira + "' ";
+
+                ValidaLogin = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            
+            return ValidaLogin;
+        }
+
+        /// <summary>
+        /// Método para validar o e-mail digitado
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public string verificaEmail(Autenticacao _autenticacao)
+        {
+            try
+            {
+                string sql = "SELECT FUN_VALIDA_E_MAIL('" + _autenticacao.EmailUsuarioPortal + "') FROM DUAL ";
+
+                ValidaEmail = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ValidaEmail;
+        }
+
+        /// <summary>
+        /// Método para buscar o codigo do usuario apos a insercao para poder inserir os menus
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public string buscaCodigoUsuarioPortal(Autenticacao _autenticacao)
+        {
+            string retornoCodigoUsuarioPortal = "";
+
+            try
+            {
+                string sql = "SELECT CODIGO_USUARIO FROM USUARIOS_PORTAL_FEIRA WHERE LOGIN = '" + _autenticacao.LoginUsuario + "' AND NOME_USUARIO = '"+_autenticacao.NomeUsuario +"' ";
+
+                retornoCodigoUsuarioPortal = Conexao.ExecutaComandoRetornoStr(sql,ClasseGlobal.Servidor);
+            }
+
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retornoCodigoUsuarioPortal;
+        }
+
+        /// RETORNO XMLLIST PARA MONTAR MENU DE ACORDO COM PERFIL DO USUARIO
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public string CriarXmlMenus(Autenticacao _autenticacao)
+        {
+            string xmlStr = "";
+            // Instancia o objeto ‘doc’ como XML
+            XmlDocument doc = new XmlDocument();
+            // Define o header do XML
+            XmlNode docNode = doc.CreateXmlDeclaration("1.0", "UTF-8", null);
+            // Adiciona o header ao XML
+            doc.AppendChild(docNode);
+            Menu menu = new Menu();
+            menu.CodigoUsuarioFeira = _autenticacao.CodigoUsuarioFeira;
+            DataTable dtMenus = menu.buscaMenusPorUsuario(menu);
+            //XmlNode PrincipalNode = doc.CreateElement("Menu");
+            // Adiciona o NO ao XML  
+            XmlNode menuNode = doc.CreateElement("menuitem");
+            try
+            {
+                foreach (DataRow linha in dtMenus.Rows)
+                {
+                    //int i = 0;
+                    // Cria o NO
+
+                    // Adiciona o NO ao XML  
+                    XmlAttribute attrNodeMenuPrincipal = doc.CreateAttribute("label");
+                    // Define o valor do atributo ‘id’
+                    //Convertendo as iniciais maiusculas
+                    string descMenuPrinc = linha["descricao_menu"].ToString().ToLower();
+                    System.Globalization.CultureInfo cultureInfo = System.Threading.Thread.CurrentThread.CurrentCulture;
+                    descMenuPrinc = this.FormataTitleCase(cultureInfo.TextInfo.ToTitleCase(descMenuPrinc));
+                    attrNodeMenuPrincipal.Value = descMenuPrinc;
+
+                    XmlAttribute attrNodeMenuPrincipalIcon = doc.CreateAttribute("icon");
+                    string descMenuPrincIcon = linha["descricao_icon"].ToString();
+                    attrNodeMenuPrincipalIcon.Value = descMenuPrincIcon;
+                    /*******************/
+                    // Adicionar o atributo ‘id’ ao NO
+                    menuNode.Attributes.Append(attrNodeMenuPrincipal);
+                    menuNode.Attributes.Append(attrNodeMenuPrincipalIcon);
+                    // Define o NO
+                    menu.CodigoMenu = int.Parse(linha["codigo_menu"].ToString());
+
+                    DataTable dtSubMenu = menu.buscaSubMenusPorUsuario(menu);
+                    foreach (DataRow linhaSubMenu in dtSubMenu.Rows)
+                    {
+                        XmlNode subMenuNode = doc.CreateElement("menuitem");
+                        //i+=1;
+                        //  XmlNode Service = doc.CreateElement("service");                        
+                        XmlAttribute attrNodeSubMenu = doc.CreateAttribute("label");
+                        // Define o valor do atributo ‘id’
+                        string descSubMenu = linhaSubMenu["descricao_subMenu"].ToString().ToLower();
+                        descSubMenu = this.FormataTitleCase(cultureInfo.TextInfo.ToTitleCase(descSubMenu));
+                        attrNodeSubMenu.Value = descSubMenu;
+
+                        XmlAttribute attrNodeSubMenuIcon = doc.CreateAttribute("icon");
+                        string descSubMenuIcon = linhaSubMenu["descricao_icon"].ToString();
+                        attrNodeSubMenuIcon.Value = descSubMenuIcon;
+
+                        XmlAttribute attrNodeSubMenuCodigo = doc.CreateAttribute("codigo");
+                        string descSubMenuCodigo = linhaSubMenu["codigo_submenu"].ToString();
+                        attrNodeSubMenuCodigo.Value = descSubMenuCodigo;
+                        //attrNode.Value = "teste";
+                        // Adicionar o atributo ‘id’ ao NO                                        
+                        subMenuNode.Attributes.Append(attrNodeSubMenu);
+                        subMenuNode.Attributes.Append(attrNodeSubMenuIcon);
+                        subMenuNode.Attributes.Append(attrNodeSubMenuCodigo);
+
+                        // Adiciona o NO ao XML
+                        //clientesNode.AppendChild(ServicesNode);
+                        menuNode.AppendChild(subMenuNode);
+
+                    }
+                    // PrincipalNode.AppendChild(menuNode);                                          
+                    doc.AppendChild(menuNode);
+
+                    /** escrevendo o resultado em uma variavel string para que se forme a lista de xmls***/
+                    StringWriter sw = new StringWriter();
+                    XmlTextWriter xw = new XmlTextWriter(sw);
+                    doc.WriteTo(xw);
+                    xmlStr += sw.ToString();
+
+                    menuNode.RemoveAll();
+                }
+
+                // menuNode.RemoveAll();
+                /*** removendo para zerar ****/
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+
+            return xmlStr;
+        }
+
+        public string FormataTitleCase(string texto)
+        {
+            texto = texto.Replace(" De ", " de ");
+            texto = texto.Replace(" E ", " e ");
+            return texto;
+        }
+
+        public List<Autenticacao> BuscaUsuariosFeira(Autenticacao _autenticacao)
+        {
+            List<Autenticacao> _lista = new List<Autenticacao>();
+            try
+            {
+                String sql = "SELECT CODIGO_USUARIO , LOGIN, SENHA, EMAIL, NOME_USUARIO, STATUS, DECODE(TO_NUMBER(TO_CHAR(SYSDATE,'D')),2,'Segunda-feira',3,'Terça-feira',4,'Quarta-feira', 5,'Quinta-feira',6,'Sexta-feira',7,'Sábado',1,'Domingo')||', '||TO_CHAR(SYSDATE,'dd','nls_date_language=portuguese') || ' de ' || TO_CHAR(SYSDATE,'Fmmonth','nls_date_language=portuguese') ||  ' de ' || TO_CHAR (SYSDATE,'YYYY','nls_date_language=portuguese') DIAMES_EXTENSO, TIPO, DECODE (STATUS,'A','ATIVO','C','CANCELADO','E','EM ANÁLISE','B','BLOQUEADO','D','DESISTÊNCIA','S','SINISTRO','I','INATIVO') STATUS_USU, FILIAL_RESPONSAVEL FROM USUARIOS_PORTAL_FEIRA WHERE TIPO = 3";
+
+                if (_autenticacao.LoginUsuario != "" && _autenticacao.LoginUsuario != null)
+                {
+                    sql += " AND LOGIN like '%" + _autenticacao.LoginUsuario + "%' ";
+                }
+
+                if (_autenticacao.NomeUsuario.ToUpper() != "" && _autenticacao.NomeUsuario.ToUpper() != null)
+                {
+                    sql += " AND NOME_USUARIO like '%" + _autenticacao.NomeUsuario.ToUpper() + "%' ";
+                }
+
+                sql = sql + "ORDER BY NOME_USUARIO";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        Autenticacao autenticacao = new Autenticacao();
+
+                        autenticacao.LoginUsuario = dr["LOGIN"].ToString();
+                        autenticacao.SenhaUsuario = dr["SENHA"].ToString();
+                        autenticacao.NomeUsuario = dr["NOME_USUARIO"].ToString();
+                        autenticacao.DataAtual = dr["DIAMES_EXTENSO"].ToString();
+                        autenticacao.RetornoAutenticacao = true;
+                        autenticacao.CodigoUsuarioFeira = int.Parse(dr["CODIGO_USUARIO"].ToString());
+                        autenticacao.StatusUsuariosPortal = dr["STATUS_USU"].ToString();
+                        autenticacao.EmailUsuarioPortal = dr["EMAIL"].ToString();
+                        autenticacao.FilialResponsavel = int.Parse(dr["FILIAL_RESPONSAVEL"].ToString());
+  
+                        _lista.Add(autenticacao);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+           
+            return _lista;
+        }
+
+        public Autenticacao ConsultaCodigoUsuarioFeira(Autenticacao _autenticacao)
+        {
+            Autenticacao retorno = new Autenticacao();
+            try
+            {
+                String sql = "SELECT LOGIN, SENHA, NOME_USUARIO, CODIGO_USUARIO, DECODE(TO_NUMBER(TO_CHAR(SYSDATE,'D')),2,'Segunda-feira',3,'Terça-feira',4,'Quarta-feira', 5,'Quinta-feira',6,'Sexta-feira',7,'Sábado',1,'Domingo')||', '||TO_CHAR(SYSDATE,'dd','nls_date_language=portuguese') || ' de ' || TO_CHAR(SYSDATE,'Fmmonth','nls_date_language=portuguese') ||  ' de ' || TO_CHAR (SYSDATE,'YYYY','nls_date_language=portuguese') DIAMES_EXTENSO, TIPO, STATUS, FILIAL_RESPONSAVEL, EMAIL FROM USUARIOS_PORTAL_FEIRA WHERE CODIGO_USUARIO = '" + _autenticacao.CodigoUsuarioFeira + "'";
+
+                OracleDataReader dr = null;
+                dr = Conexao.RetornaDataReader(sql,ClasseGlobal.Servidor);
+
+                if (dr.HasRows)
+                {
+                    if (dr.Read())
+                    {
+                        retorno.LoginUsuario = dr["LOGIN"].ToString();
+                        retorno.SenhaUsuario = dr["SENHA"].ToString();
+                        retorno.NomeUsuario = dr["NOME_USUARIO"].ToString();
+                        retorno.CodigoUsuarioFeira = int.Parse(dr["CODIGO_USUARIO"].ToString());
+                        retorno.DataAtual = dr["DIAMES_EXTENSO"].ToString();
+                        retorno.StatusUsuariosPortal = dr["STATUS"].ToString();
+                        retorno.FilialResponsavel = int.Parse(dr["FILIAL_RESPONSAVEL"].ToString());
+                        retorno.EmailUsuarioPortal = dr["EMAIL"].ToString();
+
+                        retorno.RetornoAutenticacao = true;
+                        
+                    }
+
+                    Criptografia cripto = new Criptografia();
+
+                    cripto.VrDecrypt = retorno.LoginUsuario;
+                    retorno.LoginEncrypt = cripto.Encrypt(cripto);
+
+                    cripto.VrDecrypt = retorno.SenhaUsuario;
+                    retorno.SenhaEncrypt = cripto.Encrypt(cripto);
+                }
+                else
+                {
+                    this.RetornoAutenticacao = false;
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return retorno;
+        }
+
+        /// <summary>
+        /// Método para gerar o código do novo Usuario Portal a ser inserido
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public int buscaProximoCodigoUsuarioPortal(Autenticacao _autenticacao)
+        {
+            try
+            {
+                string sql = "SELECT NVL(MAX(CODIGO_USUARIO),0)+1 CODIGO FROM USUARIOS_PORTAL_FEIRA ";
+
+                CodigoUsuarioFeira = Conexao.ExecutaComandoRetornoInt(sql,ClasseGlobal.Servidor);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return this.CodigoUsuarioFeira;
+        }
+
+        /// <summary>
+        /// Método para Alterar o cadastro do usuário portal
+        /// </summary>
+        /// <param name="_autenticacao"></param>
+        /// <returns></returns>
+        public string AlterarCadastroUsuarioPortal(Autenticacao _autenticacao)
+        {
+            string mensagem = "";
+            int cont = 0;
+
+            // método para validar o Email do usuário Portal
+            string verificaEmail = this.verificaEmail(_autenticacao);
+
+            try
+            {
+                if (verificaEmail != "SIM")
+                {
+                    mensagem = "E-MAIL não é Válido. Por favor verifique o E-mail digitado para prosseguir com o Cadastro";
+                }
+                else
+                {
+                    string sql = "UPDATE USUARIOS_PORTAL_FEIRA SET NOME_USUARIO = FUN_REMOVE_ACENTOS('" + _autenticacao.NomeUsuario + "'), SENHA = '" + _autenticacao.SenhaUsuario + "', EMAIL = '" + _autenticacao.EmailUsuarioPortal + "', STATUS = '" + _autenticacao.StatusUsuariosPortal + "', FILIAL_RESPONSAVEL = '" + _autenticacao.FilialResponsavel + "' WHERE CODIGO_USUARIO = '" + _autenticacao.CodigoUsuarioFeira + "' AND LOGIN = '" + _autenticacao.LoginUsuario + "' ";
+
+                    cont = Conexao.ExecutaComando(sql,ClasseGlobal.Servidor);
+                }
+            }
+            catch (Exception ex)
+            {
+                mensagem = ex.Message;
+                return mensagem;
+            }
+
+            if (cont > 0)
+            {
+                mensagem = "Cadastro do Usuário Portal Alterado com sucesso";
+            }
+
+            return mensagem;
+        }
+    }
+}
